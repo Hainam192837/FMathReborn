@@ -1,0 +1,53 @@
+alpha:
+    docker run \
+        --name alpha \
+        -p 0.0.0.0:9990:9990 \
+        -v /mnt/problems:/problems \
+        --cap-add=SYS_PTRACE \
+        -d \
+        --restart=always \
+        vnoj/judge-tier2:latest \
+        run -p 11111 -c /problems/alpha.yml \
+        <server IP>
+
+beta:
+    docker run \
+        --name beta \
+        -p 0.0.0.0:9997:9997 \
+        -v /mnt/problems:/problems \
+        --cap-add=SYS_PTRACE \
+        -d \
+        --restart=always \
+        vnoj/judge-tier1:latest \
+        run -p "11111" -c /problems/beta.yml \
+        "<server IP>"
+
+gamma:
+    docker run \
+        --name gamma \
+        -p 0.0.0.0:9996:9996 \
+        -v /mnt/problems:/problems \
+        --cap-add=SYS_PTRACE \
+        -d \
+        --restart=always \
+        vnoj/judge-tier1:latest \
+        run -p "11111" -c /problems/gamma.yml \
+        "<server IP>"
+
+delta:
+    docker run \
+        --name delta \
+        -p "$(ip addr show dev eth1 | perl -ne 'm@inet (.*)/.*@ and print$1 and exit')":9991:9991 \
+        -v /mnt/problems:/problems \
+        --cap-add=SYS_PTRACE \
+        -d \
+        --restart=always \
+        dmoj/judge-tier1:latest \
+        run -p 9999 -c /problems/delta.yml \
+        "<server IP>"
+
+## Path: /mnt/problems/gamma.yml
+id: Gamma
+key: REMOVED
+problem_storage_globs:
+    - /problems/*
