@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     compare::{Difference, first_difference, same},
     run::{Cause, End, Limits, Outcome, run},
-    tools::{BuildError, Program, Tools, build},
+    tools::{BuildError, Kind, Program, Tools, build, check},
 };
 
 /// How a problem is read and answered: the keyboard and the screen, or two files.
@@ -273,6 +273,116 @@ pub fn try_tests(
     Ok(())
 }
 
+/// What a compiler can do, found out by using it.
+#[derive(Debug, Default, Serialize)]
+pub struct Examined {
+    /// Where it is, when the person named only the folder.
+    pub path: Option<PathBuf>,
+    /// None when this is not the compiler it should be.
+    pub version: Option<String>,
+    pub works: bool,
+    /// Which C++ it knows. Empty for the other languages.
+    pub standards: Vec<Standard>,
+    /// What it complained about, when nothing works.
+    pub message: String,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Standard {
+    pub name: &'static str,
+    pub works: bool,
+}
+
+/// A name for people, a language of the judge, and a program that prints 42 with something new in that language.
+type Trial = (&'static str, &'static str, &'static str);
+
+const CPP_TRIALS: [Trial; 4] = [
+    (
+        "C++11",
+        "CPP11",
+        "#include <iostream>\n#include <vector>\nint main() { std::vector<int> a{40, 2}; int s = 0; \
+         for (auto x : a) s += x; std::cout << s; }",
+    ),
+    (
+        "C++14",
+        "CPP14",
+        "#include <iostream>\nint main() { auto add = [](auto a, auto b) { return a + b; }; std::cout << add(40, 2); }",
+    ),
+    (
+        "C++17",
+        "CPP17",
+        "#include <iostream>\n#include <optional>\n#include <utility>\n\
+         int main() { auto [a, b] = std::pair(40, std::optional(2)); std::cout << a + *b; }",
+    ),
+    (
+        "C++20",
+        "CPP20",
+        "#include <bit>\n#include <iostream>\n\
+         template <typename T> concept Small = sizeof(T) < 5;\n\
+         template <Small T> int size(T value) { return std::popcount(value); }\n\
+         int main() { std::cout << 40 + size(3u); }",
+    ),
+];
+
+fn trials(kind: Kind) -> &'static [Trial] {
+    match kind {
+        Kind::Cpp => &CPP_TRIALS,
+        Kind::C => &[("C", "C11", "#include <stdio.h>\nint main(void) { printf(\"42\"); return 0; }")],
+        Kind::Python => &[("Python", "PY3", "print(f'{40 + 2}')")],
+        Kind::Pypy => &[("PyPy", "PYPY3", "print(f'{40 + 2}')")],
+        Kind::Pascal => &[("Pascal", "PAS", "begin write(42); end.")],
+        Kind::Java => {
+            &[("Java", "JAVA8", "class Main { public static void main(String[] a) { System.out.print(42); } }")]
+        }
+        Kind::Go => &[("Go", "GO", "package main\nimport \"fmt\"\nfunc main() { fmt.Print(42) }")],
+        Kind::Rust => &[("Rust", "RUST", "fn main() { print!(\"42\"); }")],
+    }
+}
+
+/// Builds and runs small programs with this compiler.
+pub fn examine(kind: Kind, path: &Path, work: &Path) -> Examined {
+    let path = Some(path.to_owned());
+    let Some(tool) = path.as_deref().and_then(|path| check(kind, path, true)) else {
+        return Examined { path, ..Default::default() };
+    };
+    let version = Some(tool.version.clone());
+    let tools = Tools::from([(kind, tool)]);
+    let limits = Bounds { time: 5.0, memory: 512 << 10 }.limits();
+    // A folder of its own, or this would push the builds of the person out
+    let builds = work.join("check");
+    let attempt = |&(_, language, source): &Trial| -> Result<(), String> {
+        let stop = AtomicBool::new(false);
+        let program = build(language, source, "", &tools, &builds, &stop).map_err(|error| match error {
+            BuildError::Source { message } | BuildError::System { message } => message,
+            other => format!("{other:?}"),
+        })?;
+        let ran = run_once(&program, None, b"", &Files::default(), &limits, work, &stop)?;
+        if ran.answer.trim_ascii() == b"42" { Ok(()) } else { Err(show(&ran.outcome.stderr).0) }
+    };
+    let results: Vec<_> = std::thread::scope(|scope| {
+        let running: Vec<_> = trials(kind).iter().map(|trial| scope.spawn(|| attempt(trial))).collect();
+        running.into_iter().map(|one| one.join().unwrap_or_else(|_| Err(String::new()))).collect()
+    });
+    let works = results.iter().any(Result::is_ok);
+    Examined {
+        path,
+        version,
+        works,
+        message: if works {
+            String::new()
+        } else {
+            results.iter().find_map(|one| one.clone().err()).unwrap_or_default()
+        },
+        standards: match kind {
+            Kind::Cpp => {
+                let names = trials(kind).iter().zip(&results);
+                names.map(|(trial, result)| Standard { name: trial.0, works: result.is_ok() }).collect()
+            }
+            _ => Vec::new(),
+        },
+    }
+}
+
 #[derive(Deserialize)]
 pub struct Fighters {
     pub solution: Code,
@@ -446,6 +556,22 @@ mod tests {
             place.try_with(&code("SED", ""), &[], Files::default()).err().unwrap().error,
             BuildError::Language
         ));
+    }
+
+    #[test]
+    fn compilers_are_tried_for_real() {
+        let place = place("kiểm tra");
+        for (kind, tool) in &place.tools {
+            let examined = examine(*kind, &tool.path, &place.work);
+            assert!(examined.works && examined.version.is_some(), "{kind:?}: {examined:?}");
+            assert_eq!(examined.standards.len(), if *kind == Kind::Cpp { 4 } else { 0 });
+        }
+        let cpp = &place.tools[&Kind::Cpp].path;
+        assert!(examine(Kind::Cpp, cpp, &place.work).standards.iter().take(3).all(|one| one.works));
+        // Something that runs, but is no Python
+        let other = examine(Kind::Python, cpp, &place.work);
+        assert!(!other.works && other.version.is_none(), "{other:?}");
+        assert!(!examine(Kind::Cpp, Path::new("/không/có"), &place.work).works);
     }
 
     #[test]

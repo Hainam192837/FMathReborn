@@ -35,7 +35,7 @@ Version: $version
 Architecture: $(dpkg --print-architecture)
 Maintainer: FMath <noreply@hnpct.io.vn>
 Installed-Size: $(du -sk "$root/usr" | cut -f1)
-Depends: $needs
+Depends: $needs, fontconfig
 Recommends: g++
 Suggests: python3, fpc, default-jdk
 Section: education

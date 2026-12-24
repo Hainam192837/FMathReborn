@@ -2,7 +2,7 @@ import { logo } from '../brand.js';
 import { h, icon } from '../dom.js';
 import { native } from '../native.js';
 import { forgetTrail, go } from '../router.js';
-import { app, currentContest, loadStart } from '../state.js';
+import { app, loadStart } from '../state.js';
 import { link } from '../statement.js';
 import { explain } from '../words.js';
 
@@ -22,8 +22,7 @@ export default function login(place) {
       app.username = await native.login(username.value, password.value, remember.checked);
       await loadStart();
       forgetTrail();
-      const now = currentContest();
-      await go(now ? 'contest' : 'problems', now ? { key: now.key } : {}, { replace: true });
+      await go('problems', {}, { replace: true });
     } catch (failure) {
       problem.textContent = explain(failure);
       if (failure?.code === 'wrong_password') password.select();

@@ -54,5 +54,15 @@ export function progress(row) {
   return h('span', { class: 'mark', title: 'Chưa làm' });
 }
 
-const LEVELS = [[1000, 'newbie'], [1300, 'amateur'], [1600, 'expert'], [1900, 'candidate'], [2400, 'master'], [Infinity, 'grandmaster']];
-export const ratingClass = (rating) => (rating ? `rate-${LEVELS.find(([limit]) => rating < limit)[1]}` : 'rate-none');
+/** Up to which rating, the class with the colour, and the name. As in judge/ratings.py of the website. */
+export const LEVELS = [
+  [1000, 'newbie', 'Newbie'],
+  [1300, 'amateur', 'Amateur'],
+  [1600, 'expert', 'Expert'],
+  [1900, 'candidate', 'Candidate Master'],
+  [2400, 'master', 'Master'],
+  [3000, 'grandmaster', 'Grandmaster'],
+  [Infinity, 'target', 'Target'],
+];
+export const level = (rating) => LEVELS.find(([limit]) => rating < limit);
+export const ratingClass = (rating) => (rating ? `rate-${level(rating)[1]}` : 'rate-none');

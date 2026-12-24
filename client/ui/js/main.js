@@ -2,10 +2,12 @@ import { logo } from './brand.js';
 import { button, h, icon, toast } from './dom.js';
 import { native } from './native.js';
 import { back, forgetTrail, go, here, onDraw, register, settle } from './router.js';
-import { app, applyLook, begin, bus, currentContest, get, loadStart, serverNow } from './state.js';
+import { app, applyFonts, applyLook, begin, bus, currentContest, get, loadStart, serverNow } from './state.js';
 import { clock, explain } from './words.js';
 
+import account from './pages/account.js';
 import contest from './pages/contest.js';
+import { contestIsOver } from './pages/contest-parts.js';
 import contests from './pages/contests.js';
 import login from './pages/login.js';
 import people from './pages/people.js';
@@ -17,14 +19,17 @@ import tools from './pages/tools.js';
 import workspace from './pages/workspace.js';
 
 for (const [name, page] of Object.entries({
-  contest, contests, login, people, problems, settings, submission, submissions, tools, workspace,
+  account, contest, contests, login, people, problems, settings, submission, submissions, tools, workspace,
 })) register(name, page);
 
 const root = document.getElementById('app');
 
-/** The menu is a hand: five fingers, and the one that points at the page is stretched out. */
+/**
+ * The menu is a hand: five fingers, and the one that points at the page is stretched out. During a contest the same
+ * fingers point at that contest only. The third part is the word for it then.
+ */
 const FINGERS = [
-  ['problems', 'Bài tập', ['problems']],
+  ['problems', 'Bài tập', ['problems'], 'Đề bài'],
   ['contests', 'Cuộc thi', ['contests', 'contest']],
   ['submissions', 'Bài nộp', ['submissions', 'submission']],
   ['people', 'Xếp hạng', ['people']],
@@ -32,6 +37,11 @@ const FINGERS = [
 ];
 /** These take the whole window. */
 const WIDE = ['login', 'workspace'];
+
+function point(page) {
+  const now = currentContest();
+  return page === 'contests' && now ? go('contest', { key: now.key }) : go(page);
+}
 
 const menu = h('nav', { class: 'hand', 'aria-label': 'Menu' });
 const main = h('main', { class: 'page', tabindex: '-1' });
@@ -46,7 +56,7 @@ function drawMenu() {
         'div',
         { class: 'hand__fingers' },
         FINGERS.map(([page, label]) =>
-          h('button', { type: 'button', class: 'finger', data: { page }, onclick: () => go(page) }, h('span', {}, label), h('i', { class: 'finger__nail' })),
+          h('button', { type: 'button', class: 'finger', data: { page }, onclick: () => point(page) }, h('span', {}, label), h('i', { class: 'finger__nail' })),
         ),
       ),
       h('div', { class: 'hand__contest' }),
@@ -54,7 +64,8 @@ function drawMenu() {
     );
   }
   for (const item of menu.querySelectorAll('.finger')) {
-    const [, , pages] = FINGERS.find(([page]) => page === item.dataset.page);
+    const [, label, pages, during = label] = FINGERS.find(([page]) => page === item.dataset.page);
+    item.firstChild.textContent = currentContest() ? during : label;
     if (pages.includes(name)) item.setAttribute('aria-current', 'page');
     else item.removeAttribute('aria-current');
   }
@@ -76,25 +87,43 @@ function drawContest() {
     const waiting = serverNow() < start;
     left.textContent = clock(((waiting ? start : end) - serverNow()) / 1000);
     caption.textContent = waiting ? 'Sắp bắt đầu' : 'Còn lại';
+    if (serverNow() > end) {
+      clearInterval(ticking);
+      afterContest(now.key);
+    }
   };
-  tick();
   ticking = setInterval(tick, 500);
+  tick();
   place.append(
-    h('button', { type: 'button', class: 'now', onclick: () => go('contest', { key: now.key }) },
+    h('button', { type: 'button', class: 'now', onclick: () => go('problems') },
       h('span', { class: 'now__name' }, now.name), h('span', { class: 'now__time' }, caption, left)),
   );
 }
 
+/** Pages that show the contest have a clock of their own, and go to the results by themselves. */
+function afterContest(key) {
+  if (['problems', 'people', 'contest'].includes(here()?.name)) return;
+  // The clock of the website may be a moment behind
+  setTimeout(() => {
+    loadStart().then(() => {
+      if (currentContest()) return;
+      if (here()?.name === 'submissions') contestIsOver(key);
+      else toast('Hết giờ làm bài. Kết quả nằm trong mục Cuộc thi.');
+    }, () => {});
+  }, 1500);
+}
+
 function drawPerson() {
   const place = menu.querySelector('.hand__rest');
-  const isOpen = here()?.name === 'settings';
+  const at = (name) => (here()?.name === name ? 'page' : null);
   place.replaceChildren(
     ...(app.offline ? [h('p', { class: 'hand__offline' }, 'Không có mạng')] : []),
     h(
-      'button',
-      { type: 'button', class: 'me', 'aria-current': isOpen ? 'page' : null, onclick: () => go(app.username ? 'settings' : 'login') },
-      app.username ? h('span', { class: 'me__name' }, app.username) : h('span', { class: 'me__name' }, 'Đăng nhập'),
-      app.username && icon('gear'),
+      'div',
+      { class: 'rest' },
+      h('button', { type: 'button', class: 'me', 'aria-current': at('account'), title: app.username && 'Tài khoản', onclick: () => go(app.username ? 'account' : 'login') },
+        icon('person'), h('span', { class: 'me__name' }, app.username || 'Đăng nhập')),
+      h('button', { type: 'button', class: 'me me-settings', 'aria-current': at('settings'), title: 'Cài đặt', 'aria-label': 'Cài đặt', onclick: () => go('settings') }, icon('gear')),
     ),
   );
 }
@@ -179,6 +208,7 @@ function loadFonts() {
 try {
   await begin();
   applyLook();
+  applyFonts();
   await loadFonts();
   if (app.username) {
     try {
@@ -187,8 +217,7 @@ try {
       if (app.username) toast(explain(failure), 'bad');
     }
   }
-  if (app.username) await go(currentContest() ? 'contest' : 'problems', currentContest() ? { key: currentContest().key } : {});
-  else await go('login');
+  await go(app.username ? 'problems' : 'login');
   checkVersion();
 } catch (error) {
   root.replaceChildren(h('div', { class: 'empty' }, h('h1', {}, 'FMath Code gặp lỗi khi mở'), h('p', {}, String(error?.message ?? error))));

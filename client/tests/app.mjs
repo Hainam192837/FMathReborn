@@ -146,33 +146,88 @@ await step('goes on without a network', async () => {
   await app.click('[aria-label="Quay lại"]');
   await app.see('2 bài', '.bar__total');
 });
-await step('takes an exam', async () => {
+const fingers = () => app.run(() => [...document.querySelectorAll('.finger')].map((node) => node.textContent));
+await step('takes an exam, and sees nothing but the exam', async () => {
   await app.click('.finger', 'Cuộc thi');
   await app.click('.row-link', 'Kiểm tra giữa kỳ');
   await app.click('.btn', 'Vào thi');
   await app.click('.dialog .btn', 'Vào thi');
   await app.type('.dialog input', 'mo-cua');
   await app.click('.dialog .btn', 'Vào thi');
+  await app.see('Đề bài', 'h1');
+  assert.deepEqual(await fingers(), ['Đề bài', 'Cuộc thi', 'Bài nộp', 'Xếp hạng', 'Công cụ']);
   await app.click('.row-link', 'Bài 1');
   await editorOpen();
   await write('print(sum(map(int, input().split())))\n');
   await app.click('.btn', 'Nộp bài');
   await app.see('Bài này còn 4 lượt nộp.');
   await app.see('Đúng hết', '.verdict h2');
-  await app.click('[aria-label="Về cuộc thi"]');
+  await app.click('[aria-label="Về danh sách đề"]');
+  await app.see('Đề bài', 'h1');
+  await app.click('.finger', 'Bài nộp');
+  await app.see('Bài 1', '.row-link');
+  assert.equal(await app.run(() => document.querySelectorAll('.row-link').length), 1);
+});
+await step('shows the scoreboard of the exam', async () => {
+  await app.click('.finger', 'Xếp hạng');
+  await app.see('3 lượt tham gia');
+  const board = await app.run(() => ({
+    mine: document.querySelector('.rank .is-me .rank__name').textContent,
+    first: document.querySelector('.rank .is-me .mark-first').textContent,
+    cells: [...document.querySelectorAll('.rank tbody .mark-cell')].map((node) => node.className.split(' ')[1]),
+  }));
+  assert.deepEqual(board, { mine: 'Học SinhBạn', first: '1000:12:40 (2)', cells: ['mark-first', 'mark-part', 'mark-none'] });
+  await app.click('.mark-head button', 'Bài 1');
+  await editorOpen();
+  await app.click('[aria-label="Về danh sách đề"]');
+});
+await step('leaves the exam', async () => {
+  await app.click('.finger', 'Cuộc thi');
   await app.click('.btn', 'Rời cuộc thi');
   await app.click('.dialog .btn', 'Rời cuộc thi');
   await app.until('the end of the exam', () => !document.querySelector('.now'));
+  assert.deepEqual(await fingers(), ['Bài tập', 'Cuộc thi', 'Bài nộp', 'Xếp hạng', 'Công cụ']);
 });
 await step('shows the other pages', async () => {
-  for (const [finger, words] of [['Bài nộp', 'Đúng (AC)'], ['Xếp hạng', STUDENT.username], ['Công cụ', 'Phân tích ra thừa số'], ['Bài tập', 'Hiệu hai số']]) {
+  for (const [finger, words] of [['Bài nộp', 'Đúng (AC)'], ['Xếp hạng', STUDENT.username], ['Công cụ', 'Bảng ASCII'], ['Bài tập', 'Hiệu hai số']]) {
     await app.click('.finger', finger);
     await app.see(words, '.page');
   }
+});
+await step('shows the account with the rating', async () => {
   await app.click('.me');
-  await app.see('C++', '.setting strong');
+  await app.see('Học Sinh', 'h1');
+  await app.see('1.680', '.figures dd');
+  await app.see('quy hoạch động', '.about-me strong');
+  assert.equal(await app.run(() => document.querySelectorAll('.chart__point').length), 4);
+});
+await step('changes the fonts', async () => {
+  await app.click('.me-settings');
+  await app.until('the fonts of this computer', () => document.querySelectorAll('[aria-label="Font code"] option').length > 1);
+  await app.run(() => {
+    for (const [name, value] of [['Cỡ chữ đề bài', '22'], ['Cỡ chữ code', '19']]) {
+      const list = document.querySelector(`[aria-label="${name}"]`);
+      list.value = value;
+      list.dispatchEvent(new Event('change'));
+    }
+  });
+  const sizes = await app.run(() => ['.sample .statement', '.sample pre'].map((one) => getComputedStyle(document.querySelector(one)).fontSize));
+  assert.deepEqual(sizes, ['22px', '19px']);
+});
+await step('tries the compiler, and refuses what is not one', async () => {
+  await app.see('C++17', '.standards .ink-right');
+  await app.run(() => {
+    const field = document.querySelector('.tool-card input');
+    field.dataset.old = field.value;
+    field.value = `${field.value}-khong-co`;
+    field.dispatchEvent(new Event('input'));
+  });
+  await app.click('.tool-card .btn', 'Kiểm tra');
+  await app.see('File này không phải trình biên dịch đó');
+  assert.equal(await app.run(() => [...document.querySelectorAll('.tool-card .btn')].find((node) => node.textContent === 'Áp dụng').disabled), true);
 });
 await step('logs out', async () => {
+  await app.click('.me');
   await app.click('.btn', 'Đăng xuất');
   await app.click('.dialog .btn', 'Đăng xuất');
   await app.see('Đăng nhập', 'h1');

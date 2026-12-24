@@ -1,8 +1,9 @@
 import { button, h, icon, segments, select } from '../dom.js';
 import { native } from '../native.js';
 import { go } from '../router.js';
-import { app, get } from '../state.js';
+import { app, currentContest, get } from '../state.js';
 import { count, isOffline, number, percent, since } from '../words.js';
+import contestProblems from './contest-problems.js';
 import { empty, pager, progress, search, show, title } from './parts.js';
 
 /** What was chosen last, for coming back from a problem. */
@@ -16,7 +17,10 @@ const COLUMNS = [
   ['Số người giải', '-user_count', 'col-number'],
 ];
 
-export default async function problems(place) {
+/** During a contest the archive is closed, and this place in the menu holds the problems of the contest. */
+export default (place) => (currentContest() ? contestProblems(place) : archive(place));
+
+async function archive(place) {
   const list = h('div', { class: 'sheet' });
   const total = h('span', { class: 'bar__total' });
   const paging = h('div');

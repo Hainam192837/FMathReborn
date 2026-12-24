@@ -7,6 +7,7 @@
 
 mod api;
 mod compare;
+mod fonts;
 mod practice;
 mod run;
 mod store;
@@ -29,7 +30,8 @@ use tauri::{AppHandle, State, WebviewWindow, ipc::Channel};
 
 use crate::{
     api::{Api, Failure},
-    practice::{Bounds, BuildFailure, Code, Duel, DuelStep, Fighters, Files, Step, Test},
+    fonts::Font,
+    practice::{Bounds, BuildFailure, Code, Duel, DuelStep, Examined, Fighters, Files, Step, Test},
     store::{Entry, Shelf, Store},
     tools::{BuildError, Kind, Tool, Tools},
 };
@@ -183,28 +185,39 @@ async fn find_tools(app: State<'_, App>, again: bool) -> Result<Vec<Tool>, Strin
     Ok(tools.values().cloned().collect())
 }
 
-/// Asks the person for a compiler. Returns None when they changed their mind, false when the file is not one.
+/// Asks the person for the file of a compiler. Returns None when they changed their mind.
 #[tauri::command]
-async fn choose_tool(window: WebviewWindow, app: State<'_, App>, kind: Kind) -> Result<Option<bool>, String> {
-    let Some(path) = system::pick_program(&window).await? else { return Ok(None) };
-    let checked = path.clone();
-    if aside(move || tools::check(kind, &checked, true)).await?.is_none() {
-        return Ok(Some(false));
-    }
-    let mut chosen: BTreeMap<Kind, PathBuf> = app.store.read(CHOSEN_TOOLS).unwrap_or_default();
-    chosen.insert(kind, path);
-    app.store.write(CHOSEN_TOOLS, &chosen).map_err(|error| error.to_string())?;
-    app.forget_tools();
-    Ok(Some(true))
+async fn pick_tool(window: WebviewWindow) -> Result<Option<PathBuf>, String> {
+    system::pick_program(&window).await
 }
 
+/// Tries a compiler that the person named, without using it for anything else yet.
 #[tauri::command]
-fn forget_tool(app: State<'_, App>, kind: Kind) -> Result<(), String> {
+async fn check_tool(app: State<'_, App>, kind: Kind, path: String) -> Result<Examined, String> {
+    let work = app.store.work();
+    aside(move || {
+        tools::meant(kind, &path).map_or_else(Examined::default, |path| practice::examine(kind, &path, &work))
+    })
+    .await
+}
+
+/// Uses this compiler from now on, or the one that is found when the path is empty.
+#[tauri::command]
+fn set_tool(app: State<'_, App>, kind: Kind, path: String) -> Result<(), String> {
     let mut chosen: BTreeMap<Kind, PathBuf> = app.store.read(CHOSEN_TOOLS).unwrap_or_default();
-    chosen.remove(&kind);
+    match tools::meant(kind, &path) {
+        Some(path) => chosen.insert(kind, path),
+        None if path.is_empty() => chosen.remove(&kind),
+        None => return Err("not a program".into()),
+    };
     app.store.write(CHOSEN_TOOLS, &chosen).map_err(|error| error.to_string())?;
     app.forget_tools();
     Ok(())
+}
+
+#[tauri::command]
+async fn list_fonts() -> Result<Vec<Font>, String> {
+    aside(fonts::list).await?.map_err(|error| error.to_string())
 }
 
 fn job_lost(message: String) -> BuildFailure {
@@ -311,8 +324,10 @@ fn main() {
             open_source,
             save_source,
             find_tools,
-            choose_tool,
-            forget_tool,
+            pick_tool,
+            check_tool,
+            set_tool,
+            list_fonts,
             try_tests,
             duel,
             stop,

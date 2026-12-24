@@ -1,6 +1,6 @@
 /** The code editor: Monaco in the colours of the theme, with suggestions for the languages students use most. */
 
-import { app, bus, isDark, language } from './state.js';
+import { app, bus, codeFonts, isDark, language } from './state.js';
 
 let loading;
 
@@ -152,7 +152,7 @@ function setUp(monaco) {
   return monaco;
 }
 
-const options = () => ({ fontSize: app.settings.fontSize, tabSize: app.settings.tabSize });
+const options = () => ({ fontFamily: codeFonts(), fontSize: app.settings.fontSize, tabSize: app.settings.tabSize });
 
 export async function createEditor(place, extra = {}) {
   const monaco = await loadMonaco();
@@ -160,7 +160,6 @@ export async function createEditor(place, extra = {}) {
     model: null,
     theme: 'fmath',
     automaticLayout: true,
-    fontFamily: '"JetBrains Mono", ui-monospace, monospace',
     fontLigatures: false,
     lineHeight: 1.6,
     padding: { top: 12, bottom: 12 },
@@ -179,7 +178,10 @@ export async function createEditor(place, extra = {}) {
     ...options(),
     ...extra,
   });
-  const update = () => editor.updateOptions(options());
+  const update = () => {
+    editor.updateOptions(options());
+    monaco.editor.remeasureFonts();
+  };
   bus.addEventListener('editor', update);
   editor.onDidDispose(() => bus.removeEventListener('editor', update));
   return { monaco, editor };

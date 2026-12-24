@@ -1,12 +1,16 @@
 import { h } from '../dom.js';
-import { app, get } from '../state.js';
+import { app, currentContest, get } from '../state.js';
 import { link } from '../statement.js';
 import { count, number } from '../words.js';
+import contestRanking from './contest-ranking.js';
 import { empty, pager, ratingClass, search, show, title } from './parts.js';
 
 const wanted = { search: '', page: 1 };
 
-export default async function people(place) {
+/** Everybody on the website, or everybody in the contest while the person is in one. */
+export default (place) => (currentContest() ? contestRanking(place) : people(place));
+
+async function people(place) {
   const list = h('div', { class: 'sheet' });
   const paging = h('div');
   const load = () => show(list, () => get('/people', wanted), draw);

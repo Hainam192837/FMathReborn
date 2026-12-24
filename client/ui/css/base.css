@@ -7,6 +7,10 @@
 }
 
 html {
+  /* Settings may put other fonts in front: see applyFonts() in js/state.js */
+  --font-code: 'JetBrains Mono', ui-monospace, monospace;
+  --font-statement: var(--font-sans);
+  --size-statement: 16px;
   color-scheme: light;
   height: 100%;
 }
@@ -90,7 +94,7 @@ textarea {
 pre,
 textarea,
 .mono {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: var(--font-code);
   font-size: 13.5px;
   font-variant-ligatures: none;
   line-height: 1.55;
@@ -253,16 +257,24 @@ button {
   padding: 0 8px 6px;
 }
 
+.rest {
+  display: flex;
+  gap: 2px;
+}
+
 .me {
   align-items: center;
   border-radius: var(--radius-md);
   color: var(--text-secondary);
   display: flex;
   font-weight: 600;
-  gap: 8px;
-  justify-content: space-between;
+  gap: 9px;
+  min-width: 0;
   padding: 9px 8px;
-  width: 100%;
+}
+
+.me:first-child {
+  flex: 1;
 }
 
 .me:hover,
@@ -279,6 +291,7 @@ button {
 
 .page {
   outline: none;
+  position: relative;
   overflow: auto;
   scrollbar-gutter: stable;
 }
@@ -287,6 +300,10 @@ button {
   margin: 0 auto;
   max-width: 1080px;
   padding: 36px 36px 64px 28px;
+}
+
+.page__body.is-wide {
+  max-width: 1560px;
 }
 
 /* ------------------------------------------------------------------------------------------- buttons and fields */

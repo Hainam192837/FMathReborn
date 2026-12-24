@@ -196,6 +196,19 @@ pub fn check(kind: Kind, path: &Path, chosen: bool) -> Option<Tool> {
     ask_version(kind, path).map(|version| Tool { kind, path: path.to_path_buf(), version, chosen })
 }
 
+/// The file that the person means: they may give the folder it is in, or copy the path with quotes around it.
+pub fn meant(kind: Kind, given: &str) -> Option<PathBuf> {
+    let path = PathBuf::from(given.trim().trim_matches('"').trim());
+    if !path.is_absolute() {
+        return None;
+    }
+    if path.is_dir() {
+        let inside = |name: &&str| path.join(format!("{name}{}", env::consts::EXE_SUFFIX));
+        return kind.programs().iter().map(inside).find(|file| file.is_file());
+    }
+    Some(path)
+}
+
 fn find(kind: Kind, folders: &[PathBuf]) -> Option<Tool> {
     kind.programs().iter().find_map(|name| {
         folders
@@ -511,6 +524,20 @@ mod tests {
         assert_eq!(standard_for("g++.exe (Rev3, Built by MSYS2 project) 9.3.0", "c++20"), "c++2a");
         assert_eq!(standard_for("g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0", "c++20"), "c++20");
         assert_eq!(standard_for("no version at all", "c++20"), "c++20");
+    }
+
+    #[test]
+    fn a_folder_or_a_path_in_quotes_will_do() {
+        let folder = env::temp_dir().join(format!("fmath-meant-{}", std::process::id()));
+        fs::create_dir_all(&folder).expect("creates");
+        let compiler = folder.join(format!("clang++{}", env::consts::EXE_SUFFIX));
+        assert_eq!(meant(Kind::Cpp, folder.to_str().unwrap()), None);
+        fs::write(&compiler, "").expect("writes");
+        assert_eq!(meant(Kind::Cpp, &format!(" \"{}\" ", folder.display())), Some(compiler.clone()));
+        assert_eq!(meant(Kind::Cpp, compiler.to_str().unwrap()), Some(compiler));
+        assert_eq!(meant(Kind::Cpp, "g++"), None);
+        assert_eq!(meant(Kind::Cpp, ""), None);
+        fs::remove_dir_all(folder).expect("removes");
     }
 
     #[cfg(windows)]

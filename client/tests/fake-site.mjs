@@ -29,6 +29,8 @@ export function fakeSite(port) {
   const exam = { key: 'kiemtra', name: 'Kiểm tra giữa kỳ', start: time(-10), end: time(110), time_limit: null, open: true, user_count: 1, rated: false, exam: true, needs_code: true };
 
   const user = () => ({ username: STUDENT.username, display_name: 'Học Sinh', rank: 'user', points: 0, performance_points: 0, problem_count: 0, rating: null, organization: null, contest: state.participation });
+  const rounds = [1420, 1560, 1530, 1680].map((rating, index) => ({ key: `vong${index + 1}`, name: `Vòng ${index + 1}`, date: time(-60 * 24 * 30 * (5 - index)), rating, rank: index + 1 }));
+  const profile = () => ({ ...user(), rating: 1680, avatar: '', about: '<p>Thích <strong>quy hoạch động</strong>.</p><script>window.broken = true</script>', organizations: ['Đội tuyển Tin'], contest_count: 4, ratings: rounds });
   const contestProblem = () => ({ order: 0, label: '1', name: 'Bài 1', points: 100, partial: true, ...limits, max_submissions: 5, submissions_left: 5 - state.submissions.filter((one) => one.contest).length, needed: 0, state: 'new', score: null });
 
   /** Not graded the first time it is asked for, like at a real judge. */
@@ -52,8 +54,9 @@ export function fakeSite(port) {
 
   function answer(method, path, query, data) {
     if (path === '/me') return user();
+    if (path === '/client/me') return profile();
     if (path === '/auth/logout') return {};
-    if (path === '/client/info') return { now: new Date().toISOString(), theme: 'cobalt', versions: { latest: '1.0.0', oldest: '1.0.0' } };
+    if (path === '/client/info') return { now: new Date().toISOString(), theme: 'cobalt', versions: { latest: '1.1.0', oldest: '1.0.0' } };
     if (path === '/client/start') return { now: new Date().toISOString(), theme: 'cobalt', user: user(), languages, default_language: 'CPP17', types: [{ id: 1, name: 'Nhập xuất', count: 2 }] };
     if (path === '/client/problems') return list(problems.filter((one) => one.name.toLowerCase().includes((query.get('search') ?? '').toLowerCase())));
     const [, code, action] = path.match(/^\/client\/problems\/(\w+)(\/submit)?$/) ?? [];
@@ -62,7 +65,10 @@ export function fakeSite(port) {
     if (code && state.participation) return refuse(403, 'in_contest', { contest: exam.key, name: exam.name });
     if (action) return { id: submit({ problem: code, name: problem.name, contest: null }, data) };
     if (code) return { ...problem, ...body, url: `${address}/problem/${code}` };
-    if (path === '/client/submissions') return list([...state.submissions].reverse().map(submission));
+    if (path === '/client/submissions') {
+      const wanted = state.submissions.filter((one) => !query.get('contest') || one.contest?.key === query.get('contest'));
+      return list(wanted.reverse().map(submission));
+    }
     const id = path.match(/^\/client\/submissions\/(\d+)$/)?.[1];
     if (id) return submission(state.submissions[id - 1]);
     if (path === '/client/contests') return { now: new Date().toISOString(), present: [{ ...exam, joined: Boolean(state.participation) }], past: list([]) };
@@ -84,7 +90,12 @@ export function fakeSite(port) {
       return { id: submit(place, data), submissions_left: contestProblem().submissions_left };
     }
     if (path === '/client/contests/kiemtra/ranking') {
-      return { full: true, problems: [{ order: 0, label: '1', points: 100 }], rows: [{ rank: 1, username: STUDENT.username, name: '', points: 100, cumulative_time: 60, organization: null, problem_cells: [{ has_data: true, points: 100, time: 60, status: 'full-score' }] }] };
+      const cell = (points, status, first) => ({ has_data: true, points, bonus: null, time: '00:12:40', status, pretest: false, penalty: first ? '2' : null, first });
+      const row = (rank, username, name, points, one) => ({ rank, username, name, rating: 1200 + points, points, cumulative_time: 760, organization: null, is_disqualified: false, virtual: false, problem_cells: [one] });
+      return {
+        now: new Date().toISOString(), full: true, problems: [{ order: 0, label: '1', name: 'Bài 1', points: 100 }],
+        rows: [row('1', STUDENT.username, 'Học Sinh', 100, cell('100', 'full-score', true)), row('2', 'bancunglop', 'Bạn Cùng Lớp', 40, cell('40', 'partial-score', false)), row('3', 'denmuon', 'Đến Muộn', 0, { has_data: false })],
+      };
     }
     if (path === '/client/people') return { ...list([{ place: 1, ...user() }]), me: STUDENT.username };
     return refuse(404, 'unknown');

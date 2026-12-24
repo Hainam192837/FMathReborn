@@ -1141,6 +1141,7 @@ Các endpoint dưới `/api/v3/client` phục vụ chương trình trên máy t�
 |---|---|
 | `GET /client/info` | Không cần đăng nhập. Giờ của server, theme đang dùng, bản client mới nhất và cũ nhất còn dùng được |
 | `GET /client/start` | Thông tin người dùng (kèm cuộc thi đang ở trong), ngôn ngữ, chủ đề |
+| `GET /client/me` | Hồ sơ của mình: ảnh, giới thiệu, nhóm, số cuộc thi đã dự và rating sau từng cuộc thi |
 | `GET /client/problems` | Lọc bằng `search` (không cần dấu), `type`, `group`, `state` (`new`, `tried`, `solved`), `sort`, `page`, `page_size` |
 | `GET /client/problems/{code}` | Đề đã dựng thành HTML, test mẫu, giới hạn theo ngôn ngữ, cách đọc ghi, `one_answer` |
 | `POST /client/problems/{code}/submit` | Body `{ "language", "source" }`, trả về `{ "id" }` |
@@ -1152,7 +1153,7 @@ Các endpoint dưới `/api/v3/client` phục vụ chương trình trên máy t�
 | `POST /client/contests/{key}/leave` | Rời cuộc thi |
 | `GET /client/contests/{key}/problems/{order}` | Bài trong cuộc thi gọi bằng thứ tự, không lộ mã và tên thật |
 | `POST /client/contests/{key}/problems/{order}/submit` | Trả về thêm `submissions_left`, `null` là không giới hạn |
-| `GET /client/contests/{key}/ranking` | Bảng xếp hạng. `full` là `false` khi chỉ được xem dòng của mình |
+| `GET /client/contests/{key}/ranking` | Bảng xếp hạng. `full` là `false` khi chỉ được xem dòng của mình. Mỗi ô có điểm và giờ như trên web, `penalty` là số lần sai, `first` là người giải đúng sớm nhất |
 | `GET /client/people` | Xếp hạng thành viên |
 
 Endpoint có phân trang trả về `{ "count", "page", "pages", "items" }`.

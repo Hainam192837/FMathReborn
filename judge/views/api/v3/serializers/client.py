@@ -1,5 +1,6 @@
 import re
 
+from judge.jinja2.gravatar import gravatar
 from judge.views.api.v3.serializers.users import serialize_profile_summary
 from judge.views.api.v3.services.statements import render_statement
 from judge.views.api.v3.services.submissions import (
@@ -45,6 +46,30 @@ def serialize_participation(participation):
 
 def serialize_person(profile):
     return {**serialize_profile_summary(profile), "contest": serialize_participation(profile.current_contest)}
+
+
+def serialize_rating(rating):
+    return {
+        "key": rating.contest.key,
+        "name": rating.contest.full_name,
+        "date": rating.contest.end_time.isoformat(),
+        "rating": rating.rating,
+        "rank": rating.rank,
+    }
+
+
+def serialize_own_profile(profile, base_url):
+    """The page about the person: who they are, and how far they have come."""
+    about, _ = render_statement(profile.about or "", "self-description", base_url)
+    ratings = profile.ratings.select_related("contest").order_by("contest__end_time", "contest_id")
+    return {
+        **serialize_person(profile),
+        "avatar": gravatar(profile, 176),
+        "about": about,
+        "organizations": [organization.name for organization in profile.organizations.all()],
+        "contest_count": profile.contest_history.filter(virtual=0).count(),
+        "ratings": [serialize_rating(rating) for rating in ratings],
+    }
 
 
 def problem_progress(problem_id, solved, tried):
@@ -204,3 +229,69 @@ def serialize_submission(submission, viewer, with_source=True):
         source = getattr(submission, "source", None)
         data["source"] = source.source if source is not None else ""
     return data
+
+
+def serialize_ranking_cell(cell):
+    if not cell.get("has_data"):
+        return {"has_data": False}
+    return {
+        "has_data": True,
+        "points": cell["points"],
+        "bonus": cell["bonus"],
+        "time": cell["time"],
+        "status": cell["state"].removeprefix("pretest-"),
+        "pretest": cell["state"].startswith("pretest-"),
+        # Wrong answers before the best one. Not every kind of contest counts them
+        "penalty": None if cell["penalty"] == -1 else cell["penalty"],
+    }
+
+
+def first_solvers(rows, problems):
+    """Who solved each problem before everybody else: {order: username}."""
+    first = {}
+    for row in rows:
+        if row.participation.is_disqualified:
+            continue
+        for problem, cell in zip(problems, row.problem_cells):
+            if not cell.get("has_data") or not cell["state"].endswith("full-score"):
+                continue
+            time = row.participation.format_data[str(problem.id)].get("time", 0)
+            if problem.order not in first or time < first[problem.order][0]:
+                first[problem.order] = (time, row.username)
+    return {order: username for order, (_, username) in first.items()}
+
+
+def serialize_ranking(contest, rows, problems, full):
+    rows = list(rows)
+    # One row alone says nothing about who was first
+    first = first_solvers([row for _, row in rows], problems) if full else {}
+    return {
+        "full": full,
+        "problems": [
+            {
+                "order": problem.order,
+                "label": contest.get_label_for_problem(problem.order),
+                "name": problem.temporary_name,
+                "points": problem.points,
+            }
+            for problem in problems
+        ],
+        "rows": [
+            {
+                "rank": str(rank),
+                "username": row.username,
+                "name": row.participation.user.name or row.username,
+                "rating": row.participation.user.rating,
+                "points": row.points,
+                "cumulative_time": row.cumtime,
+                "organization": row.organization.name if row.organization is not None else None,
+                "is_disqualified": row.participation.is_disqualified,
+                "virtual": row.participation.virtual > 0,
+                "problem_cells": [
+                    {**serialize_ranking_cell(cell), "first": first.get(problem.order) == row.username}
+                    for problem, cell in zip(problems, row.problem_cells)
+                ],
+            }
+            for rank, row in rows
+        ],
+    }

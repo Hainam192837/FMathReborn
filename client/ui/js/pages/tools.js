@@ -1,17 +1,15 @@
-import { button, copyText, fill, h, segments } from '../dom.js';
-import { go } from '../router.js';
+import { copyText, fill, h, segments } from '../dom.js';
 import { drawBoard } from './tools/board.js';
 import { drawGraph } from './tools/graph.js';
-import { drawNumbers } from './tools/numbers.js';
 import { title } from './parts.js';
 
+/** Help to think, not to solve: nothing here computes an answer. */
 const TOOLS = [
-  ['numbers', 'Số học', drawNumbers],
-  ['graph', 'Vẽ đồ thị', drawGraph],
-  ['board', 'Bảng nháp', drawBoard],
+  ['board', 'Nháp', drawBoard],
+  ['graph', 'Đồ thị', drawGraph],
   ['ascii', 'Bảng ASCII', drawAscii],
 ];
-let last = 'numbers';
+let last = 'board';
 
 export default function tools(place) {
   const body = h('div', { class: 'tool' });
@@ -23,7 +21,7 @@ export default function tools(place) {
     leave = TOOLS.find(([key]) => key === name)[2](body);
   };
   place.append(
-    title('Công cụ', button('Viết code nháp', { kind: 'main', onclick: () => go('workspace', {}) }, 'file')),
+    title('Công cụ'),
     segments('Công cụ', TOOLS.map(([key, label]) => [key, label]), last, open),
     body,
   );

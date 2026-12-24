@@ -4,7 +4,7 @@ import { ask, askText, button, copyText, fill, h, icon, iconButton, select, toas
 import { createEditor, markMistakes, monacoLanguage, readMistakes } from '../editor.js';
 import { native } from '../native.js';
 import { back, go } from '../router.js';
-import { app, change, favouriteLanguage, get, getKept, language, languages, post, serverNow, setCurrentContest } from '../state.js';
+import { app, change, currentContest, favouriteLanguage, get, getKept, language, languages, post, serverNow, setCurrentContest } from '../state.js';
 import { drawStatement, link } from '../statement.js';
 import { clock, explain, explainRun, limitMemory, limitTime, memory, number, resultName, seconds, since } from '../words.js';
 import { trouble } from './parts.js';
@@ -205,11 +205,11 @@ export default async function workspace(place, params) {
   body.style.setProperty('--left', `${app.settings.left}%`);
   body.append(codePane);
 
-  const leaveHere = () => (contestKey ? go('contest', { key: contestKey }) : back(key === 'free' ? 'tools' : 'problems'));
+  const leaveHere = () => (contestKey ? (currentContest()?.key === contestKey ? go('problems') : go('contest', { key: contestKey })) : back(key === 'free' ? 'tools' : 'problems'));
   fill(
     place,
     h('header', { class: 'ws-top' },
-      iconButton('back', contestKey ? 'Về cuộc thi' : 'Quay lại', { onclick: leaveHere }),
+      iconButton('back', contestKey ? 'Về danh sách đề' : 'Quay lại', { onclick: leaveHere }),
       h('strong', { class: 'ws-top__name' }, problem.contest?.name ?? problem.name),
       others,
       h('span', { class: 'ws-top__space' }),

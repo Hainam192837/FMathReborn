@@ -9,9 +9,11 @@ from django.utils import timezone
 from judge.middleware import RateLimitMiddleware
 from judge.models import (
     ContestParticipation,
+    ContestSubmission,
     Judge,
     Language,
     ProblemData,
+    Rating,
     Submission,
     SubmissionSource,
     SubmissionTestCase,
@@ -392,6 +394,42 @@ class ClientTestCase(CommonDataMixin, TestCase):
         self.running.save()
         self.assertEqual(len(self.ask("/client/contests/dangthi/ranking").json()["rows"]), 2)
 
+    def test_ranking_cells(self):
+        self.running.format_name = "tmath"
+        self.running.save()
+        create_contest_problem(contest=self.running, problem=self.problem, order=1)
+        for user, minutes, attempts in ((self.student, 40, (("WA", 0), ("AC", 100))), (self.other, 20, (("AC", 100),))):
+            user.profile.name = f"Bạn {user.username}"
+            user.profile.rating = 1250
+            user.profile.save()
+            participation = self.enter(self.running, user, real_start=timezone.now() - timedelta(hours=1))
+            for index, (result, points) in enumerate(attempts):
+                submission = self.make_submission(user, status="D", result=result, points=points)
+                date = participation.start + timedelta(minutes=minutes + index)
+                Submission.objects.filter(id=submission.id).update(date=date, contest_object=self.running)
+                ContestSubmission.objects.create(
+                    submission=submission, problem=self.running_problem, participation=participation, points=points
+                )
+            participation.recompute_results()
+
+        data = self.ask("/client/contests/dangthi/ranking").json()
+        self.assertEqual(
+            [(row["label"], row["name"]) for row in data["problems"]], [("A", "Problem A"), ("B", "Problem B")]
+        )
+        rows = {row["username"]: row for row in data["rows"]}
+        self.assertEqual((rows["hocsinh"]["name"], rows["hocsinh"]["rating"]), ("Bạn hocsinh", 1250))
+        solved, untouched = rows["hocsinh"]["problem_cells"]
+        self.assertEqual((solved["status"], solved["penalty"], solved["first"]), ("full-score", "1", False))
+        self.assertEqual(untouched, {"has_data": False, "first": False})
+        solved = rows["bancunglop"]["problem_cells"][0]
+        self.assertEqual((solved["points"], solved["penalty"], solved["first"]), ("100", None, True))
+
+        # Alone on a hidden scoreboard, being first would tell something about the others
+        self.running.scoreboard_visibility = self.running.SCOREBOARD_AFTER_CONTEST
+        self.running.save()
+        rows = self.ask("/client/contests/dangthi/ranking", self.other).json()["rows"]
+        self.assertEqual([row["problem_cells"][0]["first"] for row in rows], [False])
+
     def test_contest_list(self):
         self.running.is_exam_contest = True
         self.running.save()
@@ -405,6 +443,33 @@ class ClientTestCase(CommonDataMixin, TestCase):
         self.assertProblem(self.ask("/client/contests/an"), 404, "no_contest")
 
     # People and tokens
+
+    def test_own_profile(self):
+        profile = self.student.profile
+        profile.about = "Thích **quy hoạch động**<script>alert(1)</script>"
+        profile.save()
+        for key, days, rating in (("cu", 9, 1100), ("moi", 3, 1240)):
+            contest = create_contest(key=key, is_visible=True, end_time=timezone.now() - timedelta(days=days))
+            participation = create_contest_participation(contest=contest, user=profile)
+            Rating.objects.create(
+                user=profile,
+                contest=contest,
+                participation=participation,
+                rank=2,
+                rating=rating,
+                volatility=100,
+                last_rated=timezone.now(),
+            )
+        data = self.ask("/client/me").json()
+        self.assertEqual((data["username"], data["contest_count"]), ("hocsinh", 2))
+        self.assertEqual(
+            [(row["key"], row["rating"], row["rank"]) for row in data["ratings"]], [("cu", 1100, 2), ("moi", 1240, 2)]
+        )
+        self.assertIn("<strong>quy hoạch động</strong>", data["about"])
+        self.assertNotIn("<script", data["about"])
+        self.assertTrue(data["avatar"].startswith("https://www.gravatar.com/avatar/"))
+        self.assertNotIn("email", data)
+        self.assertEqual(self.ask("/client/me", self.other).json()["ratings"], [])
 
     def test_people(self):
         self.other.profile.performance_points = 50

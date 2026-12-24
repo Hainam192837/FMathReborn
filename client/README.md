@@ -11,8 +11,12 @@ Chạy trên Windows 10/11 và Ubuntu 22.04 trở lên.
   chỉ ra dòng in sai và dòng bị lỗi biên dịch.
 - **Đối chiếu:** sinh test ngẫu nhiên, chạy bài làm cạnh một bài chậm nhưng chắc đúng để tìm test làm bài sai.
 - **Nộp bài (Ctrl + Enter):** xem từng test ngay khi chấm xong.
-- **Cuộc thi:** vào thi, đồng hồ đếm giờ, bảng xếp hạng. Bài thi trên client (`is_exam_contest`) mở toàn màn hình.
-- **Công cụ:** phân tích số, lũy thừa theo mô-đun, đổi cơ số, vẽ đồ thị, bảng nháp, bảng ASCII. Không cần đăng nhập.
+- **Cuộc thi:** vào thi thì cả menu chỉ còn cuộc thi đó: đề bài, bài nộp và bảng xếp hạng của nó. Bảng xếp hạng tự cập
+  nhật, có điểm, giờ và số lần sai từng bài. Bài thi trên client (`is_exam_contest`) mở toàn màn hình.
+- **Tài khoản:** số bài đã giải, điểm, biểu đồ rating qua từng cuộc thi.
+- **Công cụ:** bảng nháp, vẽ đồ thị, bảng ASCII. Không cần đăng nhập. Không có công cụ nào tính hộ đáp án.
+- **Cài đặt:** sáng tối, bộ màu, font và cỡ chữ cho đề bài và cho code, trình biên dịch (có kiểm tra máy chạy được C++11
+  đến C++20 hay không).
 
 Chạy thử cần trình biên dịch có sẵn trên máy: `g++` trên Ubuntu; Code::Blocks (bản kèm MinGW), MSYS2 hoặc Dev-C++ trên
 Windows. Phần Cài đặt chỉ ra máy đang có gì và thiếu thì cài ở đâu. Nộp bài thì không cần.

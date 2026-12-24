@@ -34,14 +34,15 @@ from judge.views.api.v3.serializers.client import (
     serialize_contest_problem_row,
     serialize_contest_row,
     serialize_language,
+    serialize_own_profile,
     serialize_participation,
     serialize_person,
     serialize_problem_row,
+    serialize_ranking,
     serialize_statement,
     serialize_submission,
     serialize_submission_row,
 )
-from judge.views.api.v3.serializers.contests import serialize_leaderboard_entry
 from judge.views.api.v3.serializers.users import serialize_profile_summary
 from judge.views.api.v3.services.contests import enter_contest, exit_contest, get_visible_ranking
 from judge.views.api.v3.services.statements import render_statement
@@ -50,7 +51,7 @@ from judge.views.api.v3.services.submissions import can_open_contest_problem, su
 router = Router(tags=["client"])
 
 # Raise LATEST when a new version is published; programs older than OLDEST ask to be updated before they go on
-CLIENT_VERSIONS = {"latest": "1.0.0", "oldest": "1.0.0"}
+CLIENT_VERSIONS = {"latest": "1.1.0", "oldest": "1.0.0"}
 
 
 class PageFilters(Schema):
@@ -393,25 +394,16 @@ def get_ranking(request, key: str):
     user = require_authenticated(request)
     contest = find_contest(key, user)
     rows, problems = get_visible_ranking(request, contest, user)
-    return {
-        "now": now(),
-        "full": contest.can_see_full_scoreboard(user),
-        "problems": [
-            {
-                "order": problem.order,
-                "label": contest.get_label_for_problem(problem.order),
-                "points": problem.points,
-            }
-            for problem in problems
-        ],
-        "rows": [
-            {**serialize_leaderboard_entry(rank, row), "name": row.participation.user.name or row.username}
-            for rank, row in rows
-        ],
-    }
+    return {"now": now(), **serialize_ranking(contest, rows, problems, contest.can_see_full_scoreboard(user))}
 
 
 # ------------------------------------------------------------------------------------------------------------ people
+
+
+@router.get("/me")
+def get_own_profile(request):
+    user = require_authenticated(request)
+    return {"now": now(), **serialize_own_profile(user.profile, base_url(request))}
 
 
 @router.get("/people")

@@ -17,11 +17,14 @@ export const RESULTS = {
 export const resultName = (code) => (RESULTS[code] ? `${RESULTS[code]} (${code})` : code);
 
 const plain = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
+const points = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3 });
 const whole = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
 const thousandths = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 const tenths = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 export const number = (value) => plain.format(value);
+/** Points in a contest, where three decimals decide who is ahead. */
+export const score = (value) => points.format(value);
 export const count = (value) => whole.format(value);
 export const percent = (value) => `${tenths.format(value)}%`;
 export const seconds = (value) => (value === null || value === undefined ? '' : `${thousandths.format(value)} s`);
@@ -33,6 +36,8 @@ export const limitMemory = (value) => `${plain.format(Math.round(value / 1024))}
 const ago = new Intl.RelativeTimeFormat('vi', { numeric: 'auto' });
 const day = new Intl.DateTimeFormat('vi-VN', { day: 'numeric', month: 'numeric', year: 'numeric' });
 const moment = new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit', weekday: 'long', day: 'numeric', month: 'numeric' });
+const time = new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const month = new Intl.DateTimeFormat('vi-VN', { month: 'numeric', year: 'numeric' });
 
 export function since(date) {
   const passed = (new Date(date) - Date.now()) / 1000;
@@ -46,13 +51,15 @@ export function since(date) {
 
 export const onDay = (date) => day.format(new Date(date));
 export const atMoment = (date) => moment.format(new Date(date));
+export const atClock = (date) => time.format(new Date(date));
+export const inMonth = (date) => month.format(new Date(date));
 
-/** 3725 → "1:02:05" */
-export function clock(total) {
+/** 3725 → "1:02:05". Without hours: "02:05", or "0:02:05" when every row should look the same. */
+export function clock(total, withHours = false) {
   const left = Math.max(0, Math.floor(total));
   const two = (value) => String(value).padStart(2, '0');
   const [hours, minutes] = [Math.floor(left / 3600), Math.floor(left / 60) % 60];
-  return hours ? `${hours}:${two(minutes)}:${two(left % 60)}` : `${two(minutes)}:${two(left % 60)}`;
+  return hours || withHours ? `${hours}:${two(minutes)}:${two(left % 60)}` : `${two(minutes)}:${two(left % 60)}`;
 }
 
 /** 5400 → "1 giờ 30 phút" */

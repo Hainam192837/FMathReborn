@@ -35,8 +35,10 @@ export const native = {
   saveSource: (name, text) => invoke('save_source', { name, text }),
 
   findTools: (again = false) => invoke('find_tools', { again }),
-  chooseTool: (kind) => invoke('choose_tool', { kind }),
-  forgetTool: (kind) => invoke('forget_tool', { kind }),
+  pickTool: () => invoke('pick_tool'),
+  checkTool: (kind, path) => invoke('check_tool', { kind, path }),
+  setTool: (kind, path) => invoke('set_tool', { kind, path }),
+  listFonts: () => invoke('list_fonts'),
   tryTests: (values, tell) => job('try_tests', values, tell),
   duel: (values, tell) => job('duel', values, tell),
 

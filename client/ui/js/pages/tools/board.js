@@ -1,4 +1,5 @@
 import { button, h, segments } from '../../dom.js';
+import { go } from '../../router.js';
 import { bus } from '../../state.js';
 
 /** Lines stay while the program is open. Each is {colour, width, points}. */
@@ -60,7 +61,8 @@ export function drawBoard(place) {
       segments('Nét', [[2, 'Mảnh'], [3, 'Vừa'], [7, 'Đậm']], pen.width, (width) => { pen.width = Number(width); }),
       h('span', { class: 'bar__space' }),
       button('Hoàn tác', { onclick: () => { lines.pop(); redraw(); } }, 'undo'),
-      button('Xóa hết', { onclick: () => { lines.length = 0; redraw(); } }, 'bin')),
+      button('Xóa hết', { onclick: () => { lines.length = 0; redraw(); } }, 'bin'),
+      button('Nháp bằng code', { onclick: () => go('workspace', {}) }, 'file')),
     h('div', { class: 'sheet' }, canvas),
   );
   const size = new ResizeObserver(redraw);

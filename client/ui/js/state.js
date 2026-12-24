@@ -3,9 +3,14 @@
 import { native } from './native.js';
 import { isOffline } from './words.js';
 
-const DEFAULTS = {
+export const DEFAULTS = {
   look: 'system',
   theme: 'cobalt',
+  /** True when the person picked the theme here; otherwise it is the one of the website. */
+  ownTheme: false,
+  statementFont: null,
+  statementSize: 16,
+  codeFont: null,
   fontSize: 15,
   tabSize: 4,
   options: { cpp: '-O2 -Wall', c: '-O2 -Wall' },
@@ -96,8 +101,10 @@ export async function getKept(key, path) {
 
 export async function loadStart() {
   const { data } = await getKept('start', '/start');
+  const before = currentContest();
   app.start = data;
-  if (data.theme && data.theme !== app.settings.theme) change({ theme: data.theme });
+  leaveFullScreen(before);
+  if (data.theme && !app.settings.ownTheme && data.theme !== app.settings.theme) change({ theme: data.theme });
   say('person');
   return data;
 }
@@ -106,8 +113,15 @@ export async function loadStart() {
 export const currentContest = () => app.start?.user?.contest ?? null;
 
 export function setCurrentContest(participation) {
+  const before = currentContest();
   if (app.start) app.start.user.contest = participation;
+  leaveFullScreen(before);
   say('person');
+}
+
+/** An exam fills the screen for as long as it lasts, however it ends. */
+function leaveFullScreen(before) {
+  if (before?.exam && !currentContest()) native.fullScreen(false).catch(() => {});
 }
 
 const EVERYWHERE = [
@@ -148,6 +162,20 @@ export function applyLook() {
   if (!getComputedStyle(root).getPropertyValue('--bg').trim()) root.dataset.theme = DEFAULTS.theme;
   native.dark(isDark()).catch(() => {});
   say('look');
+}
+
+const quoted = (font) => font && `"${font.replaceAll(/["\\]/g, '')}"`;
+
+/** The font for code, with what to use when it is gone from this computer. */
+export const codeFonts = () => [quoted(app.settings.codeFont), '"JetBrains Mono"', 'ui-monospace', 'monospace'].filter(Boolean).join(', ');
+
+/** The fonts that the person chose for statements and for code. The rest of the program keeps those of the theme. */
+export function applyFonts() {
+  const { style } = document.documentElement;
+  const { statementFont, statementSize } = app.settings;
+  style.setProperty('--font-code', codeFonts());
+  style.setProperty('--font-statement', statementFont ? `${quoted(statementFont)}, var(--font-sans)` : 'var(--font-sans)');
+  style.setProperty('--size-statement', `${statementSize}px`);
 }
 
 darkSystem.addEventListener('change', applyLook);
