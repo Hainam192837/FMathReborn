@@ -3,7 +3,6 @@ from ipaddress import ip_address
 from urllib.parse import quote as urlquote
 
 from django.conf import settings
-from django.contrib.sessions.models import Session
 from django.http import Http404, HttpResponseRedirect, JsonResponse
 from django.urls import Resolver404, resolve, reverse
 from django.utils.crypto import get_random_string
@@ -219,7 +218,8 @@ class OneSessionPerUser(object):
             current_session_key = request.user.logged_in_user.session_key
 
             if current_session_key and current_session_key != request.session.session_key:
-                Session.objects.filter(session_key=current_session_key).delete()
+                # Through the session engine, because the older session has to leave the cache as well as the database.
+                request.session.delete(current_session_key)
 
             request.user.logged_in_user.session_key = request.session.session_key
             request.user.logged_in_user.save()

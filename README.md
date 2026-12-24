@@ -101,7 +101,7 @@ CREATE DATABASE dmoj DEFAULT CHARACTER SET utf8mb4 DEFAULT COLLATE utf8mb4_gener
 Sau đó chỉnh `tmath/local_settings.py` cho đúng:
 
 - `DATABASES`
-- `CACHES`
+- `CACHES` (dùng Redis, đừng dùng `LocMemCache` khi chạy nhiều process: mỗi process sẽ giữ một bản riêng)
 - `CELERY_BROKER_URL`
 - `CELERY_RESULT_BACKEND`
 - `CHANNEL_LAYERS`

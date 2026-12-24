@@ -23,11 +23,14 @@ ALLOWED_HOSTS = ['hnpct.io.vn','www.hnpct.io.vn','127.0.0.1','localhost']
 INSTALLED_APPS += (
 )
 
-# Caching. You can use memcached or redis instead.
-# Documentation: <https://docs.djangoproject.com/en/3.2/topics/cache/>
+# Caching. The web, bridge and Celery processes have to share one cache. With LocMemCache each of them has its own,
+# so a change made in one process stays invisible in the others, and that includes sessions.
+# Database 1, because clearing the cache empties its database and the Celery queue is in database 0.
+# Documentation: <https://docs.djangoproject.com/en/4.2/topics/cache/>
 CACHES = {
     'default': {
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+        'LOCATION': 'redis://127.0.0.1:6379/1',
     },
 }
 
