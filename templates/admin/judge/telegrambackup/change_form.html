@@ -1,0 +1,23 @@
+{% extends "admin/change_form.html" %}
+{% load i18n %}
+
+{% block title %}{% trans 'Backups by Telegram' %} | {% trans 'FMath admin' %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block content_title %}<h1 class="page-title">{% trans 'Backups by Telegram' %}</h1>{% endblock %}
+
+{% block form_top %}
+{% if not original.tried_on %}
+<p class="adm-lead">{% trans 'Every night the bot sends you the whole database in a zip file with a password, so that a copy is safe outside this server.' %}</p>
+{% elif original.problem %}
+<p class="adm-note adm-note--error">{% blocktrans with time=original.tried_on|date:"H:i d/m/Y" problem=original.problem %}Not sent at {{ time }}: {{ problem }}{% endblocktrans %}{% if original.sent_on %} {% blocktrans with time=original.sent_on|date:"H:i d/m/Y" %}The last one that arrived is from {{ time }}.{% endblocktrans %}{% endif %}</p>
+{% else %}
+<p class="adm-note adm-note--success">{% blocktrans with time=original.sent_on|date:"H:i d/m/Y" %}The last dump was sent at {{ time }}.{% endblocktrans %}</p>
+{% endif %}
+{% endblock %}
+
+{% block submit_buttons_bottom %}
+<footer class="adm-save grp-submit-row">
+    <button type="submit" class="btn-primary" name="_save" value="1">{% trans 'Save' %}</button>
+    <button type="submit" class="btn-secondary" name="_send" value="1">{% trans 'Save and send one now' %}</button>
+</footer>
+{% endblock %}

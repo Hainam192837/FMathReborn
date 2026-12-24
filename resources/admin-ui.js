@@ -362,6 +362,69 @@
         if (link && !window.confirm(link.dataset.confirm)) { event.preventDefault(); }
     });
 
+    // ---------- Buttons beside a field ----------
+
+    function addButton(input, text) {
+        var line = document.createElement('div');
+        var button = document.createElement('button');
+        line.className = 'field-with-button';
+        button.type = 'button';
+        button.className = 'btn-secondary';
+        button.textContent = text;
+        input.parentNode.insertBefore(line, input);
+        line.appendChild(input);
+        line.appendChild(button);
+        return button;
+    }
+
+    all('[data-secret]').forEach(function (input) {
+        var button = addButton(input, input.dataset.show);
+        button.addEventListener('click', function () {
+            var hidden = input.classList.toggle('is-secret');
+            button.textContent = hidden ? input.dataset.show : input.dataset.hide;
+        });
+    });
+
+    // The chats that a Telegram bot has heard from, to pick the one that gets the backups
+    all('[data-find-chat]').forEach(function (input) {
+        var button = addButton(input, input.dataset.findChat);
+        var answer = document.createElement('div');
+        answer.className = 'found-chats';
+        answer.setAttribute('role', 'status');
+        input.parentNode.parentNode.insertBefore(answer, input.parentNode.nextSibling);
+
+        function show(found) {
+            button.disabled = false;
+            answer.textContent = found.problem || '';
+            (found.chats || []).forEach(function (chat) {
+                var pick = document.createElement('button');
+                pick.type = 'button';
+                pick.className = 'btn-secondary btn-small';
+                pick.textContent = chat.name;
+                pick.addEventListener('click', function () {
+                    input.value = chat.id;
+                    all('button', answer).forEach(function (other) {
+                        other.setAttribute('aria-pressed', String(other === pick));
+                    });
+                });
+                answer.appendChild(pick);
+            });
+        }
+
+        button.addEventListener('click', function () {
+            var body = new FormData();
+            ['csrfmiddlewaretoken', 'bot_token'].forEach(function (name) {
+                body.append(name, input.form.elements[name].value);
+            });
+            button.disabled = true;
+            answer.textContent = '';
+            fetch(input.dataset.url, { method: 'POST', body: body })
+                .then(function (response) { return response.json(); })
+                .catch(function () { return { problem: input.dataset.failed }; })
+                .then(show);
+        });
+    });
+
     // ---------- Theme samples ----------
 
     var samples = all('.theme-card__sample iframe');

@@ -1622,6 +1622,38 @@ a.app-list__name:hover {
   padding-left: 1.2rem;
 }
 
+/* Ô nhập có nút bên cạnh: hiện chữ bị che, tìm chat của bot Telegram */
+.field-with-button {
+  display: flex;
+  gap: 0.6rem;
+  max-width: 40rem;
+}
+
+.field-with-button > input {
+  flex: 1;
+  min-width: 0;
+}
+
+.is-secret:not(:placeholder-shown) {
+  -webkit-text-security: disc;
+}
+
+.found-chats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.found-chats:empty {
+  display: none;
+}
+
+.found-chats [aria-pressed='true'] {
+  border-color: var(--app-accent);
+  color: var(--app-accent);
+}
+
 .field-check {
   align-items: center;
   display: flex;

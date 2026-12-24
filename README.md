@@ -183,6 +183,19 @@ sudo fmath-dump --khoi-phuc /home/ubuntu/fmath-db/TÊN_FILE.sql.gz
 
 Lệnh hỏi lại trước khi làm. Site đóng trong lúc nạp, database đang có được dump lại trước, và tự trở về như cũ nếu file không nạp được.
 
+### Dump mỗi đêm và gửi qua Telegram
+
+`fmath-dump.timer` dump database lúc 3 giờ sáng mỗi ngày và giữ 30 bản mới nhất. Những bản dump chạy tay thì không tự xóa.
+
+Để luôn có một bản ở ngoài máy chủ, cho bot Telegram gửi bản dump đó đi trong một file zip có mật khẩu. Đăng nhập bằng tài khoản superuser, mở **Sao lưu qua Telegram** trong trang quản trị:
+
+1. Trên Telegram, nhắn `/newbot` cho `@BotFather`, làm theo rồi dán token vào trang.
+2. Mở bot vừa tạo và bấm **Start**. Quay lại trang, bấm **Tìm chat** rồi chọn chat của mình.
+3. Đặt mật khẩu cho file zip và ghi lại ở nơi khác. Thiếu mật khẩu thì không ai mở được file.
+4. Bật **Gửi mỗi đêm** rồi bấm **Lưu rồi gửi thử**.
+
+File zip mã hóa AES-256: mở bằng 7-Zip, WinRAR hoặc `bsdtar -xf FILE.zip`, còn lệnh `unzip` không mở được. Bên trong là file `.sql.gz` dùng được với `fmath-dump --khoi-phuc`. Bot Telegram chỉ gửi được file tối đa 50 MB; đêm nào không gửi được, trang quản trị ghi rõ lý do.
+
 ## Đóng site để bảo trì
 
 ```bash
@@ -220,6 +233,9 @@ Code nằm ở `deploy/clone/`, viết cho máy chủ có site ở `/home/ubuntu
 sudo ln -sfn /home/ubuntu/FMath/deploy/clone/fmath_clone.py /usr/local/bin/fmath-clone
 sudo ln -sfn /home/ubuntu/FMath/deploy/clone/fmath_dump.py /usr/local/bin/fmath-dump
 sudo ln -sfn /home/ubuntu/FMath/deploy/clone/fmath_bao_tri.py /usr/local/bin/fmath-bao-tri
+sudo cp /home/ubuntu/FMath/deploy/clone/fmath-dump.{service,timer} /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now fmath-dump.timer
 ```
 
 ## Gợi ý vận hành production

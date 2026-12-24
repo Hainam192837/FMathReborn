@@ -1,0 +1,10 @@
+[Unit]
+Description=FMath: dump the database once a day
+
+[Timer]
+OnCalendar=*-*-* 03:00
+# when the machine was off at that time, dump as soon as it is back
+Persistent=true
+
+[Install]
+WantedBy=timers.target

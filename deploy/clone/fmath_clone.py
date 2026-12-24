@@ -263,6 +263,7 @@ class Session:
             root = Path("/")
             found = [SITE, *(Path("/etc/nginx") / name for name in self.snippets)]
             found += sorted(root.glob("etc/systemd/system/fmath-*.service"))
+            found += sorted(root.glob("etc/systemd/system/fmath-*.timer"))
             found += sorted(root.glob("etc/systemd/system/fmath-*.service.d"))
             found += [Path("/etc/fmath"), Path("/etc/letsencrypt/accounts")]
             found += [Path("/etc/letsencrypt") / kind / self.certificate for kind in ("live", "archive")]

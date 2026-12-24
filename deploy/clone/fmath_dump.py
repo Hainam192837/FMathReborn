@@ -4,10 +4,14 @@
 `sudo fmath-dump` writes the whole database to a new file in /home/ubuntu/fmath-db. The site stays open.
 `sudo fmath-dump --khoi-phuc FILE` replaces the database by that file. The site is closed meanwhile, and
 the database that was there is dumped first: it comes back if the file cannot be loaded.
+
+Every night fmath-dump.timer runs `fmath-dump --hang-ngay`, which also sends the dump by Telegram once that is
+set up in the admin area of the site (judge/backup.py).
 """
 
 import argparse
 import contextlib
+import re
 import signal
 import subprocess
 import sys
@@ -19,6 +23,8 @@ import fmath_server as server
 from fmath_server import Failure, say, sql
 
 NEEDED = {"auth_user", "django_migrations", "judge_problem", "judge_profile", "judge_submission"}
+DAILY = re.compile(r"fmath-\d{8}-\d{6}-hang-ngay\.sql\.gz")
+KEEP = 30  # daily dumps on this machine; the others are only deleted by hand
 
 
 def inspect(path):
@@ -139,6 +145,31 @@ def dump():
     say(f"Khi cần nạp lại: sudo fmath-dump --khoi-phuc {path}")
 
 
+def daily():
+    if server.is_closed():
+        closed = server.CLOSED.stat().st_mtime
+        if any(path.stat().st_mtime > closed for path in server.DUMPS.glob("*.sql.gz")):
+            # Nothing changes any more. The site may even run on another machine by now, which sends its own.
+            say("Site đang đóng và đã có bản dump từ lúc đóng, nên không dump thêm.")
+            return
+    try:
+        path = server.dump_database(server.database()[0], "-hang-ngay")
+        try:
+            inspect(path)
+        except Failure:
+            path.unlink()
+            raise
+    except Failure as failure:
+        with contextlib.suppress(Failure):
+            server.in_site("manage.py", "send_dump", "--problem", str(failure))
+        raise
+    say(f"Đã dump database: {path} ({server.size(path)})")
+    dumps = sorted(path for path in server.DUMPS.iterdir() if DAILY.fullmatch(path.name))
+    for old in dumps[:-KEEP]:
+        old.unlink()
+    say(server.in_site("manage.py", "send_dump", path).strip())
+
+
 def main():
     parser = argparse.ArgumentParser(
         prog="fmath-dump",
@@ -153,9 +184,17 @@ def main():
         metavar="FILE",
         help="thay database đang có bằng file dump này (.sql.gz hoặc .sql), site đóng trong lúc nạp",
     )
+    parser.add_argument(
+        "--hang-ngay",
+        action="store_true",
+        help=f"dump, giữ {KEEP} bản hằng ngày mới nhất, rồi gửi qua Telegram nếu đã bật trong trang quản trị. "
+        "fmath-dump.timer chạy lệnh này mỗi đêm",
+    )
     options = parser.parse_args()
 
     def work():
+        if options.hang_ngay:
+            return daily()
         if options.khoi_phuc is None:
             return dump()
         with server.alone():

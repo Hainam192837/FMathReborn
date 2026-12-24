@@ -23,6 +23,7 @@ jinja2
 django_jinja
 llist
 requests
+cryptography
 django-fernet-fields
 pyotp
 qrcode[pil]

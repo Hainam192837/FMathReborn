@@ -4,6 +4,7 @@ from django.contrib.auth.models import User
 from django.contrib.flatpages.models import FlatPage
 
 from judge.admin.achievement import AchievementAdmin
+from judge.admin.backup import TelegramBackupAdmin
 from judge.admin.comments import CommentAdmin
 from judge.admin.contest import ContestAdmin, ContestParticipationAdmin, ContestSubmissionAdmin, ContestTagAdmin
 from judge.admin.curriculum import CurriculumAdmin
@@ -52,6 +53,7 @@ from judge.models import (
     SchoolYear,
     SiteTheme,
     Submission,
+    TelegramBackup,
     Ticket,
 )
 from judge.models.problem_data import LogDownloadTestCase, PublicSolution
@@ -74,6 +76,7 @@ admin.site.register(LogEntry, LogEntryAdmin)
 admin.site.register(Log, LogAdmin)
 admin.site.register(MiscConfig)
 admin.site.register(SiteTheme, SiteThemeAdmin)
+admin.site.register(TelegramBackup, TelegramBackupAdmin)
 admin.site.register(NavigationBar, NavigationBarAdmin)
 admin.site.register(Organization, OrganizationAdmin)
 admin.site.register(OrganizationRequest, OrganizationRequestAdmin)

@@ -334,6 +334,7 @@ start_site() {
   systemctl daemon-reload
   systemctl enable "${UNITS[@]}"
   systemctl restart "${UNITS[@]}"
+  if [ -e /etc/systemd/system/fmath-dump.timer ]; then systemctl enable --now fmath-dump.timer; fi
   rm -f /etc/nginx/fmath-clone-bao-tri.conf # this machine may have been closed since an earlier move
   nginx -t
   systemctl reload-or-restart nginx

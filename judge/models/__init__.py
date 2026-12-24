@@ -1,6 +1,7 @@
 from reversion import revisions
 
 from judge.models.achievement import Achievement
+from judge.models.backup import TelegramBackup
 from judge.models.choices import ACE_THEMES, EFFECTIVE_MATH_ENGINES, MATH_ENGINES_CHOICES, TIMEZONE
 from judge.models.comment import Comment, CommentLock, CommentVote
 from judge.models.contest import (

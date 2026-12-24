@@ -1,0 +1,7 @@
+[Unit]
+Description=FMath: dump the database once a day
+After=mariadb.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/fmath-dump --hang-ngay
