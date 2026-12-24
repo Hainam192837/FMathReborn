@@ -10,14 +10,14 @@
 # SECURITY WARNING: keep the secret key used in production secret!
 # You may use this command to generate a key:
 # python3 -c 'from django.core.management.utils import get_random_secret_key;print(get_random_secret_key())'
-SECRET_KEY = 'This key is not very secure and you should change it.'
+SECRET_KEY = ''  # in secret_settings.py
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False  # Change to False once you are done with runserver testing.
 
 # Uncomment and set to the domain names this site is intended to serve.
 # You must do this once you set DEBUG to False.
-ALLOWED_HOSTS = ['hnpct.io.vn','<server IP>','127.0.0.1','localhost']
+ALLOWED_HOSTS = ['hnpct.io.vn','www.hnpct.io.vn','127.0.0.1','localhost']
 
 # Optional apps that DMOJ can make use of.
 INSTALLED_APPS += (
@@ -38,7 +38,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'dmoj',
         'USER': 'tmath',
-        'PASSWORD': 'REMOVED',
+        'PASSWORD': '',  # in secret_settings.py
         'HOST': '127.0.0.1',
         'OPTIONS': {
             'charset': 'utf8mb4',
@@ -88,8 +88,8 @@ STATICFILES_FINDERS += ('compressor.finders.CompressorFinder',)
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_USE_TLS = True
 EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_HOST_USER = 'you@example.com'
-EMAIL_HOST_PASSWORD = 'REMOVED'
+EMAIL_HOST_USER = ''  # in secret_settings.py
+EMAIL_HOST_PASSWORD = ''  # in secret_settings.py
 EMAIL_PORT = 587
 
 # To use Mailgun, uncomment this block.
@@ -107,9 +107,7 @@ EMAIL_PORT = 587
 
 # A tuple of (name, email) pairs that specifies those who will be mailed
 # when the server experiences an error when DEBUG = False.
-ADMINS = (
-    ('HaiNamPCT', 'you@example.com'),
-)
+ADMINS = ()  # in secret_settings.py
 
 # The sender for the aforementioned emails.
 SERVER_EMAIL = 'Fmath'
@@ -124,7 +122,8 @@ SERVER_EMAIL = 'Fmath'
 # webserver to serve the static files. This is the directory where all the
 # static files DMOJ uses will be collected to.
 # You must configure your webserver to serve this directory as /static/ in production.
-STATIC_ROOT = '/home/ubuntu/tmath/tmpdata/static/'
+STATIC_ROOT = '/var/www/fmath/static/'
+MEDIA_ROOT = '/var/www/fmath/media/'
 
 # URL to access static files.
 STATIC_URL = '/static/'
@@ -147,7 +146,7 @@ TERMS_OF_SERVICE_URL = '//dmoj.ca/tos/'  # Use a flatpage.
 # The judge connection address and port; where the judges will connect to the site.
 # You should change this to something your judges can actually connect to
 # (e.g., a port that is unused and unblocked by a firewall).
-BRIDGED_JUDGE_ADDRESS = [('localhost', 9999)]
+BRIDGED_JUDGE_ADDRESS = [('localhost', 9999), ('172.30.0.1', 9999)]
 
 # The bridged daemon bind address and port to communicate with the site.
 BRIDGED_DJANGO_ADDRESS = [('localhost', 9998)]
@@ -173,7 +172,7 @@ EVENT_DAEMON_USE = True
 
 # If you are using the defaults from the guide, it is this:
 EVENT_DAEMON_POST = 'ws://127.0.0.1:15101/'
-EVENT_DAEMON_POST_SECRET = "REMOVED"
+EVENT_DAEMON_POST_SECRET = ''  # in secret_settings.py
 # These are the publicly accessed interface configurations.
 # They should match those used by the script.
 #EVENT_DAEMON_GET = '<public ws:// URL for clients>'
@@ -193,7 +192,7 @@ EVENT_DAEMON_POST_SECRET = "REMOVED"
 #EVENT_DAEMON_AMQP_EXCHANGE = '<AMQP exchange to use>'
 
 #Secret key for examclient flutter
-DMOJ_API_JWT_SECRET_KEY = 'REMOVED'
+DMOJ_API_JWT_SECRET_KEY = ''  # in secret_settings.py
 
 
 ## Celery
@@ -276,7 +275,7 @@ LOGGING = {
         'bridge': {
             'level': 'INFO',
             'class': 'logging.handlers.RotatingFileHandler',
-            'filename': '/home/ubuntu/tmath/tmpdata/logs/bridge.txt',
+            'filename': '/home/ubuntu/FMath/tmpdata/logs/bridge.txt',
             'maxBytes': 10 * 1024 * 1024,
             'backupCount': 10,
             'formatter': 'file',
@@ -292,9 +291,9 @@ LOGGING = {
         },
     },
     'loggers': {
-        # Site 500 error mails.
+        # Site 500 errors: mailed to ADMINS, and written to `journalctl -u fmath-web` in case the mail is broken.
         'django.request': {
-            'handlers': ['mail_admins'],
+            'handlers': ['mail_admins', 'console'],
             'level': 'ERROR',
             'propagate': False,
         },
@@ -331,3 +330,18 @@ LOGGING = {
 ## ======== Custom Configuration ========
 # You may add whatever Django configuration you would like here.
 # Do try to keep it separate so you can quickly patch in new settings.
+
+DMOJ_PROBLEM_DATA_ROOT = '/home/ubuntu/FMath/tmpdata/problems'
+
+# Version added to the stylesheet's URL. It comes from the file's content, so browsers and Cloudflare fetch the new
+# stylesheet as soon as it is rebuilt, and keep it for a week otherwise.
+import hashlib  # noqa: E402
+
+STATIC_VERSION = hashlib.md5((BASE_DIR / 'resources' / 'full_style.css').read_bytes()).hexdigest()[:10]
+
+# Passwords, keys and personal addresses are not in git. This is not left to open(): settings.py ignores a missing file,
+# and the site would then start with an empty SECRET_KEY.
+_secrets = BASE_DIR / 'tmath' / 'secret_settings.py'
+if not _secrets.exists():
+    raise RuntimeError(f'{_secrets} is missing: copy secret_settings.py.example to that name and fill it in.')
+exec(_secrets.read_text(), globals())

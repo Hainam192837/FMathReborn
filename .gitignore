@@ -28,3 +28,7 @@ resources/mathjax
 *.log.*
 *.txt
 *.sql
+.venv
+tmath/secret_settings.py
+loigiai
+achievement

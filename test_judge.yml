@@ -48,6 +48,6 @@ delta:
 
 ## Path: /mnt/problems/gamma.yml
 id: Gamma
-key: REMOVED
+key: <judge key>
 problem_storage_globs:
     - /problems/*

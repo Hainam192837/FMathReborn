@@ -21,3 +21,6 @@ DATABASES = {
         },
     },
 }
+
+# Only for the unit tests; a real server has its own key in tmath/secret_settings.py
+DMOJ_API_JWT_SECRET_KEY = 'unit-tests-only-' * 4

@@ -107,6 +107,12 @@ Sau đó chỉnh `tmath/local_settings.py` cho đúng:
 - `CHANNEL_LAYERS`
 - `SITE_FULL_URL`, `ALLOWED_HOSTS`, email, SSL và các đường dẫn cache/media
 
+Mật khẩu, khoá và địa chỉ email để riêng trong `tmath/secret_settings.py`. File này không lên git, và thiếu nó thì site không khởi động. Tạo từ file mẫu rồi điền vào:
+
+```bash
+cp tmath/secret_settings.py.example tmath/secret_settings.py
+```
+
 ### 6. Build static assets
 
 Repo đang dùng file nguồn `resources/main.css` để sinh ra `resources/full_style.css`:

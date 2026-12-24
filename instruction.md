@@ -71,7 +71,7 @@ $ mysql -u root -p
 ```sql
 MariaDB [(none)]> CREATE DATABASE dmoj DEFAULT CHARACTER SET utf8mb4 DEFAULT COLLATE utf8mb4_general_ci;
 
-MariaDB [(none)]> GRANT ALL PRIVILEGES ON dmoj.* to 'tmath'@'localhost' IDENTIFIED BY 'REMOVED';
+MariaDB [(none)]> GRANT ALL PRIVILEGES ON dmoj.* to 'tmath'@'localhost' IDENTIFIED BY '<mật khẩu>';
 
 MariaDB [(none)]> exit;
 ```
