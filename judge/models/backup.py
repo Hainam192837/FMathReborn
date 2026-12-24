@@ -9,7 +9,7 @@ __all__ = ["TelegramBackup"]
 class TelegramBackup(models.Model):
     """
     Where the dump of every night goes, see judge/backup.py. There is one row of this. It holds secrets, so there is no
-    permission to hand out for it: only superusers can open its page.
+    permission to hand out for it: only the super admin can open its page.
     """
 
     bot_token = models.CharField(

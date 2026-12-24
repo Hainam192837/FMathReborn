@@ -4,6 +4,8 @@ from django.apps import apps
 from django.contrib import admin
 from django.contrib.admin.models import ADDITION, LogEntry
 from django.contrib.contenttypes.models import ContentType
+from django.contrib.redirects.models import Redirect
+from django.contrib.sites.models import Site
 from django.test import RequestFactory, SimpleTestCase, TestCase
 from django.urls import NoReverseMatch, reverse
 from django.utils import timezone, translation
@@ -82,7 +84,11 @@ class AdminPanelTestCase(TestCase):
 
     @classmethod
     def setUpTestData(cls):
+        # The owner of the site, who has the site's own flag on top of Django's superuser status
         cls.superuser = create_user(username="panel_superuser", is_superuser=True, is_staff=True)
+        cls.superuser.profile.super_admin = True
+        cls.superuser.profile.save()
+        cls.other_superuser = create_user(username="panel_other_superuser", is_superuser=True, is_staff=True)
         cls.nobody = create_user(username="panel_nobody", is_staff=True)
         cls.sorter = create_user(
             username="panel_sorter", is_staff=True, user_permissions=("change_problemtype", "change_problemgroup")
@@ -137,6 +143,34 @@ class MenuTestCase(AdminPanelTestCase):
         self.assertEqual((entry.url, entry.icon), (types, "fa-list-check"))
         self.assertEqual([item.url for item in entry.children], [groups])
 
+    def test_system_settings_are_for_the_super_admin(self):
+        settings = next(entry for entry in MENU if entry and entry[0][0] == "judge.MiscConfig")
+        closed = [label for label, *_rest in settings] + ["judge.TelegramBackup"]
+        urls = {
+            reverse("admin:%s_%s_changelist" % (model._meta.app_label, model._meta.model_name))
+            for model in map(apps.get_model, closed)
+        }
+        self.assertEqual(len(urls), 8)
+        everything = self.urls(get_menu(self.request(self.superuser)))
+        self.assertEqual(self.urls(get_menu(self.request(self.other_superuser))), everything - urls)
+        redirect = Redirect.objects.create(site=Site.objects.get_current(), old_path="/a", new_path="/b")
+        page = reverse("admin:redirects_redirect_changelist")
+        urls |= {page + "add/", page + "%d/change/" % redirect.pk, page + "%d/delete/" % redirect.pk}
+        helper = create_user(
+            username="panel_config",
+            is_staff=True,
+            user_permissions=("change_miscconfig", "add_redirect", "change_redirect", "delete_redirect"),
+        )
+        for user, status in ((self.superuser, 200), (self.other_superuser, 403), (helper, 403)):
+            self.client.force_login(user)
+            for url in urls:
+                with self.subTest(user=user.username, url=url):
+                    self.assertEqual(self.client.get(url).status_code, status)
+        self.client.force_login(self.other_superuser)
+        data = {"action": "delete_selected", "_selected_action": redirect.pk, "post": "yes"}
+        self.assertEqual(self.client.post(page, data).status_code, 403)
+        self.assertTrue(Redirect.objects.filter(pk=redirect.pk).exists())
+
     def test_current_page_is_marked(self):
         url = reverse("admin:judge_problemgroup_changelist")
         entry = self.entry(self.sorter, "problemgroup", url)
@@ -185,6 +219,7 @@ class OverviewTestCase(AdminPanelTestCase):
             )
         self.assertEqual({entry.user for entry in get_overview(self.request(self.helper))["log"]}, {self.helper})
         self.assertEqual(len(get_overview(self.request(self.superuser))["log"]), 2)
+        self.assertEqual(list(get_overview(self.request(self.other_superuser))["log"]), [])
 
     def test_submissions_by_day(self):
         accepted = self.submit(status="D", result="AC")

@@ -9,6 +9,7 @@ from reversion.admin import VersionAdmin
 from django_ace import AceWidget
 from judge.admin.cells import site_link
 from judge.models import Profile, WebAuthnCredential
+from judge.utils.super_admin import may_change_account
 from judge.utils.views import NoBatchDeleteMixin
 from judge.widgets import AdminMartorWidget
 
@@ -144,6 +145,12 @@ class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
         # Người dùng có quyền hoặc là chính họ
         return True if obj is None else obj.user == request.user or request.user.has_perm("judge.view_profile")
 
+    def has_change_permission(self, request, obj=None):
+        return super().has_change_permission(request, obj) and (obj is None or may_change_account(request, obj.user))
+
+    def has_delete_permission(self, request, obj=None):
+        return super().has_delete_permission(request, obj) and (obj is None or may_change_account(request, obj.user))
+
     def get_queryset(self, request):
         queryset = super(ProfileAdmin, self).get_queryset(request).select_related("user")
         if not request.user.has_perm("judge.view_profile"):
@@ -230,3 +237,10 @@ class UserAdmin(OldUserAdmin):
 
     def has_add_permission(self, request):
         return False
+
+    # Also asked for by the page that sets a new password
+    def has_change_permission(self, request, obj=None):
+        return super().has_change_permission(request, obj) and may_change_account(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return super().has_delete_permission(request, obj) and may_change_account(request, obj)

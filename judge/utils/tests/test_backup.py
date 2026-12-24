@@ -111,21 +111,26 @@ class SendDumpTestCase(TestCase):
 class TelegramBackupAdminTestCase(TestCase):
     @classmethod
     def setUpTestData(cls):
+        cls.super_admin = create_user(username="backup_super_admin", is_superuser=True, is_staff=True)
+        cls.super_admin.profile.super_admin = True
+        cls.super_admin.profile.save()
         cls.superuser = create_user(username="backup_superuser", is_superuser=True, is_staff=True)
         cls.staff = create_user(username="backup_staff", is_staff=True, user_permissions=("change_miscconfig",))
         cls.page = reverse("admin:judge_telegrambackup_changelist")
         cls.find = reverse("admin:judge_telegrambackup_find_chat")
 
-    def test_is_for_superusers_only(self):
-        self.client.force_login(self.staff)
-        self.assertEqual(self.client.get(self.page).status_code, 403)
-        self.assertEqual(self.client.post(self.page, FORM).status_code, 403)
-        self.assertEqual(self.client.post(self.find, {"bot_token": TOKEN}).status_code, 403)
-        self.assertEqual(TelegramBackup.load().bot_token, "")
-        self.assertNotContains(self.client.get(reverse("admin:index")), f'href="{self.page}"')
+    def test_is_for_the_super_admin_only(self):
+        for user in (self.staff, self.superuser):
+            with self.subTest(user=user.username):
+                self.client.force_login(user)
+                self.assertEqual(self.client.get(self.page).status_code, 403)
+                self.assertEqual(self.client.post(self.page, FORM).status_code, 403)
+                self.assertEqual(self.client.post(self.find, {"bot_token": TOKEN}).status_code, 403)
+                self.assertEqual(TelegramBackup.load().bot_token, "")
+                self.assertNotContains(self.client.get(reverse("admin:index")), f'href="{self.page}"')
 
     def test_cannot_be_turned_on_half_filled_in(self):
-        self.client.force_login(self.superuser)
+        self.client.force_login(self.super_admin)
         page = self.client.post(self.page, {**FORM, "zip_password": ""})
         self.assertIn("zip_password", page.context["adminform"].form.errors)
         saved = self.client.post(self.page, FORM)
@@ -135,7 +140,7 @@ class TelegramBackupAdminTestCase(TestCase):
         self.assertNotContains(self.client.get(self.page), 'type="password"')
 
     def test_find_chat_explains_what_to_do(self):
-        self.client.force_login(self.superuser)
+        self.client.force_login(self.super_admin)
         with mock.patch("judge.utils.telegram.requests.post", return_value=answer([])):
             self.assertIn("problem", self.client.post(self.find, {"bot_token": TOKEN}).json())
         with mock.patch("judge.utils.telegram.requests.post") as post:

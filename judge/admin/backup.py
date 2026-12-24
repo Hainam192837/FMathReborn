@@ -74,7 +74,7 @@ class TelegramBackupForm(forms.ModelForm):
 
 
 class TelegramBackupAdmin(admin.ModelAdmin):
-    """The page of the only row. Who may change it can have the whole database sent to them, hence superusers only."""
+    """The page of the only row. Who may change it can have the whole database sent to them."""
 
     form = TelegramBackupForm
     fieldsets = (

@@ -2,6 +2,14 @@ from django.contrib import admin
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth.models import User
 from django.contrib.flatpages.models import FlatPage
+from django.contrib.redirects.admin import RedirectAdmin
+from django.contrib.redirects.models import Redirect
+from django.contrib.sites.admin import SiteAdmin
+from django.contrib.sites.models import Site
+from impersonate.admin import ImpersonationLogAdmin
+from impersonate.models import ImpersonationLog
+from social_django.admin import UserSocialAuthOption
+from social_django.models import UserSocialAuth
 
 from judge.admin.achievement import AchievementAdmin
 from judge.admin.backup import TelegramBackupAdmin
@@ -57,6 +65,7 @@ from judge.models import (
     Ticket,
 )
 from judge.models.problem_data import LogDownloadTestCase, PublicSolution
+from judge.utils.super_admin import super_admin_only
 
 admin.site.register(Achievement, AchievementAdmin)
 admin.site.register(BlogPost, BlogPostAdmin)
@@ -72,11 +81,8 @@ admin.site.register(FlatPage, FlatPageAdmin)
 admin.site.register(Judge, JudgeAdmin)
 admin.site.register(Language, LanguageAdmin)
 admin.site.register(License, LicenseAdmin)
-admin.site.register(LogEntry, LogEntryAdmin)
-admin.site.register(Log, LogAdmin)
-admin.site.register(MiscConfig)
 admin.site.register(SiteTheme, SiteThemeAdmin)
-admin.site.register(TelegramBackup, TelegramBackupAdmin)
+admin.site.register(TelegramBackup, super_admin_only(TelegramBackupAdmin))
 admin.site.register(NavigationBar, NavigationBarAdmin)
 admin.site.register(Organization, OrganizationAdmin)
 admin.site.register(OrganizationRequest, OrganizationRequestAdmin)
@@ -94,3 +100,16 @@ admin.site.register(Curriculum, CurriculumAdmin)
 admin.site.unregister(User)
 admin.site.register(User, UserAdmin)
 admin.site.register(LogDownloadTestCase, LogDownloadTestCaseAdmin)
+
+# "System settings" in the menu and everything below it
+admin.site.register(MiscConfig, super_admin_only(admin.ModelAdmin))
+admin.site.register(LogEntry, super_admin_only(LogEntryAdmin))
+admin.site.register(Log, super_admin_only(LogAdmin))
+for model, model_admin in (
+    (Site, SiteAdmin),
+    (Redirect, RedirectAdmin),
+    (ImpersonationLog, ImpersonationLogAdmin),
+    (UserSocialAuth, UserSocialAuthOption),
+):
+    admin.site.unregister(model)
+    admin.site.register(model, super_admin_only(model_admin))

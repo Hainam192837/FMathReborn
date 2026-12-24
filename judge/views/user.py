@@ -44,6 +44,7 @@ from judge.utils.celery import task_status_by_id, task_status_url_by_id
 from judge.utils.problems import contest_completed_ids, user_completed_ids
 from judge.utils.ranker import ranker
 from judge.utils.subscription import Subscription
+from judge.utils.super_admin import may_change_account
 from judge.utils.unicode import utf8text
 from judge.utils.views import (
     DiggPaginatorMixin,
@@ -437,14 +438,17 @@ class EditProfile(LoginRequiredMixin, TitleMixin, UpdateView):
 
     def dispatch(self, request, *args, **kwargs):
         self.object = self.get_object()
+        # Here and not in get(), so that it holds for the posted form too
+        if request.user.is_authenticated and not self.can_edit(request):
+            raise Http404()
         return super().dispatch(request, *args, **kwargs)
 
-    def get(self, request, *args, **kwargs) -> HttpResponse:
+    def can_edit(self, request):
         if request.profile.mute:
-            raise Http404()
-        if request.profile != self.object and not request.user.is_superuser:
-            raise Http404()
-        return super().get(request, *args, **kwargs)
+            return False
+        if request.profile == self.object:
+            return True
+        return request.user.is_superuser and may_change_account(request, self.object.user)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -744,6 +748,13 @@ class ConfirmCSVUserForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.fields["organization"].choices = Organization.objects.all().values_list("id", "name")
 
+    def clean_username(self):
+        # The new account replaces the old one of that name, which must not happen to a super admin.
+        username = self.cleaned_data["username"]
+        if Profile.objects.filter(user__username=username, super_admin=True).exists():
+            raise forms.ValidationError(User._meta.get_field("username").error_messages["unique"])
+        return username
+
 
 class ConfirmCSVUser(TitleMixin, FormView):
     template_name: str = "user/confirm_csv_user.html"
@@ -782,7 +793,7 @@ class ConfirmCSVUser(TitleMixin, FormView):
         formset = self.get_formset()
         if formset.is_valid():
             return self.form_valid(formset)
-        return self.form_invalid(formset)
+        return self.render_to_response(self.get_context_data(formset=formset))
 
     def form_valid(self, formset) -> HttpResponse:
         language = Language.get_default_language()
