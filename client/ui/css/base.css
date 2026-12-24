@@ -1,0 +1,724 @@
+/* The frame and the pieces used everywhere. Colours come from the website's themes: see vendor/themes.css. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+  height: 100%;
+}
+
+html[data-look='dark'] {
+  color-scheme: dark;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  font: 400 15px/1.55 var(--font-sans);
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+#app {
+  flex: 1;
+  min-height: 0;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+pre {
+  margin: 0;
+}
+
+h1 {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.042em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+h3 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+small {
+  color: var(--text-muted);
+  display: block;
+  font-size: 13px;
+}
+
+a {
+  color: var(--accent);
+  text-decoration-color: color-mix(in srgb, currentcolor 35%, transparent);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  text-decoration-color: currentcolor;
+}
+
+button,
+input,
+select,
+textarea {
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+pre,
+textarea,
+.mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13.5px;
+  font-variant-ligatures: none;
+  line-height: 1.55;
+}
+
+button {
+  background: none;
+  border: 0;
+  cursor: default;
+  padding: 0;
+  user-select: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.icon {
+  fill: none;
+  flex: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.off-screen {
+  left: -9999px;
+  position: fixed;
+}
+
+/* ------------------------------------------------------------------------------------------------ the logo */
+
+.logo {
+  display: block;
+  height: 42px;
+}
+
+.logo__finger {
+  fill: var(--accent);
+}
+
+.logo__letters {
+  fill: var(--text);
+}
+
+/* ----------------------------------------------------------------------------- the menu: a hand from the left */
+
+.shell {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  height: 100%;
+}
+
+.hand {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 30px 0 18px;
+}
+
+.hand__logo {
+  padding: 0 0 28px 26px;
+}
+
+.hand__fingers {
+  display: grid;
+  gap: 5px;
+  justify-items: start;
+}
+
+.finger {
+  align-items: center;
+  background: var(--raised);
+  border-radius: 0 23px 23px 0;
+  color: var(--text-secondary);
+  display: flex;
+  font-weight: 600;
+  height: 46px;
+  justify-content: space-between;
+  padding: 0 9px 0 26px;
+  transition: width 0.22s cubic-bezier(0.3, 1.4, 0.5, 1);
+  width: var(--length);
+}
+
+/* As long as the fingers of a hand are to each other */
+.finger:nth-child(1) { --length: 146px; }
+.finger:nth-child(2) { --length: 160px; }
+.finger:nth-child(3) { --length: 170px; }
+.finger:nth-child(4) { --length: 158px; }
+.finger:nth-child(5) { --length: 134px; }
+
+.finger:hover {
+  color: var(--text);
+  width: calc(var(--length) + 8px);
+}
+
+.finger[aria-current] {
+  background: var(--accent);
+  color: var(--on-accent);
+  width: 202px;
+}
+
+.finger__nail {
+  background: var(--on-accent);
+  border-radius: 7px 12px 12px 7px;
+  height: 26px;
+  opacity: 0;
+  transition: opacity 0.15s;
+  width: 21px;
+}
+
+.finger[aria-current] .finger__nail {
+  opacity: 0.28;
+}
+
+.hand__contest {
+  margin: auto 14px 12px 18px;
+}
+
+.now {
+  background: var(--accent-soft);
+  border-radius: var(--radius-lg);
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  text-align: left;
+  width: 100%;
+}
+
+.now__name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.now__time {
+  color: var(--text-secondary);
+  display: flex;
+  font-size: 13px;
+  gap: 6px;
+  justify-content: space-between;
+}
+
+.now__time strong {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.hand__rest {
+  padding: 0 14px 0 18px;
+}
+
+.hand__offline {
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 8px 6px;
+}
+
+.me {
+  align-items: center;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  display: flex;
+  font-weight: 600;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 9px 8px;
+  width: 100%;
+}
+
+.me:hover,
+.me[aria-current] {
+  background: var(--panel-strong);
+  color: var(--text);
+}
+
+.me__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page {
+  outline: none;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+
+.page__body {
+  margin: 0 auto;
+  max-width: 1080px;
+  padding: 36px 36px 64px 28px;
+}
+
+/* ------------------------------------------------------------------------------------------- buttons and fields */
+
+.btn {
+  align-items: center;
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  flex: none;
+  font-weight: 600;
+  gap: 7px;
+  height: 38px;
+  justify-content: center;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+
+.btn-plain {
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.btn-plain:hover:not(:disabled) {
+  background: var(--panel-elevated);
+  box-shadow: inset 0 0 0 1px var(--border-interactive);
+}
+
+.btn-main {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn-main:hover:not(:disabled) {
+  background: var(--accent-strong);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: var(--on-result);
+}
+
+.btn-quiet {
+  color: var(--text-secondary);
+}
+
+.btn-quiet:hover:not(:disabled) {
+  background: var(--panel-strong);
+  color: var(--text);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled,
+.icon-btn:disabled {
+  opacity: 0.45;
+}
+
+.btn-large {
+  height: 46px;
+  width: 100%;
+}
+
+.icon-btn {
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  display: inline-grid;
+  flex: none;
+  height: 34px;
+  place-items: center;
+  width: 34px;
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: var(--panel-strong);
+  color: var(--text);
+}
+
+.text-link {
+  color: var(--accent);
+  font-weight: 600;
+  margin-left: 10px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+input:not([type='checkbox']),
+textarea {
+  background: var(--panel);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  outline: none;
+  padding: 0 12px;
+}
+
+input:not([type='checkbox']) {
+  height: 40px;
+  min-width: 0;
+}
+
+textarea {
+  padding: 10px 12px;
+  resize: none;
+}
+
+input:not([type='checkbox']):focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--border-interactive);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.field {
+  display: grid;
+  font-weight: 600;
+  gap: 6px;
+}
+
+.field input {
+  font-weight: 400;
+  width: 100%;
+}
+
+.check {
+  align-items: center;
+  display: flex;
+  gap: 9px;
+}
+
+.check input {
+  accent-color: var(--accent);
+  height: 17px;
+  margin: 0;
+  width: 17px;
+}
+
+.search {
+  color: var(--text-muted);
+  display: inline-flex;
+  position: relative;
+}
+
+.search .icon {
+  left: 11px;
+  pointer-events: none;
+  position: absolute;
+  top: 10px;
+}
+
+.search input {
+  color: var(--text);
+  padding-left: 38px;
+  width: 270px;
+}
+
+.select {
+  align-items: center;
+  display: inline-flex;
+  position: relative;
+}
+
+.select select {
+  appearance: none;
+  background: var(--panel);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  font-weight: 500;
+  height: 38px;
+  max-width: 260px;
+  outline-offset: 2px;
+  padding: 0 34px 0 12px;
+}
+
+.select select:hover {
+  border-color: var(--border-interactive);
+}
+
+.select option {
+  background: var(--panel);
+  color: var(--text);
+}
+
+.select .icon {
+  pointer-events: none;
+  position: absolute;
+  right: 11px;
+}
+
+.seg {
+  background: var(--panel-strong);
+  border-radius: var(--radius-lg);
+  display: inline-flex;
+  flex: none;
+  padding: 3px;
+}
+
+.seg button {
+  border-radius: calc(var(--radius-lg) - 3px);
+  color: var(--text-secondary);
+  font-weight: 600;
+  height: 32px;
+  padding: 0 13px;
+}
+
+.seg button:hover {
+  color: var(--text);
+}
+
+.seg button[aria-pressed='true'] {
+  background: var(--panel);
+  color: var(--text);
+}
+
+/* ------------------------------------------------------------------------------------------------ numbered cells */
+
+.cells {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cell {
+  --cell-bg: transparent;
+  --cell-line: var(--border-strong);
+  --cell-ink: var(--text-secondary);
+  background: var(--cell-bg);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--cell-line);
+  color: var(--cell-ink);
+  display: inline-grid;
+  font-size: 13px;
+  font-weight: 600;
+  height: 28px;
+  line-height: 1;
+  min-width: 28px;
+  padding: 0 5px;
+  place-items: center;
+}
+
+.cell-right {
+  --cell-bg: var(--success);
+  --cell-line: var(--success);
+  --cell-ink: var(--on-result);
+}
+
+/* The number is struck out too, for those who cannot tell red from green */
+.cell-wrong {
+  --cell-bg: var(--danger);
+  --cell-line: var(--danger);
+  --cell-ink: var(--on-result);
+  text-decoration: line-through 2px;
+}
+
+.cell-tried {
+  --cell-bg: var(--warning-soft);
+  --cell-line: var(--warning);
+  --cell-ink: var(--warning);
+}
+
+.cell-done {
+  --cell-bg: var(--panel-strong);
+  --cell-ink: var(--text);
+}
+
+.cell-skip,
+.cell-wait {
+  --cell-line: var(--border);
+  --cell-ink: var(--text-muted);
+}
+
+.cell-running {
+  --cell-line: var(--accent);
+  animation: running 0.8s ease-in-out infinite alternate;
+}
+
+button.cell:hover:not(:disabled) {
+  --cell-line: var(--accent);
+}
+
+.cell[aria-pressed='true'],
+.cell[aria-current] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.cell:disabled {
+  opacity: 0.45;
+}
+
+@keyframes running {
+  to { background: var(--accent-soft); }
+}
+
+.ink-right { color: var(--success); }
+.ink-wrong { color: var(--danger); }
+.ink-wait { color: var(--accent); }
+.ink-skip,
+.ink-done { color: var(--text-secondary); }
+
+/* ------------------------------------------------------------------------------------------- messages and dialogs */
+
+.empty {
+  align-items: center;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 56px 24px;
+  text-align: center;
+}
+
+.empty p {
+  max-width: 46ch;
+}
+
+.loading {
+  color: var(--text-muted);
+  padding: 40px 24px;
+  text-align: center;
+}
+
+#toasts {
+  bottom: 22px;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  left: 50%;
+  pointer-events: none;
+  position: fixed;
+  transform: translateX(-50%);
+  z-index: 50;
+}
+
+.toast {
+  animation: rise 0.18s ease-out;
+  background: var(--text);
+  border-radius: var(--radius-lg);
+  color: var(--bg);
+  font-weight: 500;
+  max-width: 540px;
+  padding: 10px 16px;
+}
+
+.toast-bad {
+  background: var(--danger);
+  color: var(--on-result);
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+.dialog {
+  background: var(--panel);
+  border: 0;
+  border-radius: var(--radius-2xl);
+  box-shadow: 0 24px 70px rgb(0 0 0 / 0.3);
+  color: var(--text);
+  max-width: 440px;
+  padding: 26px;
+  width: calc(100% - 48px);
+}
+
+.dialog::backdrop {
+  background: var(--overlay);
+}
+
+.dialog h2 {
+  font-size: 22px;
+}
+
+.dialog p {
+  color: var(--text-secondary);
+  margin-top: 8px;
+}
+
+.dialog .field {
+  margin-top: 16px;
+}
+
+.dialog__actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 22px;
+}
+
+.update {
+  align-items: center;
+  background: var(--accent-soft);
+  display: flex;
+  flex: none;
+  gap: 12px;
+  justify-content: center;
+  padding: 7px 16px;
+}
+
+.update .btn {
+  height: 32px;
+}
+
+/* ------------------------------------------------------------------------------------------------- scroll bars */
+
+::-webkit-scrollbar {
+  height: 11px;
+  width: 11px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  background-clip: content-box;
+  border: 3px solid transparent;
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

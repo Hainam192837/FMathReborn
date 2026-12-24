@@ -1,0 +1,195 @@
+import { logo } from './brand.js';
+import { button, h, icon, toast } from './dom.js';
+import { native } from './native.js';
+import { back, forgetTrail, go, here, onDraw, register, settle } from './router.js';
+import { app, applyLook, begin, bus, currentContest, get, loadStart, serverNow } from './state.js';
+import { clock, explain } from './words.js';
+
+import contest from './pages/contest.js';
+import contests from './pages/contests.js';
+import login from './pages/login.js';
+import people from './pages/people.js';
+import problems from './pages/problems.js';
+import settings from './pages/settings.js';
+import submission from './pages/submission.js';
+import submissions from './pages/submissions.js';
+import tools from './pages/tools.js';
+import workspace from './pages/workspace.js';
+
+for (const [name, page] of Object.entries({
+  contest, contests, login, people, problems, settings, submission, submissions, tools, workspace,
+})) register(name, page);
+
+const root = document.getElementById('app');
+
+/** The menu is a hand: five fingers, and the one that points at the page is stretched out. */
+const FINGERS = [
+  ['problems', 'Bài tập', ['problems']],
+  ['contests', 'Cuộc thi', ['contests', 'contest']],
+  ['submissions', 'Bài nộp', ['submissions', 'submission']],
+  ['people', 'Xếp hạng', ['people']],
+  ['tools', 'Công cụ', ['tools']],
+];
+/** These take the whole window. */
+const WIDE = ['login', 'workspace'];
+
+const menu = h('nav', { class: 'hand', 'aria-label': 'Menu' });
+const main = h('main', { class: 'page', tabindex: '-1' });
+const shell = h('div', { class: 'shell' }, menu, main);
+
+function drawMenu() {
+  const name = here()?.name;
+  if (!menu.children.length) {
+    menu.append(
+      h('div', { class: 'hand__logo' }, logo()),
+      h(
+        'div',
+        { class: 'hand__fingers' },
+        FINGERS.map(([page, label]) =>
+          h('button', { type: 'button', class: 'finger', data: { page }, onclick: () => go(page) }, h('span', {}, label), h('i', { class: 'finger__nail' })),
+        ),
+      ),
+      h('div', { class: 'hand__contest' }),
+      h('div', { class: 'hand__rest' }),
+    );
+  }
+  for (const item of menu.querySelectorAll('.finger')) {
+    const [, , pages] = FINGERS.find(([page]) => page === item.dataset.page);
+    if (pages.includes(name)) item.setAttribute('aria-current', 'page');
+    else item.removeAttribute('aria-current');
+  }
+  drawContest();
+  drawPerson();
+}
+
+let ticking;
+function drawContest() {
+  clearInterval(ticking);
+  const place = menu.querySelector('.hand__contest');
+  const now = currentContest();
+  place.replaceChildren();
+  if (!now || !app.username) return;
+  const left = h('strong', {});
+  const caption = h('span', {});
+  const tick = () => {
+    const [start, end] = [Date.parse(now.start), Date.parse(now.end)];
+    const waiting = serverNow() < start;
+    left.textContent = clock(((waiting ? start : end) - serverNow()) / 1000);
+    caption.textContent = waiting ? 'Sắp bắt đầu' : 'Còn lại';
+  };
+  tick();
+  ticking = setInterval(tick, 500);
+  place.append(
+    h('button', { type: 'button', class: 'now', onclick: () => go('contest', { key: now.key }) },
+      h('span', { class: 'now__name' }, now.name), h('span', { class: 'now__time' }, caption, left)),
+  );
+}
+
+function drawPerson() {
+  const place = menu.querySelector('.hand__rest');
+  const isOpen = here()?.name === 'settings';
+  place.replaceChildren(
+    ...(app.offline ? [h('p', { class: 'hand__offline' }, 'Không có mạng')] : []),
+    h(
+      'button',
+      { type: 'button', class: 'me', 'aria-current': isOpen ? 'page' : null, onclick: () => go(app.username ? 'settings' : 'login') },
+      app.username ? h('span', { class: 'me__name' }, app.username) : h('span', { class: 'me__name' }, 'Đăng nhập'),
+      app.username && icon('gear'),
+    ),
+  );
+}
+
+onDraw((visit) => {
+  document.querySelectorAll('dialog[open]').forEach((dialog) => dialog.close('no'));
+  if (WIDE.includes(visit.name)) {
+    clearInterval(ticking);
+    const place = h('div', { class: `wide wide-${visit.name}` });
+    root.replaceChildren(place);
+    return place;
+  }
+  const place = h('div', { class: `page__body page-${visit.name}` });
+  main.replaceChildren(place);
+  main.scrollTop = 0;
+  if (!shell.isConnected) root.replaceChildren(shell);
+  drawMenu();
+  return place;
+});
+
+const redraw = () => { if (shell.isConnected) drawMenu(); };
+bus.addEventListener('network', redraw);
+bus.addEventListener('person', redraw);
+bus.addEventListener('signed-out', () => {
+  forgetTrail();
+  toast(explain({ code: 'signed_out' }), 'bad');
+  go('login');
+});
+
+window.addEventListener('fmath-close', async () => {
+  try {
+    await settle();
+  } finally {
+    native.quit();
+  }
+});
+
+window.addEventListener('keydown', (event) => {
+  // Keys with which a browser would throw the page away
+  if (event.key === 'F5' || (event.ctrlKey && ['r', 'p', 'u'].includes(event.key.toLowerCase()))) event.preventDefault();
+  if (event.altKey && event.key === 'ArrowLeft') {
+    event.preventDefault();
+    back();
+  }
+});
+// The menu of the browser offers to reload or to go back, which means nothing here
+window.addEventListener('contextmenu', (event) => {
+  if (!event.target.closest('input, textarea, .monaco-editor, .statement, .code-block, pre')) event.preventDefault();
+});
+for (const name of ['dragover', 'drop']) window.addEventListener(name, (event) => event.preventDefault());
+
+const isOlder = (one, other) => {
+  const [a, b] = [one, other].map((version) => version.split('.').map(Number));
+  return a.map((part, index) => part - b[index]).find((difference) => difference) < 0;
+};
+
+/** Tells about a newer version, once a start. */
+async function checkVersion() {
+  try {
+    const { versions } = await get('/info');
+    if (!isOlder(app.version, versions.latest)) return;
+    const mustUpdate = isOlder(app.version, versions.oldest);
+    const text = mustUpdate
+      ? `Bản ${app.version} đã quá cũ. Hãy cài FMath Code ${versions.latest} rồi mở lại.`
+      : `Đã có FMath Code ${versions.latest}. Bạn đang dùng bản ${app.version}.`;
+    const note = h('div', { class: 'update' }, h('span', {}, text),
+      versions.url && button('Tải bản mới', { kind: 'main', onclick: () => native.openLink(versions.url) }),
+      !mustUpdate && button('Để sau', { kind: 'quiet', onclick: () => note.remove() }));
+    document.body.prepend(note);
+  } catch {
+    // Not worth a message: whatever is wrong with the network shows elsewhere
+  }
+}
+
+/** The fonts of the theme come before the first page. Otherwise letters with and without accents differ for a moment. */
+function loadFonts() {
+  const family = getComputedStyle(document.documentElement).getPropertyValue('--font-sans').split(',')[0];
+  const fonts = [400, 500, 600, 700, 800].map((weight) => document.fonts.load(`${weight} 16px ${family}`, 'aĐ'));
+  return Promise.race([Promise.allSettled(fonts), new Promise((resolve) => setTimeout(resolve, 1000))]);
+}
+
+try {
+  await begin();
+  applyLook();
+  await loadFonts();
+  if (app.username) {
+    try {
+      await loadStart();
+    } catch (failure) {
+      if (app.username) toast(explain(failure), 'bad');
+    }
+  }
+  if (app.username) await go(currentContest() ? 'contest' : 'problems', currentContest() ? { key: currentContest().key } : {});
+  else await go('login');
+  checkVersion();
+} catch (error) {
+  root.replaceChildren(h('div', { class: 'empty' }, h('h1', {}, 'FMath Code gặp lỗi khi mở'), h('p', {}, String(error?.message ?? error))));
+}

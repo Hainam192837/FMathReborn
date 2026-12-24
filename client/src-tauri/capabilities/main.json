@@ -1,0 +1,6 @@
+{
+  "identifier": "main",
+  "description": "The page may only call the commands in src/main.rs",
+  "windows": ["main"],
+  "permissions": []
+}

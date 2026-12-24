@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=FMath Code
+Comment=Làm bài và nộp bài trên FMath ngay từ máy tính
+Exec=fmath-code
+Icon=fmath-code
+Terminal=false
+Categories=Education;Development;
+Keywords=fmath;lập trình;nộp bài;c++;
+StartupWMClass=fmath-code

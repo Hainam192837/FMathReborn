@@ -1,0 +1,15 @@
+{
+  "name": "fmath-code",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "vendor": "node scripts/vendor.mjs",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1",
+    "katex": "0.19.1",
+    "monaco-editor": "0.52.2"
+  }
+}

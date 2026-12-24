@@ -1,0 +1,9 @@
+# The .gitignore of the website leaves these out
+!package.json
+!package-lock.json
+node_modules
+ui/vendor
+out
+pictures
+src-tauri/target
+src-tauri/gen

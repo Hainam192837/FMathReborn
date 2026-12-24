@@ -1,0 +1,140 @@
+name: client
+on:
+  push:
+    paths: ['client/**', 'resources/themes/**', 'resources/logo/**', 'resources/fonts*', '.github/workflows/client.yml']
+  pull_request:
+    paths: ['client/**', '.github/workflows/client.yml']
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: client
+env:
+  CARGO_TERM_COLOR: never
+  FMATH_CODE_SERVER: http://127.0.0.1:18765
+jobs:
+  ubuntu:
+    # The oldest Ubuntu the package is for
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+    - uses: actions/checkout@v6
+    - uses: actions/setup-node@v6
+      with:
+        node-version: '24'
+    - uses: actions/cache/restore@v5
+      id: cache
+      with:
+        path: |
+          ~/.cargo/registry
+          client/src-tauri/target
+        key: client-${{ runner.os }}-${{ hashFiles('client/src-tauri/Cargo.lock') }}
+    - name: Install WebKitGTK and a screen
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libwebkit2gtk-4.1-dev webkit2gtk-driver xvfb openbox dbus-x11
+        rustup toolchain install stable --profile minimal --component rustfmt,clippy
+        rustup default stable
+    - name: Gather the parts of the page
+      run: npm ci && npm run vendor
+    - name: Check the core
+      working-directory: client/src-tauri
+      run: |
+        cargo fmt --check
+        cargo clippy --all-targets --locked -- -D warnings
+        cargo test --locked
+    - name: Build
+      run: |
+        cargo build --release --locked --features custom-protocol --manifest-path src-tauri/Cargo.toml
+        packaging/deb.sh src-tauri/target/release/fmath-code out
+    - name: Keep what was compiled
+      if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v5
+      with:
+        path: |
+          ~/.cargo/registry
+          client/src-tauri/target
+        key: ${{ steps.cache.outputs.cache-primary-key }}
+    - name: Install the package and go through a student's day
+      run: |
+        sudo apt-get install -y ./out/*.deb
+        export FMATH_CODE_DATA=$RUNNER_TEMP/data TAURI_WEBVIEW_AUTOMATION=true DRIVER=http://127.0.0.1:4444
+        xvfb-run -a -s '-screen 0 1360x860x24' dbus-run-session -- bash -c '
+          openbox &
+          WebKitWebDriver --port=4444 &
+          sleep 2
+          node tests/app.mjs /usr/bin/fmath-code pictures'
+    - uses: actions/upload-artifact@v6
+      if: always()
+      with:
+        name: fmath-code-ubuntu
+        path: |
+          client/out
+          client/pictures
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 50
+    steps:
+    - uses: actions/checkout@v6
+    - uses: actions/setup-node@v6
+      with:
+        node-version: '24'
+    - uses: actions/cache/restore@v5
+      id: cache
+      with:
+        path: |
+          ~/.cargo/registry
+          client/src-tauri/target
+        key: client-${{ runner.os }}-${{ hashFiles('client/src-tauri/Cargo.lock') }}
+    - name: Gather the parts of the page
+      run: npm ci && npm run vendor
+      shell: bash
+    - name: Check the core
+      working-directory: client/src-tauri
+      shell: bash
+      run: |
+        set -o pipefail
+        { cargo clippy --all-targets --locked -- -D warnings && cargo test --locked; } 2>&1 | tee ../core.log ||
+          { grep -E -A12 '^error|panicked at|^test .*FAILED' ../core.log | head -c 3500 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g;s/^/::error title=windows core::/'; exit 1; }
+    - name: Build the installer
+      shell: bash
+      run: |
+        set -o pipefail
+        npm run build 2>&1 | tee build.log ||
+          { tail -c 3000 build.log | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g;s/^/::error title=windows build::/'; exit 1; }
+        ls -la src-tauri/target/release/bundle/nsis
+    - name: Keep what was compiled
+      if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v5
+      with:
+        path: |
+          ~/.cargo/registry
+          client/src-tauri/target
+        key: ${{ steps.cache.outputs.cache-primary-key }}
+    - name: Install and go through a student's day
+      run: |
+        $setup = Get-ChildItem src-tauri\target\release\bundle\nsis\*-setup.exe | Select-Object -First 1
+        Start-Process $setup.FullName -ArgumentList '/S' -Wait
+        $program = "$env:LOCALAPPDATA\FMath Code\fmath-code.exe"
+        if (-not (Test-Path $program)) { Write-Output "::error title=windows install::$(Get-ChildItem $env:LOCALAPPDATA | Out-String)"; exit 1 }
+        Write-Output "::notice title=windows installer::$($setup.Name), $([math]::Round($setup.Length / 1MB, 1)) MB"
+        # Lets the driver reach the page of this program, on this computer only
+        $policy = 'HKLM:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+        New-Item $policy -Force | Out-Null
+        New-ItemProperty $policy -Name 'fmath-code.exe' -Value '--remote-debugging-port=18766' | Out-Null
+        $env:FMATH_CODE_DATA = "$env:RUNNER_TEMP\data"
+        $env:DRIVER = 'http://127.0.0.1:4444'
+        # The driver is made for Edge, which is often a version ahead of WebView2
+        $driver = Start-Process "$env:EDGEWEBDRIVER\msedgedriver.exe" -ArgumentList '--port=4444', '--disable-build-check' -PassThru -NoNewWindow
+        Start-Sleep 2
+        node tests/app.mjs $program pictures
+        $code = $LASTEXITCODE
+        Stop-Process $driver
+        exit $code
+    - uses: actions/upload-artifact@v6
+      if: always()
+      with:
+        name: fmath-code-windows
+        path: |
+          client/src-tauri/target/release/bundle/nsis/*.exe
+          client/pictures
