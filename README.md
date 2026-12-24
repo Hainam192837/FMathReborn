@@ -167,6 +167,30 @@ Nếu dùng websocket/realtime đầy đủ trong môi trường riêng, cần c
 - Judge bridge: `judge/bridge/`
 - Websocket consumers: `judge/consumers/`
 
+## Chuyển sang máy chủ khác
+
+Trên máy đang chạy site:
+
+```bash
+sudo fmath-clone
+```
+
+Lệnh này in ra một dòng `curl … | sudo bash -s -- …`. Dán dòng đó vào máy mới (Ubuntu cùng phiên bản, Intel/AMD 64-bit) và chờ khoảng 10 phút. Máy mới tự cài phần mềm, nhận toàn bộ dữ liệu, bật site cùng máy chấm rồi tự kiểm tra. Cuối cùng chỉ còn sửa bản ghi DNS sang IP của máy mới.
+
+- **Được chép:** cả thư mục code (kể cả `.git`, bộ test, cấu hình và mật khẩu), database, ảnh, chứng chỉ HTTPS, cấu hình nginx và systemd, container máy chấm.
+- **Không được chép:** khóa SSH dùng để push lên GitHub, log của nginx, và những dịch vụ không thuộc FMath trên máy cũ.
+- **Không muốn sót bài nộp nào:** dùng `sudo fmath-clone --dong-site`. Site ở máy cũ chuyển sang trang bảo trì ngay trước khi chép database và đóng cho tới khi bạn đổi DNS. Nếu máy mới gặp lỗi, site ở máy cũ tự mở lại.
+- **Bị ngắt giữa chừng:** dán lại đúng lệnh cũ, những phần đã nhận xong không phải tải lại. Nếu `curl` báo lỗi 404 thì lệnh đã hết hạn, chạy lại `sudo fmath-clone` để lấy lệnh mới.
+- **Chép lại lần nữa:** máy mới hỏi trước khi thay, và giữ bản đang có trong `/home/ubuntu` và `/var/www`.
+
+Địa chỉ tải chỉ tồn tại trong lúc `fmath-clone` chạy và dữ liệu được mã hóa bằng khóa nằm trong dòng lệnh, nên đừng gửi dòng lệnh đó cho ai.
+
+Code nằm ở `deploy/clone/`, viết cho máy chủ có site ở `/home/ubuntu/FMath`, các dịch vụ systemd `fmath-*` và máy chấm chạy bằng Docker. Để có lệnh `fmath-clone` trên một máy như vậy, thêm dòng `include /etc/nginx/fmath-clone*.conf;` vào khối `server` cổng 443 của nginx rồi chạy:
+
+```bash
+sudo ln -sfn /home/ubuntu/FMath/deploy/clone/fmath_clone.py /usr/local/bin/fmath-clone
+```
+
 ## Gợi ý vận hành production
 
 - Tách `local_settings.py` thành template không chứa secret.
