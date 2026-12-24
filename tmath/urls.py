@@ -5,6 +5,7 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.contrib.sitemaps.views import sitemap
 from django.http import Http404, HttpResponse, HttpResponsePermanentRedirect
+from django.templatetags.static import static as static_url
 from django.urls import path, re_path, reverse
 from django.utils.functional import lazy
 from django.utils.translation import gettext_lazy as _
@@ -778,7 +779,7 @@ favicon_paths = [
     "mstile-310x310.png",
 ]
 
-static_lazy = lazy(static, str)
+static_lazy = lazy(static_url, str)
 for favicon in favicon_paths:
     urlpatterns.append(
         path(
