@@ -1,5 +1,6 @@
 import hashlib
 import time
+import uuid
 from pathlib import Path
 from typing import List, Optional
 
@@ -187,6 +188,8 @@ def _create_token(user, expires_in: int, token_type: str) -> str:
         "username": user.username,
         "is_staff": user.is_staff,
         "type": token_type,
+        # Two logins in the same second must not get the same token: logging out of one would revoke the other
+        "jti": uuid.uuid4().hex,
         "iat": now,
         "exp": now + expires_in,
     }

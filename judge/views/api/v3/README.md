@@ -28,7 +28,6 @@ Các lỗi nghiệp vụ và auth được raise bằng `HttpError`, nên respon
 
 Các trường hợp xuất hiện trong source:
 
-- `401 Authentication required`
 - `401 Invalid credentials`
 - `401 Refresh token is required`
 - `401 Invalid or expired refresh token`
@@ -120,7 +119,7 @@ Biến thể:
 
 Lỗi:
 
-- `401 Authentication required`
+- `401 Invalid or expired access token`
 
 ---
 
@@ -245,7 +244,7 @@ Response:
 
 Lỗi:
 
-- `401 Authentication required`
+- `401 Invalid or expired access token`
 
 ---
 
@@ -293,7 +292,7 @@ Biến thể:
 
 Lỗi:
 
-- `401 Authentication required`
+- `401 Invalid or expired access token`
 
 ### `GET /api/v3/problems/{problem_code}`
 
@@ -359,7 +358,7 @@ Biến thể:
 
 Lỗi:
 
-- `401 Authentication required`
+- `401 Invalid or expired access token`
 - `404 Problem not found`
 
 ---
@@ -408,7 +407,7 @@ Biến thể:
 
 Lỗi:
 
-- `401 Authentication required`
+- `401 Invalid or expired access token`
 
 ### `GET /api/v3/contests/{contest_key}`
 
@@ -467,7 +466,7 @@ Biến thể:
 
 Lỗi:
 
-- `401 Authentication required`
+- `401 Invalid or expired access token`
 - `404 Contest not found`
 
 ---
@@ -521,7 +520,7 @@ Biến thể:
 
 Lỗi:
 
-- `401 Authentication required`
+- `401 Invalid or expired access token`
 
 ### `GET /api/v3/users/{username}`
 
@@ -594,7 +593,7 @@ Biến thể:
 
 Lỗi:
 
-- `401 Authentication required`
+- `401 Invalid or expired access token`
 - `404 User not found`
 
 ---
@@ -639,7 +638,7 @@ Biến thể:
 
 Lỗi:
 
-- `401 Authentication required`
+- `401 Invalid or expired access token`
 
 ### `GET /api/v3/organizations/{organization_id}`
 
@@ -695,7 +694,7 @@ Biến thể:
 
 Lỗi:
 
-- `401 Authentication required`
+- `401 Invalid or expired access token`
 - `404 Organization not found`
 
 ---
@@ -744,7 +743,7 @@ Biến thể:
 
 Lỗi:
 
-- `401 Authentication required`
+- `401 Invalid or expired access token`
 
 ### `GET /api/v3/submissions/{submission_id}`
 
@@ -824,7 +823,7 @@ Biến thể:
 
 Lỗi:
 
-- `401 Authentication required`
+- `401 Invalid or expired access token`
 - `403 Permission denied`
 - `404 Submission not found`
 

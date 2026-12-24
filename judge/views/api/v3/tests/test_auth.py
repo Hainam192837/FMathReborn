@@ -1,6 +1,8 @@
 import json
 import tempfile
+import time
 from pathlib import Path
+from unittest.mock import patch
 
 import jwt
 from django.test import Client, TestCase
@@ -193,6 +195,20 @@ class APIV3AuthTestCase(CommonDataMixin, TestCase):
             {"detail": "Logged out successfully. Provided tokens have been revoked."},
         )
         self.assertIsNone(_verify_token(access_token, expected_type="access"))
+
+    def test_logins_in_the_same_second_get_separate_tokens(self):
+        with patch("judge.views.api.v3.token.time.time", return_value=time.time()):
+            first_token = self._login().json()["access_token"]
+            second_token = self._login().json()["access_token"]
+
+            self.client.post(
+                "/api/v3/auth/logout",
+                content_type="application/json",
+                HTTP_AUTHORIZATION=f"Bearer {first_token}",
+            )
+
+            self.assertIsNone(_verify_token(first_token, expected_type="access"))
+            self.assertIsNotNone(_verify_token(second_token, expected_type="access"))
 
     def test_logout_blacklists_refresh_token_when_provided(self):
         login_payload = self._login().json()
