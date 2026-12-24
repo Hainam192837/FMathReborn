@@ -12,8 +12,7 @@
     <header class="site-bar {{ theme.scope('bar') }}">
         <div class="site-bar__inner">
             <span class="site-bar__brand">
-                <img src="{{ static('icons/logo-mark.webp') }}" alt="" width="34" height="34">
-                <span>FMATH</span>
+                {% include "brand-logo.html" %}
             </span>
             <nav class="flex items-stretch">
                 {% for tag, url, label in nav_tab %}

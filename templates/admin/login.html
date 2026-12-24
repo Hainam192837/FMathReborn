@@ -8,7 +8,7 @@
 
 {% block content %}
     <div class="login-card">
-        <a class="login-card__side adm-brand" href="/"><img src="{% static 'icons/logo-mark.webp' %}" alt="" width="52" height="52"><span>FMATH <small>{% trans 'Admin' %}</small></span></a>
+        <a class="login-card__side adm-brand" href="/">{% include "brand-logo.html" %}<small>{% trans 'Admin' %}</small></a>
         <form class="login-card__form" action="{{ app_path }}" method="post" id="login-form" novalidate>{% csrf_token %}
             <h1 class="section-heading">{% trans 'Log in' %}</h1>
             {% if user.is_authenticated and not form.errors %}

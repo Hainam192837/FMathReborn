@@ -4,8 +4,7 @@
             <i class="fa-solid fa-bars"></i>
         </button>
         <a class="site-bar__brand" href="{{ url('home') }}">
-            <img src="{{ static('icons/logo-mark.webp') }}" alt="" width="34" height="34">
-            <span>FMATH</span>
+            {% include "brand-logo.html" %}
         </a>
 
         <nav class="hidden items-stretch lg:flex" aria-label="{{ _('Main') }}">
@@ -61,8 +60,8 @@
 
 <div id="sidebar-backdrop" class="fixed inset-0 z-40 hidden bg-app-overlay lg:hidden" onclick="closeSidebar()"></div>
 <div id="sidebar" class="site-drawer {{ site_theme.scope('bar') }} invisible fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] -translate-x-full flex-col overflow-y-auto transition-transform duration-200 lg:hidden">
-    <div class="flex h-15 items-center justify-between px-4">
-        <span class="site-bar__brand mr-0"><img src="{{ static('icons/logo-mark.webp') }}" alt="" width="34" height="34"><span>FMATH</span></span>
+    <div class="flex h-15 items-center justify-between pr-4 pl-5">
+        <span class="site-bar__brand mr-0">{% include "brand-logo.html" %}</span>
         <button type="button" onclick="closeSidebar()" class="icon-btn" aria-label="{{ _('Close menu') }}"><i class="fa-solid fa-xmark text-lg"></i></button>
     </div>
     <nav class="flex flex-col gap-0.5 p-2" aria-label="{{ _('Main') }}">

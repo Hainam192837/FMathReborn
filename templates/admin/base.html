@@ -13,7 +13,7 @@
     <title>{% block title %}{% endblock %}</title>
     {% block blockbots %}<meta name="robots" content="NONE,NOARCHIVE">{% endblock %}
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" type="image/png" href="{% static 'icons/favicon-32x32.png' %}" sizes="32x32">
+    <link rel="icon" type="image/png" href="{% static 'icons/favicon-32x32.png' %}?v=3" sizes="32x32">
     {% for font in frame.site_theme.fonts %}
     <link rel="preload" href="{% static 'fonts/' %}{{ font }}" as="font" type="font/woff2" crossorigin>
     {% endfor %}
@@ -52,15 +52,15 @@
         {% block header %}
         <header class="adm-bar">
             <button type="button" class="icon-btn" data-side-open aria-controls="adm-side" aria-expanded="false" aria-label="{% trans 'Open menu' %}"><i class="fa-solid fa-bars"></i></button>
-            <a class="adm-brand" href="{% url 'admin:index' %}"><img src="{% static 'icons/logo-mark.webp' %}" alt="" width="30" height="30"><span>FMATH</span></a>
+            <a class="adm-brand" href="{% url 'admin:index' %}">{% include "brand-logo.html" %}</a>
         </header>
         <div class="adm-side" id="adm-side">
             <div class="adm-side__panel">
                 {% block navigation %}
                 <div class="adm-side__top">
                     <a class="adm-brand" href="{% url 'admin:index' %}">
-                        <img src="{% static 'icons/logo-mark.webp' %}" alt="" width="34" height="34">
-                        <span>FMATH <small>{% trans 'Admin' %}</small></span>
+                        {% include "brand-logo.html" %}
+                        <small>{% trans 'Admin' %}</small>
                     </a>
                     <button type="button" class="adm-side__close" data-side-close aria-label="{% trans 'Close menu' %}"><i class="fa-solid fa-xmark"></i></button>
                 </div>

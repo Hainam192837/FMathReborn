@@ -112,22 +112,21 @@
 }
 
 .adm-brand {
-  align-items: center;
+  --brand-finger: var(--side-finger, var(--side-on-bg));
+  align-items: baseline;
   display: flex;
-  font-size: 1.2rem;
-  font-weight: 800;
-  gap: 0.6rem;
-  letter-spacing: -0.02em;
+  gap: 0.7rem;
   line-height: 1;
+}
+
+.adm-brand .brand-logo {
+  --logo-h: 2.75rem;
 }
 
 .adm-brand small {
   color: var(--side-ink-2);
-  display: block;
-  font-size: 0.86rem;
-  font-weight: 500;
-  letter-spacing: 0;
-  margin-top: 0.25rem;
+  font-size: 0.95rem;
+  font-weight: 600;
 }
 
 @media (min-width: 1024px) {
@@ -2756,8 +2755,12 @@ body.adm > .select2-container {
   padding: 1.5rem 1.9rem;
 }
 
-.login-card__side.adm-brand {
-  font-size: 1.45rem;
+.login-card__side .brand-logo {
+  --logo-h: 4.5rem;
+}
+
+.login-card__side small {
+  font-size: 1.1rem;
 }
 
 .login-card__form {
@@ -2891,6 +2894,7 @@ body.adm > .select2-container {
 
 .dark[data-theme='cobalt'] .adm {
   --side-bg: #131937;
+  --side-finger: var(--app-accent);
   --side-ink-2: #c4ccec;
   --side-hover: rgb(148 158 255 / 0.13);
   --side-field: rgb(148 158 255 / 0.1);
@@ -2959,6 +2963,7 @@ body.adm > .select2-container {
   --side-gap: 0.85rem;
   --side-radius: var(--radius-2xl);
   --side-bg: var(--pop-lilac);
+  --side-finger: var(--app-accent);
   --side-border: 2px solid var(--pop-ink);
   --side-shadow: 4px 4px 0 var(--pop-shadow);
   --side-ink: #1a1230;
