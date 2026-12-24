@@ -725,6 +725,21 @@ class Contest(models.Model):
             return True
         return False
 
+    def can_read_problems(self, user):
+        """
+        Who may read the problems through the API: the same people as on the website. Being allowed to join is not
+        enough, or everyone could read the problems of a contest that has not started yet.
+        """
+        if not user.is_authenticated:
+            return False
+        if self.is_editable_by(user) or user.has_perm("judge.view_all_contest_problem"):
+            return True
+        if user.profile.id in self.editor_ids or user.profile.id in self.tester_ids:
+            return True
+        if self.is_in_contest(user):
+            return True
+        return self.ended and self.is_accessible_by(user)
+
     class Meta:
         permissions = (
             ("see_private_contest", _("See private contests")),

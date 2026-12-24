@@ -249,6 +249,8 @@ class AccessJWTAuth(HttpBearer):
         user = _verify_token(token, expected_type="access")
         if user is None:
             raise HttpError(401, "Invalid or expired access token")
+        # The website does this in ContestMiddleware, which does not know who a token belongs to
+        user.profile.update_contest()
         return user
 
 
@@ -301,6 +303,13 @@ def _require_contest_access(contest: Contest, user) -> Contest:
 def _require_contest_joinable(contest: Contest, user) -> Contest:
     if not contest.is_joinable_by(user):
         raise HttpError(403, "You do not have permission to access this contest")
+    return contest
+
+
+def _require_contest_problems(contest: Contest, user) -> Contest:
+    _require_contest_joinable(contest, user)
+    if not contest.can_read_problems(user):
+        raise HttpError(403, "Join the contest to see its problems")
     return contest
 
 
@@ -621,7 +630,7 @@ def leave_contest(request, contest_key: str):
 
 @router.get("/contest/{contest_key}/problems/", response=List[ContestProblemItemSchema], auth=AccessJWTAuth())
 def list_contest_problems(request, contest_key: str):
-    contest = _require_contest_joinable(_get_contest_or_404(contest_key), request.auth)
+    contest = _require_contest_problems(_get_contest_or_404(contest_key), request.auth)
     contest_problems = contest.contest_problems.select_related("problem").order_by("order")
     return [_serialize_contest_problem(contest, contest_problem) for contest_problem in contest_problems]
 
@@ -638,7 +647,7 @@ def get_contest_leaderboard(request, contest_key: str):
 
 @router.get("/contest/{contest_key}/problems/{problem_code}/", response=ProblemDetailSchema, auth=AccessJWTAuth())
 def get_contest_problem_detail(request, contest_key: str, problem_code: str):
-    contest = _require_contest_joinable(_get_contest_or_404(contest_key), request.auth)
+    contest = _require_contest_problems(_get_contest_or_404(contest_key), request.auth)
     contest_problem = _get_contest_problem_or_404(contest, problem_code, with_languages=True)
     problem = contest_problem.problem
     rendered_statement = str(markdown(problem.description, problem.markdown_style))

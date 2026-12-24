@@ -205,6 +205,8 @@ MIDDLEWARE = (
     # Must stay above SessionMiddleware: a page is stored per visitor only if the session has already added
     # "Vary: Cookie" to it. Below it, a private file could be served to the next visitor from the cache.
     "django.middleware.cache.UpdateCacheMiddleware",
+    # Has to be below UpdateCacheMiddleware, which reads what it adds
+    "judge.middleware.PersonalTokenAnswerMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",

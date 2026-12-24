@@ -1,6 +1,7 @@
 from .achievement import router as achievement_router
 from .auth import router as auth_router
 from .bootstrap import router as bootstrap_router
+from .client import router as client_router
 from .contests import router as contests_router
 from .home import router as home_router
 from .organizations import router as organizations_router
@@ -12,6 +13,7 @@ __all__ = [
     "achievement_router",
     "auth_router",
     "bootstrap_router",
+    "client_router",
     "contests_router",
     "home_router",
     "organizations_router",

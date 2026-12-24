@@ -90,6 +90,8 @@ class JWTAuth(HttpBearer):
         user = _verify_access_token(token)
         if user is None:
             raise HttpError(401, "Invalid or expired token")
+        # The website does this in ContestMiddleware, which does not know who a token belongs to
+        user.profile.update_contest()
         return user
 
 
@@ -147,13 +149,8 @@ def list_contest_problems(request, contest_key: str):
     if not contest.is_joinable_by(request.auth):
         raise HttpError(403, "You do not have permission to access this contest")
 
-    # can_see_problems = (
-    #     contest.is_in_contest(request.auth)
-    #     or contest.ended
-    #     or contest.is_editable_by(request.auth)
-    # )
-    # if not can_see_problems:
-    #     return []
+    if not contest.can_read_problems(request.auth):
+        raise HttpError(403, "Join the contest to see its problems")
 
     contest_problems = (
         contest.contest_problems.select_related("problem").defer("problem__description").order_by("order")
@@ -181,6 +178,9 @@ def get_contest_problem_detail(request, contest_key: str, problem_code: str):
 
     if not contest.is_joinable_by(request.auth):
         raise HttpError(403, "You do not have permission to access this contest")
+
+    if not contest.can_read_problems(request.auth):
+        raise HttpError(403, "Join the contest to see its problems")
 
     contest_problem = (
         contest.contest_problems.select_related("problem")

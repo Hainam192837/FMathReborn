@@ -5,6 +5,7 @@ from urllib.parse import quote as urlquote
 from django.conf import settings
 from django.http import Http404, HttpResponseRedirect, JsonResponse
 from django.urls import Resolver404, resolve, reverse
+from django.utils.cache import patch_cache_control, patch_vary_headers
 from django.utils.crypto import get_random_string
 from django_redis import get_redis_connection
 
@@ -177,6 +178,15 @@ class RateLimitMiddleware:
         if user is not None and getattr(user, "is_authenticated", False):
             return "user", str(user.id), self.limit_authenticated
 
+        # Programs send a token instead of a cookie. They are counted per person: a class behind one address must
+        # not use up each other's limit.
+        if request.path_info.startswith("/api/v3/") and "Authorization" in request.headers:
+            from judge.views.api.v3.token import read_token_user_id
+
+            user_id = read_token_user_id(request)
+            if user_id is not None:
+                return "user", user_id, self.limit_authenticated
+
         ip = get_client_ip(request)
         return "ip", ip, self.limit_anonymous
 
@@ -299,6 +309,26 @@ class ContestMiddleware(object):
             request.in_contest = False
             request.participation = None
         return self.get_response(request)
+
+
+class PersonalTokenAnswerMiddleware:
+    """
+    The page cache tells visitors apart by their cookies, but a program sends a token instead. Its answers must stay
+    out of the cache: the next person to ask for the same address would get them, without even a valid token.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        if "Authorization" in request.headers:
+            patch_vary_headers(response, ("Authorization",))
+            if response.has_header("Cache-Control"):
+                patch_cache_control(response, private=True)
+            else:
+                response["Cache-Control"] = "private, no-store"
+        return response
 
 
 class FreshPageAfterPostMiddleware:

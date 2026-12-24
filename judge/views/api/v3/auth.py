@@ -13,4 +13,9 @@ class JWTAuth(HttpBearer):
         return user
 
     def authenticate(self, request, token):
-        return _verify_token(token, expected_type="access")
+        user = _verify_token(token, expected_type="access")
+        if user is not None:
+            # The website does this in ContestMiddleware, which does not know who a token belongs to. Without it,
+            # someone whose time is up could go on submitting to the contest through the API.
+            user.profile.update_contest()
+        return user

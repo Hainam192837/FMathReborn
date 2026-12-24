@@ -75,6 +75,11 @@ def _get_key_from_file(setting_name: str) -> Optional[str]:
         raise ImproperlyConfigured(f"{setting_name} points to an unreadable key file: {path}") from exc
 
 
+def _password_stamp(user) -> str:
+    """Changes with the password, so that a new password also ends the sessions of programs that kept a token."""
+    return user.get_session_auth_hash()[:16]
+
+
 def _create_token(user, expires_in: int, token_type: str) -> str:
     now = int(time.time())
     payload = {
@@ -82,6 +87,7 @@ def _create_token(user, expires_in: int, token_type: str) -> str:
         "username": user.username,
         "is_staff": user.is_staff,
         "type": token_type,
+        "pwd": _password_stamp(user),
         # Two logins in the same second must not get the same token: logging out of one would revoke the other
         "jti": uuid.uuid4().hex,
         "iat": now,
@@ -129,7 +135,22 @@ def _verify_token(token: str, expected_type: str):
         return None
 
     User = get_user_model()
-    return User.objects.filter(id=user_id, is_active=True).select_related("profile").first()
+    user = User.objects.filter(id=user_id, is_active=True).select_related("profile").first()
+    if user is None or payload.get("pwd") != _password_stamp(user):
+        return None
+    return user
+
+
+def read_token_user_id(request) -> Optional[str]:
+    """Whose token the request carries, judged by the signature alone and without asking the database."""
+    token = _extract_bearer_token(request)
+    if token is None:
+        return None
+    try:
+        payload = jwt.decode(token, _get_jwt_verification_key(), algorithms=[_get_jwt_algorithm()])
+    except (jwt.InvalidTokenError, ImproperlyConfigured):
+        return None
+    return payload.get("sub")
 
 
 def _token_blacklist_key(token: str) -> str:

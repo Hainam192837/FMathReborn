@@ -11,6 +11,9 @@ Tài liệu này mô tả các API trong thư mục `judge/views/api/v3`, gồm 
 - Endpoint không yêu cầu access token:
   - `POST /api/v3/auth/login`
   - `POST /api/v3/auth/refresh`
+  - `GET /api/v3/client/info`
+- Đổi mật khẩu thì mọi token cũ hết hiệu lực
+- Câu trả lời cho request có header `Authorization` luôn kèm `Vary: Authorization` và `Cache-Control: private`
 
 ## Quy ước dữ liệu
 
@@ -1127,3 +1130,43 @@ type HomeSchema = {
   }[];
 };
 ```
+
+---
+
+## API cho FMath Code
+
+Các endpoint dưới `/api/v3/client` phục vụ chương trình trên máy tính (thư mục `client/`). Chúng gộp sẵn dữ liệu cho từng màn hình, và cho phép đúng những gì website cho phép. Code: `routers/client.py`, `serializers/client.py`, `services/submissions.py`, `services/statements.py`.
+
+| Endpoint | Việc |
+|---|---|
+| `GET /client/info` | Không cần đăng nhập. Giờ của server, theme đang dùng, bản client mới nhất và cũ nhất còn dùng được |
+| `GET /client/start` | Thông tin người dùng (kèm cuộc thi đang ở trong), ngôn ngữ, chủ đề |
+| `GET /client/problems` | Lọc bằng `search` (không cần dấu), `type`, `group`, `state` (`new`, `tried`, `solved`), `sort`, `page`, `page_size` |
+| `GET /client/problems/{code}` | Đề đã dựng thành HTML, test mẫu, giới hạn theo ngôn ngữ, cách đọc ghi, `one_answer` |
+| `POST /client/problems/{code}/submit` | Body `{ "language", "source" }`, trả về `{ "id" }` |
+| `GET /client/submissions` | Bài nộp của mình, lọc bằng `problem`, hoặc `contest` với `order`, và `result` |
+| `GET /client/submissions/{id}` | Kết quả từng test. Thêm `source=false` khi hỏi lại liên tục lúc đang chấm |
+| `GET /client/contests` | `present` là đang và sắp diễn ra, `past` có phân trang |
+| `GET /client/contests/{key}` | `problems` là `null` khi chưa được xem đề |
+| `POST /client/contests/{key}/join` | Body `{ "access_code" }`, `null` nếu không cần mã |
+| `POST /client/contests/{key}/leave` | Rời cuộc thi |
+| `GET /client/contests/{key}/problems/{order}` | Bài trong cuộc thi gọi bằng thứ tự, không lộ mã và tên thật |
+| `POST /client/contests/{key}/problems/{order}/submit` | Trả về thêm `submissions_left`, `null` là không giới hạn |
+| `GET /client/contests/{key}/ranking` | Bảng xếp hạng. `full` là `false` khi chỉ được xem dòng của mình |
+| `GET /client/people` | Xếp hạng thành viên |
+
+Endpoint có phân trang trả về `{ "count", "page", "pages", "items" }`.
+
+Lỗi có thêm `code` để chương trình phân biệt, và đôi khi có thêm trường khác:
+
+```json
+{ "detail": "Rời cuộc thi trước đã", "code": "in_contest", "contest": "dangthi", "name": "Luyện đề" }
+```
+
+| Nhóm | `code` |
+|---|---|
+| Nộp bài | `empty_source`, `source_too_long` (`limit`), `language`, `fastio`, `forbidden_word` (`word`), `queue_full`, `not_started`, `locked` (`needed`), `no_submissions_left`, `read_only`, `banned` |
+| Cuộc thi | `join_first`, `not_open`, `in_contest` và `in_other_contest` (`contest`, `name`), `not_in_contest`, `access_code`, `forbidden_leave`, `private`, `ranking_hidden` |
+| Không tìm thấy | `no_problem`, `no_contest`, `no_submission` |
+
+Ra bản client mới thì sửa `CLIENT_VERSIONS` trong `routers/client.py`. Thêm `url` nếu có trang tải.
