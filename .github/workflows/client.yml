@@ -4,6 +4,8 @@ on:
     paths: ['client/**', 'resources/themes/**', 'resources/logo/**', 'resources/fonts*', '.github/workflows/client.yml']
   pull_request:
     paths: ['client/**', '.github/workflows/client.yml']
+  # By hand, for when GitHub had no Mac to spare
+  workflow_dispatch:
 permissions:
   contents: read
 defaults:
@@ -215,7 +217,7 @@ jobs:
   release:
     # A new version in Cargo.toml becomes a release, once. The page /download of the website links to its files.
     needs: [ubuntu, windows, macos]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       actions: read

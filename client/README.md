@@ -77,6 +77,6 @@ WebDriver cho chương trình ngoài Safari, nên ở đó bản thử được 
 
 1. Sửa `version` trong `src-tauri/Cargo.toml`.
 2. Đẩy lên `main`. Khi cả ba hệ thử xong, GitHub Actions tự tạo bản phát hành `client-<version>` có đủ file cài. Bản đã
-   phát hành thì không bị ghi đè.
+   phát hành thì không bị ghi đè. GitHub hết máy Mac thì vào mục Actions bấm chạy lại.
 3. Có bản phát hành rồi mới sửa `LATEST` trong `judge/client_app.py` của website, vì trang /download lấy số này để ra
    link tải. `OLDEST` là bản cũ nhất còn dùng được. Client cũ sẽ tự báo có bản mới.
