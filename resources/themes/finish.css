@@ -170,6 +170,15 @@
       background: none;
     }
 
+    /* Thẻ input không có ::before nên tự tô nền, cạnh thẳng */
+    input:is(.btn-primary, .btn-default) {
+      background: var(--app-accent);
+    }
+
+    input:is(.btn-primary, .btn-default):hover {
+      background: var(--app-accent-strong);
+    }
+
     .btn-secondary {
       --btn-bg: transparent;
       --btn-line: var(--app-border-strong);

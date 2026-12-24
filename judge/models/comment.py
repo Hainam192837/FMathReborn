@@ -8,6 +8,7 @@ from django.db import models
 from django.db.models import CASCADE
 from django.urls import reverse
 from django.utils.functional import cached_property
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from mptt.fields import TreeForeignKey
 from mptt.models import MPTTModel
@@ -171,7 +172,7 @@ class Comment(MPTTModel):
         return "%s#comment-%d" % (self.link, self.id)
 
     def __str__(self):
-        return "%(page)s by %(user)s" % {"page": self.page, "user": self.author.user.username}
+        return gettext("Comment by %(user)s on %(page)s") % {"page": self.page, "user": self.author.user.username}
 
         # Only use this when queried with
         # .prefetch_related(Prefetch('votes', queryset=CommentVote.objects.filter(voter_id=profile_id)))

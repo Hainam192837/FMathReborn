@@ -1,0 +1,19 @@
+{% load i18n admin_urls %}
+<ul class="grp-tools">
+    {% if inline_admin_form.original and inline_admin_form.model_admin.show_change_link and inline_admin_form.model_admin.has_registered_model %}
+    <li><a href="{% url inline_admin_form.model_admin.opts|admin_urlname:'change' inline_admin_form.original.pk|admin_urlquote %}" class="grp-icon grp-edit-link" title="{% trans 'Change' %}" aria-label="{% trans 'Change' %}"><i class="fa-solid fa-pen" aria-hidden="true"></i></a></li>
+    {% endif %}
+    {% if inline_admin_form.show_url %}
+    <li><a href="{{ inline_admin_form.absolute_url }}" class="grp-icon grp-viewsite-link" title="{% trans 'View on site' %}" aria-label="{% trans 'View on site' %}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></li>
+    {% endif %}
+    {% if inline_admin_formset.opts.sortable_field_name %}
+    <li><a href="javascript://" class="grp-icon grp-drag-handler" title="{% trans 'Move' %}" aria-label="{% trans 'Move' %}"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></a></li>
+    {% endif %}
+    {% if inline_admin_form.original %}
+        {% if inline_admin_formset.formset.can_delete %}
+        <li class="grp-delete-handler-container">{{ inline_admin_form.deletion_field.field }}<a href="javascript://" class="grp-icon grp-delete-handler" role="button" title="{% trans 'Delete when saving' %}" aria-label="{% trans 'Delete when saving' %}"><i class="fa-solid fa-trash" aria-hidden="true"></i></a></li>
+        {% endif %}
+    {% else %}
+    <li><a href="javascript://" class="grp-icon grp-remove-handler" role="button" title="{% trans 'Remove' %}" aria-label="{% trans 'Remove' %}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></a></li>
+    {% endif %}
+</ul>

@@ -161,7 +161,6 @@ DMOJ_CANONICAL = ""
 # grappelli custom
 
 GRAPPELLI_ADMIN_TITLE = "Fmath"
-GRAPPELLI_INDEX_DASHBOARD = "dashboard.TmathDashboard"
 
 INSTALLED_APPS = (
     "django.contrib.contenttypes",

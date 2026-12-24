@@ -1,22 +1,15 @@
 {% load i18n admin_urls %}
-<footer class="grp-module grp-submit-row grp-fixed-footer">
-    <header style="display:none"><h1>Submit Options</h1></header>
-    <ul>
-        {% if show_delete_link %}
-            {% url opts|admin_urlname:'delete' original.pk|admin_urlquote as delete_url %}
-            <li class="grp-float-left"><a href="{% add_preserved_filters delete_url %}" class="grp-button grp-delete-link">{% trans "Delete" %}</a></li>
-        {% endif %}
-        {% if show_save %}
-        	<li><input type="submit" value="{% trans 'Save' %}" class="grp-button grp-default" name="_save" /></li>
-        {% endif %}
-        {% if show_save_as_new %}
-        	<li><input type="submit" value="{% trans 'Save as new' %}" class="grp-button" name="_saveasnew" /></li>
-        {% endif %}
-        {% if show_save_and_add_another %}
-        	<li><input type="submit" value="{% trans 'Save and add another' %}" class="grp-button" name="_addanother" /></li>
-        {% endif %}
-        {% if show_save_and_continue %}
-        	<li><input type="submit" value="{% trans 'Save and continue editing' %}" class="grp-button" name="_continue" /></li>
-        {% endif %}
-    </ul>
+<footer class="adm-save grp-submit-row">
+    {% if show_save %}<button type="submit" class="btn-primary" name="_save" value="1">{% trans 'Save' %}</button>{% endif %}
+    {% if show_save_as_new %}<button type="submit" class="btn-secondary" name="_saveasnew" value="1">{% trans 'Save as new' %}</button>{% endif %}
+    {% if show_save_and_continue %}<button type="submit" class="btn-secondary" name="_continue" value="1">{% if can_change %}{% trans 'Save and continue editing' %}{% else %}{% trans 'Save and view' %}{% endif %}</button>{% endif %}
+    {% if show_save_and_add_another %}<button type="submit" class="btn-secondary" name="_addanother" value="1">{% trans 'Save and add another' %}</button>{% endif %}
+    {% if show_close %}
+        {% url opts|admin_urlname:'changelist' as changelist_url %}
+        <a class="btn-secondary" href="{% add_preserved_filters changelist_url %}">{% trans 'Close' %}</a>
+    {% endif %}
+    {% if show_delete_link and original %}
+        {% url opts|admin_urlname:'delete' original.pk|admin_urlquote as delete_url %}
+        <a class="btn-danger adm-save__delete" href="{% add_preserved_filters delete_url %}">{% trans "Delete" %}</a>
+    {% endif %}
 </footer>

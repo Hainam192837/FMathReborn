@@ -1,48 +1,18 @@
-{% load admin_urls static i18n grp_tags %}
-
-<!-- group -->
-<div class="inline-group grp-group grp-stacked {% if inline_admin_formset.opts.classes %} {{ inline_admin_formset.opts.classes|join:" " }}{% endif %}"
-    id="{{ inline_admin_formset.formset.prefix }}-group">
+{% load admin_urls static i18n grp_tags admin_panel %}
+{% with single=inline_admin_formset.formset.max_num %}
+<div class="inline-group grp-group grp-stacked form-card{% if inline_admin_formset.opts.classes %} {{ inline_admin_formset.opts.classes|join:" " }}{% endif %}" id="{{ inline_admin_formset.formset.prefix }}-group">
     {% block stacked_content %}
-        <h2 class="text-2xl font-bold grp-collapse-handler">{% if inline_admin_formset.opts.title %}{{ inline_admin_formset.opts.title }}{% else %}{{ inline_admin_formset.opts.verbose_name_plural|capfirst }}{% endif %}</h2>
-        <ul class="grp-tools">
-            <li><a href="javascript://" class="grp-icon grp-open-handler" title="{% trans 'Open All Items' %}"></a></li>
-            <li><a href="javascript://" class="grp-icon grp-close-handler" title="{% trans 'Close All Items' %}"></a></li>
-            <li><a href="javascript://" class="grp-icon grp-add-handler" title="{% trans 'Add Item' %}"> </a></li>
-        </ul>
+        <h2 class="section-heading grp-collapse-handler">{% if inline_admin_formset.opts.title %}{{ inline_admin_formset.opts.title }}{% else %}{{ inline_admin_formset.opts.verbose_name_plural|admin_text }}{% endif %}</h2>
         {{ inline_admin_formset.formset.management_form }}
         {{ inline_admin_formset.formset.non_form_errors }}
-        <!-- container -->
         <div class="grp-items">
             {% with inline_admin_formset.opts.sortable_field_name|default:"" as sortable_field_name %}
             {% for inline_admin_form in inline_admin_formset|formsetsort:sortable_field_name %}
-                <!-- element -->
-                <div class="inline-related grp-module {{ inline_admin_formset.opts.inline_classes|join:" "|default:"grp-collapse grp-closed" }}{% if inline_admin_form.original or inline_admin_form.show_url %} has_original{% endif %}{% if forloop.last and inline_admin_formset.has_add_permission %} grp-empty-form{% endif %}"
+                <div class="inline-related grp-module {% if single == 1 %}is-single{% else %}{{ inline_admin_formset.opts.inline_classes|join:" "|default:"grp-collapse grp-closed" }}{% endif %}{% if inline_admin_form.original or inline_admin_form.show_url %} has_original{% endif %}{% if forloop.last and inline_admin_formset.has_add_permission %} grp-empty-form{% endif %}"
                     id="{{ inline_admin_formset.formset.prefix }}-{% if forloop.last and inline_admin_formset.has_add_permission %}empty{% else %}{{ forloop.counter0 }}{% endif %}">
-                    <h3 class="grp-collapse-handler">{{ inline_admin_formset.opts.verbose_name }}&nbsp;&nbsp;{% if inline_admin_form.original %}{{ inline_admin_form.original }}{% endif %}</h3>
-                    <ul class="grp-tools">
-                        {% if inline_admin_form.original %}
-                            {% if inline_admin_form.model_admin.show_change_link and inline_admin_form.model_admin.has_registered_model %}
-                                <li><a href="{% url inline_admin_form.model_admin.opts|admin_urlname:'change' inline_admin_form.original.pk|admin_urlquote %}" class="grp-icon grp-edit-link" title="{% trans 'Change' %}"></a></li>
-                            {% endif %}
-                        {% endif %}
-                        {% if inline_admin_form.show_url %}<li><a href="{{ inline_admin_form.absolute_url }}" class="grp-icon grp-viewsite-link" title="{% trans 'View on Site' %}" target="_blank"></a></li>{% endif %}
-                        {% if inline_admin_formset.opts.sortable_field_name %}
-                            <li><a href="javascript://" class="grp-icon grp-drag-handler" title="{% trans 'Move Item' %}"></a></li>
-                        {% endif %}
-                        {% if inline_admin_form.original %}
-                            {% if inline_admin_formset.formset.can_delete %}
-                                <li class="grp-delete-handler-container">{{ inline_admin_form.deletion_field.field }}<a href="javascript://" class="grp-icon grp-delete-handler" title="{% trans 'Delete Item' %}"></a></li>
-                            {% else %}
-                                <li><span class="grp-icon">&nbsp;</span></li>
-                            {% endif %}
-                        {% else %}
-                            <li><a href="javascript://" class="grp-icon grp-remove-handler" title="{% trans 'Delete Item' %}"></a></li>
-                        {% endif %}
-                    </ul>
-                    {% if inline_admin_form.form.non_field_errors %}
-                        {{ inline_admin_form.form.non_field_errors }}
-                    {% endif %}
+                    {% if single != 1 %}<h3 class="grp-collapse-handler">{% if inline_admin_form.original %}{{ inline_admin_form.original|admin_object }}{% else %}{{ inline_admin_formset.opts.verbose_name|admin_text }}{% endif %}</h3>{% endif %}
+                    {% include "admin/edit_inline/tools.html" %}
+                    {{ inline_admin_form.form.non_field_errors }}
                     {% for fieldset in inline_admin_form %}
                         {% include "admin/includes/fieldset_inline.html" %}
                     {% endfor %}
@@ -53,18 +23,14 @@
             {% endwith %}
             {{ inline_admin_formset.extra_forms }}
         </div>
-        <div class="grp-module grp-transparent">
-            <div class="grp-row">
-                <a href="javascript://" class="grp-add-handler"><strong>{% blocktrans with inline_admin_formset.opts.verbose_name as verbose_name %}Add another {{ verbose_name }}{% endblocktrans %}</strong></a>
-                <ul class="grp-tools">
-                    <li><a href="javascript://" class="grp-icon grp-add-handler" title="{% trans 'Add Item' %}"> </a></li>
-                </ul>
-            </div>
-        </div>
+        {% if inline_admin_formset.has_add_permission %}
+        <div class="grp-module grp-transparent inline-add"><a href="javascript://" class="grp-add-handler btn-secondary btn-small" role="button"><i class="fa-solid fa-plus" aria-hidden="true"></i>{% trans 'Add' %} {{ inline_admin_formset.opts|admin_name_one }}</a></div>
+        {% endif %}
     {% endblock %}
 </div>
+{% endwith %}
 
-<script type="text/javascript">
+<script>
 (function($) {
     $(document).ready(function() {
         var prefix = "{{ inline_admin_formset.formset.prefix }}";
@@ -143,6 +109,7 @@
             prefix: "{{ inline_admin_formset.formset.prefix }}",
             onAfterRemoved: function(inline) {},
             onAfterAdded: function(form) {
+                form.removeClass("grp-closed").addClass("grp-open");
                 grappelli.reinitDateTimeFields(form);
                 grappelli.updateSelectFilter(form);
                 $.each(related_lookup_fields_fk, function() {
@@ -233,7 +200,7 @@
         */
         $.fn.grp_reverse_list = [].reverse;
         $("#{{ inline_admin_formset.formset.prefix }}-group")
-            .find("div.grp-row.{{ inline_admin_formset.opts.sortable_field_name }} :input")
+            .find("div.grp-row.field-{{ inline_admin_formset.opts.sortable_field_name }} :input")
             .each(function(i, item) {
                 $(item).on('change', function(event) {
                     var name = $(item).attr("name").split("-").pop();

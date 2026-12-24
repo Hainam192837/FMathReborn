@@ -2,11 +2,10 @@ from django.contrib import admin
 from django.db import transaction
 from django.forms import ModelForm
 from django.urls import reverse_lazy
-from django.utils.html import format_html
-from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from reversion.admin import VersionAdmin
 
+from judge.admin.cells import site_link
 from judge.models import Contest, Organization
 from judge.widgets import AdminMartorWidget
 
@@ -66,9 +65,7 @@ class OrganizationAdmin(VersionAdmin):
     form = OrganizationForm
 
     def show_public(self, obj):
-        return format_html(
-            '<a href="{0}" class="view_on_site_button">{1}</a>', obj.get_absolute_url(), gettext("View on site")
-        )
+        return site_link(obj)
 
     show_public.short_description = ""
 

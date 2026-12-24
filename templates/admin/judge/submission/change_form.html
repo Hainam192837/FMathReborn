@@ -1,22 +1,11 @@
 {% extends "admin/change_form.html" %}
 {% load i18n %}
 
-{% block extrahead %}{{ block.super }}
-    <script>
-        django.jQuery(function ($) {
-            $('.rejudgelink').appendTo('footer>ul').show();
-        });
-    </script>
-{% endblock extrahead %}
+{% block content_title %}<h1 class="page-title">{% blocktrans with id=original.pk %}Submission {{ id }}{% endblocktrans %}</h1>{% endblock %}
 
-{% block after_field_sets %}{{ block.super }}
-    {% if original and not original.is_locked %}
-    <li style="display: none" class="rejudgelink grp-float-left">
-        <a title="{% trans "Rejudge" %}" href="{% url 'admin:judge_submission_rejudge' original.pk %}"
-           class="grp-button ">
-            <i class="fa fa-lg fa-refresh"></i>
-            <span class="text">{% trans "Rejudge" %}</span>
-        </a>
-    </li>
+{% block object-tools-items %}
+    {% if not original.is_locked %}
+    <a class="btn-secondary" href="{% url 'admin:judge_submission_rejudge' original.pk %}"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i>{% trans "Rejudge" %}</a>
     {% endif %}
+    {{ block.super }}
 {% endblock %}

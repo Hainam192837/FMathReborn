@@ -7,6 +7,7 @@ from django.db import models
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.functional import cached_property
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from judge.judgeapi import abort_submission, judge_submission
@@ -238,7 +239,11 @@ class Submission(models.Model):
             return self.contest_object.key
 
     def __str__(self):
-        return "Submission %d of %s by %s" % (self.id, self.problem, self.user.user.username)
+        return gettext("Submission %(id)d of %(problem)s by %(user)s") % {
+            "id": self.id,
+            "problem": self.problem,
+            "user": self.user.user.username,
+        }
 
     def get_absolute_url(self):
         return reverse("submission_status", args=(self.id,))
@@ -302,7 +307,7 @@ class SubmissionSource(models.Model):
     # has_file = models.BooleanField(default=False)
 
     def __str__(self):
-        return "Source of %s" % self.submission
+        return gettext("Source of %s") % self.submission
 
 
 class SubmissionTestCase(models.Model):

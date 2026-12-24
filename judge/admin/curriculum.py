@@ -3,6 +3,7 @@ from typing import Optional
 from django import forms
 from django.contrib import admin
 from django.db.models import Count
+from django.utils.translation import gettext_lazy as _
 from grappelli.forms import GrappelliSortableHiddenMixin
 
 from judge.models import Contest, Curriculum, CurriculumContest, Problem, PublicProblem
@@ -51,9 +52,9 @@ class CurriculumAdmin(admin.ModelAdmin):
     def count_contest(self, obj: Curriculum) -> Optional[int]:
         return obj.contests.count()
 
-    count_contest.short_description = "Contests"
+    count_contest.short_description = _("Contests")
 
     def count_problem(self, obj: Curriculum) -> Optional[int]:
         return obj.problems.count()
 
-    count_problem.short_description = "Problems"
+    count_problem.short_description = _("Problems")

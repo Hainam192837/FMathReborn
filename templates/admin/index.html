@@ -1,7 +1,120 @@
-{% extends 'admin/index.html' %}
+{% extends "admin/base_site.html" %}
+{% load i18n admin_panel %}
 
-{% block content_title %}
-{% if title %}
-  <div class="text-3xl font-bold">{{ title }}</div>
-{% endif %}
-{% endblock content_title %}
+{% block bodyclass %}adm-home{% endblock %}
+{% block title %}{% trans 'Overview' %} | {% trans 'FMath admin' %}{% endblock %}
+{% block content_title %}<h1 class="page-title">{% trans 'Overview' %}</h1>{% endblock %}
+
+{% block content %}
+{% admin_overview as overview %}
+<div class="home-top">
+    {% if overview.judges is not None %}
+    <p class="home-judge{% if not overview.judges_online %} home-judge--off{% endif %}">
+        <span class="home-judge__dot" aria-hidden="true"></span>
+        <a href="{{ overview.judges_url }}">
+            {% if overview.judges_online == 1 %}{% trans 'The judge is running' %}{% elif overview.judges_online %}{% blocktrans with n=overview.judges_online %}{{ n }} judges are running{% endblocktrans %}{% elif overview.judges %}{% trans 'No judge is connected' %}{% else %}{% trans 'No judge has been set up yet' %}{% endif %}</a>{% if overview.queue %}, {% blocktrans count n=overview.queue %}{{ n }} submission is waiting{% plural %}{{ n }} submissions are waiting{% endblocktrans %}{% elif overview.judges_online %}, {% trans 'nothing is waiting' %}{% endif %}.
+    </p>
+    {% endif %}
+    {% if overview.create %}
+    <div class="home-create">
+        {% for link in overview.create %}<a class="{% if forloop.first %}btn-primary{% else %}btn-secondary{% endif %}" href="{{ link.url }}">{{ link.name }}</a>{% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<div class="home-grid">
+    <div class="home-main">
+        {% if overview.activity is not None %}
+        <section class="panel home-panel home-panel--activity" aria-labelledby="home-activity">
+            <div class="home-panel__head">
+                <h2 class="section-heading" id="home-activity">{% trans 'Submissions of the last 7 days' %}</h2>
+                <a class="text-link" href="{{ overview.submissions_url }}">{% trans 'All submissions' %}</a>
+            </div>
+            {% if overview.activity_total %}
+            <ol class="home-days">
+                {% for day in overview.activity %}
+                <li class="home-day">
+                    <span class="home-day__name">{% if day.age == 0 %}{% trans 'Today' %}{% elif day.age == 1 %}{% trans 'Yesterday' %}{% else %}{{ day.day|date:"l" }}{% endif %} <small>{{ day.day|date:"j/n" }}</small></span>
+                    <span class="cells home-day__cells">
+                        {% for cell in day.cells %}<a class="cell {{ cell.class }}" href="{% url 'submission_status' cell.submission.id %}" title="{{ cell.submission.user.user.username }}, {{ cell.submission.problem.name }}: {{ cell.result }}, {{ cell.submission.date|date:'H:i' }}">{% if cell.class == 'cell-running' %}…{% else %}{{ cell.code }}{% endif %}</a>{% endfor %}
+                        {% if day.more %}<span class="cell cell-skip">+{{ day.more }}</span>{% endif %}
+                        {% if not day.total %}<span class="home-day__none">{% trans 'No submissions' %}</span>{% endif %}
+                    </span>
+                    {% if day.total %}<span class="home-day__sum">{% blocktrans with accepted=day.accepted total=day.total %}<b>{{ accepted }}</b> of {{ total }} accepted{% endblocktrans %}</span>{% endif %}
+                </li>
+                {% endfor %}
+            </ol>
+            {% else %}
+            <div class="home-empty">
+                <span class="cells" aria-hidden="true">{% for n in "123456789012" %}<span class="cell cell-skip"></span>{% endfor %}</span>
+                <p>{% trans 'Nobody has submitted anything this week. Each submission will show up here as a square with its result.' %}</p>
+            </div>
+            {% endif %}
+        </section>
+        {% endif %}
+
+        <section class="panel home-panel home-panel--log" aria-labelledby="home-log">
+            <h2 class="section-heading" id="home-log">{% trans 'Recent changes' %}</h2>
+            {% if overview.log %}
+            <ul class="home-list">
+                {% for entry in overview.log %}
+                <li>
+                    <span><b>{{ entry.user.get_username }}</b> {% if entry.is_addition %}{% trans 'added' %}{% elif entry.is_change %}{% trans 'changed' %}{% else %}{% trans 'deleted' %}{% endif %} {% if entry.content_type %}{{ entry.content_type.name|lower }}{% endif %}
+                    {% if entry.get_admin_url and not entry.is_deletion %}<a class="home-list__name" href="{{ entry.get_admin_url }}">{{ entry.object_repr|truncatechars:60 }}</a>{% else %}<span class="home-list__name">{{ entry.object_repr|truncatechars:60 }}</span>{% endif %}</span>
+                    <span class="home-list__note">{% blocktrans with ago=entry.action_time|since %}{{ ago }} ago{% endblocktrans %}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="home-panel__none">{% trans 'What you add, change or delete here is listed in this place.' %}</p>
+            {% endif %}
+        </section>
+    </div>
+    <div class="home-aside">
+        <section class="panel home-panel" aria-labelledby="home-waiting">
+            <h2 class="section-heading" id="home-waiting">{% trans 'Waiting for you' %}</h2>
+            {% if overview.waiting %}
+            <ul class="home-list">
+                {% for item in overview.waiting %}
+                <li><a class="home-list__link" href="{{ item.url }}">{{ item.text }}<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="home-panel__none">{% trans 'Nothing right now.' %}</p>
+            {% endif %}
+        </section>
+
+        {% if overview.contests is not None %}
+        <section class="panel home-panel" aria-labelledby="home-contests">
+            <h2 class="section-heading" id="home-contests">{% trans 'Contests' %}</h2>
+            {% if overview.contests %}
+            <ul class="home-list">
+                {% for item in overview.contests %}
+                <li>
+                    <a class="home-list__name" href="{{ item.url }}">{{ item.contest.name }}</a>
+                    <span class="home-list__note">
+                        {% if item.live %}<b class="status-badge status-badge-ac">{% trans 'Live' %}</b> {% blocktrans with left=item.contest.end_time|timeuntil %}{{ left }} left{% endblocktrans %}{% else %}{% blocktrans with left=item.contest.start_time|timeuntil %}starts in {{ left }}{% endblocktrans %}{% endif %}{% if not item.contest.is_visible %}, {% trans 'still hidden' %}{% endif %}
+                    </span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="home-panel__none">{% trans 'No contest is running or coming up.' %}</p>
+            {% endif %}
+        </section>
+        {% endif %}
+
+        {% if overview.users is not None %}
+        <section class="panel home-panel" aria-labelledby="home-users">
+            <h2 class="section-heading" id="home-users">{% trans 'Newest users' %}</h2>
+            <ul class="home-list">
+                {% for item in overview.users %}
+                <li><a class="home-list__name" href="{{ item.url }}">{{ item.user.username }}</a> <span class="home-list__note">{% blocktrans with ago=item.user.date_joined|since %}{{ ago }} ago{% endblocktrans %}</span></li>
+                {% endfor %}
+            </ul>
+            <p class="home-panel__more"><a class="text-link" href="{{ overview.users_url }}">{% blocktrans count n=overview.users_total %}{{ n }} user{% plural %}All {{ n }} users{% endblocktrans %}</a>{% if overview.users_new %}, {% blocktrans with n=overview.users_new %}{{ n }} new this week{% endblocktrans %}{% endif %}</p>
+        </section>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

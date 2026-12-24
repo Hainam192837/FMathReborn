@@ -1,27 +1,20 @@
-{% load i18n static %}
+{% load i18n static admin_panel %}
 {% if result_hidden_fields %}
-    <div class="hiddenfields"> {# DIV for HTML validation #}
-        {% for item in result_hidden_fields %}{{ item }}{% endfor %}
-    </div>
+    <div class="hiddenfields">{% for item in result_hidden_fields %}{{ item }}{% endfor %}</div>
 {% endif %}
-
 {% if results %}
-    <div class="grp-module">
-        <table id="result_list" cellspacing="0" class="w-full grp-table grp-sortable">
+    <div class="list-table">
+        <table id="result_list" class="table-base grp-table grp-sortable">
             <thead>
                 <tr>
                     {% for header in result_headers %}
-                        <th scope="col" {{ header.class_attrib }}>
+                        <th scope="col" {{ header.class_attrib }}{% if header.sortable and header.sort_priority > 0 %} aria-sort="{% if header.ascending %}ascending{% else %}descending{% endif %}"{% endif %}>
                             {% if header.sortable %}
-                                {% if header.sort_priority > 0 %}
-                                    <div class="grp-sortoptions">
-                                        <a href="{{ header.url_toggle }}" class="grp-toggle {% if header.ascending %}grp-ascending{% else %}grp-descending{% endif %}" title="{% trans "Toggle sorting" %}"></a>
-                                        {% if num_sorted_fields > 1 %}<span class="grp-sortpriority" title="{% blocktrans with priority_number=header.sort_priority %}Sorting priority: {{ priority_number }}{% endblocktrans %}">{{ header.sort_priority }}</span>{% endif %}
-                                        <a class="grp-sortremove" href="{{ header.url_remove }}" title="{% trans "Remove from sorting" %}"></a>
-                                    </div>
-                                {% endif %}
+                                <a href="{{ header.url_primary }}">{{ header.text|admin_text }}{% if header.sort_priority > 0 %}<i class="fa-solid {% if header.ascending %}fa-arrow-up{% else %}fa-arrow-down{% endif %}" aria-hidden="true"></i>{% if num_sorted_fields > 1 %}<small title="{% blocktrans with priority_number=header.sort_priority %}Sorting priority: {{ priority_number }}{% endblocktrans %}">{{ header.sort_priority }}</small>{% endif %}{% endif %}</a>
+                                {% if header.sort_priority > 0 %}<a class="list-table__unsort" href="{{ header.url_remove }}" title="{% trans "Remove from sorting" %}" aria-label="{% trans "Remove from sorting" %}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></a>{% endif %}
+                            {% else %}
+                                {{ header.text|admin_text }}
                             {% endif %}
-                            <div class="grp-text">{% if header.sortable %}<a href="{{ header.url_primary }}">{{ header.text|capfirst }}</a>{% else %}<span>{{ header.text|capfirst }}</span>{% endif %}</div>
                         </th>
                     {% endfor %}
                 </tr>
@@ -31,7 +24,7 @@
                     {% if result.form.non_field_errors %}
                         <tr class="grp-errors"><td colspan="{{ result|length }}">{{ result.form.non_field_errors }}</td></tr>
                     {% endif %}
-                    <tr class="grp-row {% cycle 'grp-row-even' 'grp-row-odd' %}">{% for item in result %}{{ item }}{% endfor %}</tr>
+                    <tr class="grp-row">{% for item in result %}{{ item }}{% endfor %}</tr>
                 {% endfor %}
             </tbody>
         </table>

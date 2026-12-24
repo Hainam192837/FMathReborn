@@ -12,6 +12,7 @@ from django.db.models.functions import Coalesce
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.functional import cached_property
+from django.utils.text import Truncator
 from django.utils.translation import gettext_lazy as _
 
 from judge.fulltext import SearchQuerySet
@@ -671,6 +672,9 @@ class ProblemTranslation(models.Model):
     name = models.CharField(verbose_name=_("translated name"), max_length=100, db_index=True)
     description = models.TextField(verbose_name=_("translated description"))
 
+    def __str__(self):
+        return "%s: %s" % (self.get_language_display(), self.name)
+
     class Meta:
         unique_together = ("problem", "language")
         verbose_name = _("problem translation")
@@ -681,6 +685,9 @@ class ProblemClarification(models.Model):
     problem = models.ForeignKey(Problem, verbose_name=_("clarified problem"), on_delete=CASCADE)
     description = models.TextField(verbose_name=_("clarification body"))
     date = models.DateTimeField(verbose_name=_("clarification timestamp"), auto_now_add=True)
+
+    def __str__(self):
+        return Truncator(self.description).chars(80)
 
 
 class LanguageLimit(models.Model):

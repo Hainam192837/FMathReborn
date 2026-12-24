@@ -34,6 +34,12 @@ body .ace-github .ace_gutter-active-line {
   background: var(--app-accent-soft);
 }
 
+/* Nền kính đã sáng sẵn, tô dòng đang gõ đậm quá thì chữ ghi chú khó đọc */
+.dark[data-theme='glass'] .ace-github .ace_marker-layer .ace_active-line,
+.dark[data-theme='glass'] .ace-github .ace_gutter-active-line {
+  background: rgb(125 227 234 / 0.09);
+}
+
 body .ace-github .ace_marker-layer .ace_selection,
 body .ace-github.ace_multiselect .ace_selection.ace_start {
   background: color-mix(in srgb, var(--app-accent) 26%, transparent);

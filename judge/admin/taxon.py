@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.utils.translation import gettext_lazy as _
 
 
 class ProblemGroupAdmin(admin.ModelAdmin):
@@ -19,6 +20,8 @@ class ProblemTypeAdmin(admin.ModelAdmin):
 
     def make_public(self, request, queryset):
         queryset.update(priority=True)
+
+    make_public.short_description = _("Mark as priority")
 
 
 class ProblemClassAdmin(admin.ModelAdmin):

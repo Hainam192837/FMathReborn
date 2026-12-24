@@ -43,3 +43,15 @@ msgstr[0] "%(cnt)d bài nộp ngày %(date)s"
 msgid "Assignee"
 msgid_plural "Assignees"
 msgstr[0] "Người phụ trách"
+
+#, python-format
+msgid "Available %s"
+msgstr "%s có sẵn"
+
+#, python-format
+msgid "Chosen %s"
+msgstr "%s đã chọn"
+
+#, python-format
+msgid "Type into this box to filter down the list of available %s."
+msgstr "Gõ vào ô này để lọc %s có sẵn."

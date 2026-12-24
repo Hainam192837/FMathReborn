@@ -1,0 +1,3058 @@
+/*
+  Khu quản trị (/admin). Tệp này nạp sau full_style.css và dùng chung màu, nút, ô test của site,
+  nên theme đang bật áp dụng luôn ở đây. Phần riêng của từng theme nằm ở cuối tệp.
+
+  Các lớp grp-*, selector-*, ui-* là do JS của Grappelli, Django và jQuery UI tạo ra hoặc tìm tới:
+  đổi tên thì chức năng hỏng.
+
+  Khung · Menu bên · Đầu trang · Tổng quan · Danh sách · Trang sửa · Ô nhập · Mục con · Trang khác · Theme
+*/
+
+.adm {
+  --side-width: 17.5rem;
+  --side-gap: 0px;
+  --side-radius: 0px;
+  --side-item-radius: var(--radius-lg);
+  --side-bg: #17352b;
+  --side-ink: #f1f5ec;
+  --side-ink-2: #cfdcd1;
+  --side-hover: rgb(241 245 236 / 0.09);
+  --side-field: rgb(241 245 236 / 0.09);
+  --side-line: rgb(241 245 236 / 0.24);
+  --side-on-bg: #f2cf63;
+  --side-on-ink: #12291f;
+  --side-count-bg: #f2cf63;
+  --side-count-ink: #12291f;
+
+  --adm-card: var(--app-card, var(--app-panel));
+  --adm-card-line: var(--app-card-line, 1px solid var(--app-border));
+  --adm-card-radius: var(--app-card-radius, var(--radius-2xl));
+  --adm-card-shadow: var(--app-card-shadow, 0 0 #0000);
+  --adm-solid: var(--app-panel-solid, var(--app-panel));
+  --adm-pad: 1.6rem;
+  --adm-icons: "Font Awesome 6 Pro", "Font Awesome 6 Free", "Font Awesome 5 Free";
+
+  /* autocomplete.css của Django đọc các tên này */
+  --body-bg: var(--app-field);
+  --body-fg: var(--app-text);
+  --body-quiet-color: var(--app-text-muted);
+  --border-color: var(--app-border-strong);
+  --darkened-bg: var(--app-panel-strong);
+  --selected-bg: transparent;
+  --primary: var(--app-accent-soft);
+  --primary-fg: var(--app-text);
+}
+
+/* ---------- Khung ---------- */
+
+.adm-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.adm-main {
+  min-width: 0;
+  outline: none;
+  padding: 1.5rem 1rem 5rem;
+}
+
+.adm-main > * {
+  margin-inline: auto;
+  max-width: 88rem;
+}
+
+.adm-skip {
+  background: var(--app-accent);
+  border-radius: var(--radius-lg);
+  color: var(--app-on-accent);
+  font-weight: 600;
+  left: 1rem;
+  padding: 0.6rem 1rem;
+  position: absolute;
+  top: -6rem;
+  z-index: 90;
+}
+
+.adm-skip:focus {
+  top: 1rem;
+}
+
+.adm [hidden] {
+  display: none !important;
+}
+
+.adm .sr-only {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.adm-bar {
+  align-items: center;
+  background: var(--side-bg);
+  color: var(--side-ink);
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.5rem 0.6rem;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.adm-bar .icon-btn {
+  color: inherit;
+  font-size: 1.15rem;
+}
+
+.adm-brand {
+  align-items: center;
+  display: flex;
+  font-size: 1.2rem;
+  font-weight: 800;
+  gap: 0.6rem;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.adm-brand small {
+  color: var(--side-ink-2);
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  margin-top: 0.25rem;
+}
+
+@media (min-width: 1024px) {
+  .adm--menu .adm-shell {
+    grid-template-columns: var(--side-width) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .adm-bar,
+  .adm .adm-side__close {
+    display: none;
+  }
+
+  .adm-main {
+    padding: 2rem clamp(1.75rem, 2.8vw, 3rem) 5rem;
+  }
+}
+
+/* ---------- Menu bên ---------- */
+
+.adm-side__panel {
+  background: var(--side-bg);
+  border: var(--side-border, 0);
+  border-radius: var(--side-radius);
+  box-shadow: var(--side-shadow, none);
+  color: var(--side-ink);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+}
+
+@media (min-width: 1024px) {
+  .adm-side {
+    height: 100vh;
+    height: 100dvh;
+    padding: var(--side-gap) 0 var(--side-gap) var(--side-gap);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  .adm-side {
+    inset: 0 auto 0 0;
+    max-width: 21rem;
+    position: fixed;
+    transform: translateX(-102%);
+    transition: transform 0.22s ease, visibility 0s 0.22s;
+    visibility: hidden;
+    width: calc(100% - 3.25rem);
+    z-index: 60;
+  }
+
+  .adm-side__panel {
+    border-radius: 0 var(--side-radius) var(--side-radius) 0;
+  }
+
+  .is-side-open .adm-side {
+    transform: none;
+    transition: transform 0.22s ease;
+    visibility: visible;
+  }
+
+  .is-side-open {
+    overflow: hidden;
+  }
+
+  .adm-side__shade {
+    background: var(--app-overlay);
+    inset: 0;
+    position: fixed;
+    z-index: 55;
+  }
+}
+
+.adm-side__top {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  padding: 1.15rem 1.15rem 1rem 1.25rem;
+}
+
+.adm-side__close {
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  font-size: 1.15rem;
+  height: 2.6rem;
+  width: 2.6rem;
+}
+
+.adm-side :focus-visible {
+  outline-color: var(--side-ink);
+  outline-offset: -2px;
+}
+
+/* Ô tìm nhanh */
+.adm-find {
+  margin: 0 0.85rem 0.85rem;
+  position: relative;
+}
+
+.adm-find > i {
+  color: var(--side-ink-2);
+  font-size: 0.9rem;
+  left: 0.85rem;
+  pointer-events: none;
+  position: absolute;
+  top: 0.85rem;
+}
+
+.adm .adm-find > input {
+  background: var(--side-field);
+  border: 1px solid var(--side-line);
+  border-radius: var(--side-item-radius);
+  color: var(--side-ink);
+  font-size: 0.95rem;
+  height: 2.6rem;
+  padding: 0 4rem 0 2.3rem;
+  width: 100%;
+}
+
+.adm .adm-find > input:focus {
+  border-color: var(--side-ink);
+  box-shadow: 0 0 0 1px var(--side-ink);
+}
+
+html .adm .adm-find > input::placeholder {
+  color: var(--side-ink-2);
+}
+
+.adm-find > input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.adm-find kbd {
+  color: var(--side-ink-2);
+  font: 500 0.82rem/1 var(--font-sans);
+  pointer-events: none;
+  position: absolute;
+  right: 0.85rem;
+  top: 0.95rem;
+}
+
+.adm-find .popover {
+  left: 0;
+  max-height: min(26rem, 70vh);
+  min-width: 100%;
+  overflow-y: auto;
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  width: max-content;
+  max-width: min(26rem, calc(100vw - 4.5rem));
+  z-index: 70;
+}
+
+.adm-find [role='option'] {
+  border-radius: var(--radius-lg);
+  color: var(--app-text);
+  cursor: pointer;
+  display: flex;
+  gap: 0.7rem;
+  padding: 0.55rem 0.8rem;
+}
+
+.adm-find [role='option'] i {
+  color: var(--app-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  text-align: center;
+  width: 1.2rem;
+}
+
+.adm-find [role='option'] small {
+  color: var(--app-text-secondary);
+  display: block;
+  font-size: 0.88rem;
+}
+
+.adm-find [aria-selected='true'] {
+  background: var(--app-accent-soft);
+}
+
+/* Các mục */
+.adm-nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.15rem 0.85rem 1rem;
+  scrollbar-color: var(--side-line) transparent;
+  scrollbar-width: thin;
+}
+
+.adm-nav__entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.4rem;
+}
+
+.adm-nav__entry--gap {
+  margin-top: 1rem;
+}
+
+.adm-nav__link {
+  align-items: center;
+  border-radius: var(--side-item-radius);
+  color: var(--side-ink-2);
+  display: flex;
+  font-weight: 500;
+  gap: 0.75rem;
+  grid-area: 1 / 1 / 2 / -1;
+  min-height: 2.45rem;
+  padding: 0.25rem 0.8rem;
+}
+
+.adm-nav__link i {
+  flex: none;
+  font-size: 0.92rem;
+  text-align: center;
+  width: 1.2rem;
+}
+
+.adm-nav__link span,
+.adm-nav__sub span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.adm-nav__link:not(:last-child) {
+  padding-right: 2.4rem;
+}
+
+.adm-nav__link:hover,
+.adm-nav__sub a:hover {
+  background: var(--side-hover);
+  color: var(--side-ink);
+}
+
+.adm-nav__link[aria-current='page'] {
+  background: var(--side-on-bg);
+  color: var(--side-on-ink);
+  font-weight: 650;
+}
+
+.adm-nav__more {
+  border-radius: var(--side-item-radius);
+  color: var(--side-ink-2);
+  cursor: pointer;
+  font-size: 0.72rem;
+  grid-area: 1 / 2;
+  z-index: 1;
+}
+
+.adm-nav__more:hover {
+  color: var(--side-ink);
+}
+
+.adm-nav__link[aria-current='page'] + .adm-nav__more {
+  color: var(--side-on-ink);
+}
+
+.adm-nav__more i {
+  transition: transform 0.18s ease;
+}
+
+.is-open > .adm-nav__more i {
+  transform: rotate(180deg);
+}
+
+.adm-nav__sub {
+  display: none;
+  grid-column: 1 / -1;
+  padding: 0.15rem 0 0.35rem 1.95rem;
+}
+
+.is-open > .adm-nav__sub {
+  display: block;
+}
+
+.adm-nav__sub a {
+  align-items: center;
+  border-radius: var(--side-item-radius);
+  color: var(--side-ink-2);
+  display: flex;
+  font-size: 0.95rem;
+  gap: 0.5rem;
+  min-height: 2.1rem;
+  padding: 0.15rem 0.8rem;
+}
+
+.adm-nav__sub a[aria-current='page'] {
+  background: var(--side-on-bg);
+  color: var(--side-on-ink);
+  font-weight: 650;
+}
+
+.adm-nav__count {
+  background: var(--side-count-bg);
+  border-radius: 99px;
+  color: var(--side-count-ink);
+  flex: none;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.4rem;
+  margin-left: auto;
+  min-width: 1.4rem;
+  padding: 0 0.4rem;
+  text-align: center;
+}
+
+.is-open > .adm-nav__link .adm-nav__count--below {
+  display: none;
+}
+
+/* Người dùng */
+.adm-side__end {
+  align-items: center;
+  border-top: 1px solid var(--side-line);
+  display: flex;
+  gap: 0.35rem;
+  margin: 0 0.85rem;
+  padding: 0.7rem 0 0.85rem;
+}
+
+.adm-user {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+
+.adm-user__button {
+  align-items: center;
+  border-radius: var(--side-item-radius);
+  cursor: pointer;
+  display: flex;
+  gap: 0.65rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.6rem 0.3rem 0.4rem;
+  text-align: left;
+  width: 100%;
+}
+
+.adm-user__button:hover,
+.adm-side__site:hover,
+.adm-side__close:hover {
+  background: var(--side-hover);
+}
+
+.adm-user__letter {
+  background: var(--side-field);
+  border: 1px solid var(--side-line);
+  border-radius: 99px;
+  display: grid;
+  flex: none;
+  font-weight: 700;
+  height: 2.05rem;
+  place-items: center;
+  width: 2.05rem;
+}
+
+.adm-user__name {
+  flex: 1;
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.adm-user__button > i {
+  color: var(--side-ink-2);
+  font-size: 0.72rem;
+}
+
+.adm-user .popover {
+  bottom: calc(100% + 0.5rem);
+  color: var(--app-text);
+  left: 0;
+  min-width: 100%;
+  position: absolute;
+  z-index: 70;
+}
+
+.adm-user .menu-item {
+  color: var(--app-text);
+}
+
+.adm-user .menu-item:is(:hover, :focus-visible) {
+  background: var(--app-accent-soft);
+}
+
+.adm-user .menu-item i {
+  text-align: center;
+  width: 1.2rem;
+}
+
+.adm-user .menu-item[aria-checked='true']::after {
+  content: '\f00c';
+  font: 900 0.85rem/1 var(--adm-icons);
+  margin-left: auto;
+}
+
+.adm-user hr {
+  border: 0;
+  border-top: 1px solid var(--app-border);
+  margin: 0.3rem 0;
+}
+
+.adm-side__site {
+  border-radius: var(--side-item-radius);
+  color: var(--side-ink-2);
+  display: grid;
+  flex: none;
+  font-size: 0.95rem;
+  height: 2.75rem;
+  place-items: center;
+  width: 2.75rem;
+}
+
+/* ---------- Đầu trang ---------- */
+
+.adm-head {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem 1.5rem;
+  justify-content: space-between;
+  margin-bottom: 1.4rem;
+}
+
+.adm-head__text {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+
+.adm .page-title {
+  font-size: clamp(1.6rem, 1.3rem + 1vw, 2.15rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.adm-head__count {
+  color: var(--app-text-muted);
+  font-size: 0.62em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  letter-spacing: 0;
+  margin-left: 0.3em;
+}
+
+.adm-head__tools {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.adm-path ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.adm-path li + li::before {
+  color: var(--app-text-muted);
+  content: '/';
+  margin-right: 0.5rem;
+}
+
+.adm-path a {
+  color: var(--app-text-secondary);
+}
+
+.adm-path a:hover {
+  color: var(--app-text);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.adm-lead {
+  color: var(--app-text-secondary);
+  margin-bottom: 1.1rem;
+  max-width: 70ch;
+}
+
+.adm :is(.btn-primary, .btn-secondary, .btn-ghost, .btn-danger) {
+  min-height: 2.65rem;
+  padding: 0.4rem 1.1rem;
+  white-space: nowrap;
+}
+
+.adm .btn-small {
+  font-size: 0.92rem;
+  min-height: 2.2rem;
+  padding: 0.25rem 0.85rem;
+}
+
+.adm .btn-ghost:hover {
+  color: var(--app-text);
+}
+
+.adm :is(.btn-primary, .btn-secondary, .btn-ghost, .btn-danger) > i {
+  font-size: 0.9em;
+}
+
+/* Thông báo */
+.adm-note,
+.adm .errornote {
+  background: var(--app-info-soft);
+  border-radius: var(--radius-xl);
+  color: var(--app-text);
+  font-weight: 500;
+  margin-bottom: 1.1rem;
+  padding: 0.8rem 1.1rem;
+}
+
+.adm-note--success {
+  background: var(--app-success-soft);
+  color: var(--app-success);
+}
+
+.adm-note--warning {
+  background: var(--app-warning-soft);
+  color: var(--app-warning);
+}
+
+.adm-note--error,
+.adm .errornote {
+  background: var(--app-danger-soft);
+  color: var(--app-danger);
+}
+
+.adm-note a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.adm-messages {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1.4rem;
+}
+
+.adm-messages .adm-note {
+  margin: 0;
+}
+
+/* Django viết tên loại bằng chữ thường ở đầu câu */
+.adm-messages .adm-note::first-letter {
+  text-transform: uppercase;
+}
+
+.adm-note--trial {
+  align-items: center;
+  background: var(--app-accent-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+  justify-content: space-between;
+}
+
+/* ---------- Tổng quan ---------- */
+
+.home-top {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem 2rem;
+  justify-content: space-between;
+  margin-bottom: 1.4rem;
+}
+
+.home-create {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.home-judge {
+  color: var(--app-text-secondary);
+  font-size: 1.05rem;
+}
+
+.home-judge a {
+  color: var(--app-text);
+  font-weight: 600;
+}
+
+.home-judge a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.home-judge__dot {
+  background: var(--app-success);
+  border-radius: 99px;
+  display: inline-block;
+  height: 0.62rem;
+  margin-right: 0.45rem;
+  width: 0.62rem;
+}
+
+.home-judge--off,
+.home-judge--off a {
+  color: var(--app-danger);
+}
+
+.home-judge--off .home-judge__dot {
+  background: var(--app-danger);
+}
+
+.home-grid {
+  align-items: start;
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.home-main,
+.home-aside {
+  display: contents;
+}
+
+.home-panel {
+  padding: 1.35rem 1.5rem 1.45rem;
+}
+
+.home-panel--activity {
+  order: 1;
+}
+
+.home-panel--log {
+  order: 2;
+}
+
+.home-panel .section-heading {
+  font-size: 1.22rem;
+}
+
+.home-panel__head {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  justify-content: space-between;
+}
+
+.home-panel__none {
+  color: var(--app-text-secondary);
+  margin-top: 0.5rem;
+  max-width: 52ch;
+}
+
+.home-panel__more {
+  color: var(--app-text-secondary);
+  margin-top: 0.7rem;
+}
+
+@media (min-width: 1180px) {
+  .home-grid {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+  }
+
+  .home-main,
+  .home-aside {
+    display: grid;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+}
+
+.home-days {
+  margin-top: 0.7rem;
+}
+
+.home-day {
+  align-items: center;
+  border-top: 1px solid var(--app-border);
+  display: grid;
+  gap: 0.35rem 1rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 0.7rem 0;
+}
+
+.home-day:last-child {
+  padding-bottom: 0;
+}
+
+.home-day:first-child {
+  border-top: 0;
+}
+
+.home-day__name {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.home-day__name small {
+  color: var(--app-text-muted);
+  font-size: 0.92rem;
+  font-weight: 400;
+  margin-left: 0.25rem;
+}
+
+.home-day__cells {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.home-day__none {
+  color: var(--app-text-muted);
+}
+
+.home-day__sum {
+  color: var(--app-text-secondary);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.home-day__sum b {
+  color: var(--app-text);
+}
+
+@media (min-width: 720px) {
+  .home-day {
+    grid-template-columns: 8.6rem minmax(0, 1fr) auto;
+  }
+
+  .home-day__cells {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+
+.home-days .cell {
+  font-size: 0.72rem;
+  letter-spacing: -0.02em;
+  min-width: 2.35rem;
+}
+
+.home-empty {
+  padding: 1.1rem 0 0.4rem;
+}
+
+.home-empty .cell {
+  height: 2.4rem;
+  width: 2.4rem;
+}
+
+.home-empty p {
+  color: var(--app-text-secondary);
+  margin-top: 1rem;
+  max-width: 56ch;
+}
+
+.home-list {
+  margin-top: 0.35rem;
+}
+
+.home-list li {
+  align-items: baseline;
+  border-top: 1px solid var(--app-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 1rem;
+  justify-content: space-between;
+  padding: 0.6rem 0;
+}
+
+.home-list li:first-child {
+  border-top: 0;
+}
+
+.home-list li:last-child {
+  padding-bottom: 0;
+}
+
+.home-list__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+a.home-list__name:hover,
+.home-list__link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.home-list__link {
+  align-items: baseline;
+  display: flex;
+  flex: 1;
+  font-weight: 600;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+.home-list__link i {
+  color: var(--app-text-muted);
+  font-size: 0.85rem;
+}
+
+.home-list__note {
+  color: var(--app-text-secondary);
+  font-size: 0.94rem;
+}
+
+/* ---------- Danh sách ---------- */
+
+.list-tools {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-bottom: 1rem;
+}
+
+.list-search {
+  align-items: center;
+  display: flex;
+  flex: 1 1 17rem;
+  gap: 0.5rem;
+  max-width: 30rem;
+  position: relative;
+}
+
+.list-search > i {
+  color: var(--app-text-muted);
+  font-size: 0.9rem;
+  left: 0.95rem;
+  pointer-events: none;
+  position: absolute;
+}
+
+.adm .list-search > input {
+  flex: 1;
+  height: 2.65rem;
+  min-width: 0;
+  padding-left: 2.4rem;
+}
+
+.list-filters {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.list-filter {
+  align-items: center;
+  background: var(--app-field);
+  border: 1px solid var(--app-border-strong);
+  border-radius: var(--radius-xl);
+  display: flex;
+  height: 2.65rem;
+  max-width: 100%;
+  padding-left: 0.95rem;
+}
+
+.list-filter span {
+  color: var(--app-text-secondary);
+  flex: none;
+}
+
+.adm .list-filter select {
+  background-color: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--app-text);
+  cursor: pointer;
+  font-weight: 600;
+  height: 100%;
+  max-width: 13rem;
+  min-width: 0;
+  padding: 0 2.1rem 0 0.5rem;
+  text-overflow: ellipsis;
+}
+
+.list-filter:focus-within,
+.list-filter.is-on {
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 1px var(--app-accent);
+}
+
+.list-tools__more {
+  display: none !important;
+}
+
+@media (max-width: 767.98px) {
+  .list-tools__more {
+    display: inline-flex !important;
+  }
+
+  .list-search {
+    max-width: none;
+  }
+
+  .list-filters {
+    display: none;
+    width: 100%;
+  }
+
+  .list-filters.is-open {
+    display: grid;
+  }
+
+  .list-filter {
+    justify-content: space-between;
+  }
+
+  .adm .list-filter select {
+    flex: 1;
+    max-width: none;
+    text-align: right;
+  }
+}
+
+.list-dates {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.list-dates > i {
+  color: var(--app-text-muted);
+  margin-right: 0.35rem;
+}
+
+.list-dates :is(a, span) {
+  border-radius: var(--radius-lg);
+  font-weight: 600;
+  padding: 0.25rem 0.7rem;
+}
+
+.list-dates a {
+  color: var(--app-text-secondary);
+}
+
+.list-dates a:hover {
+  background: var(--app-accent-soft);
+  color: var(--app-text);
+}
+
+.list-dates__back::before {
+  content: '\f053';
+  font: 900 0.7rem/1 var(--adm-icons);
+  margin-right: 0.45rem;
+}
+
+.list-dates span {
+  background: var(--app-panel-strong);
+}
+
+.list-table {
+  overflow-x: auto;
+}
+
+.adm .table-base {
+  background: var(--adm-card);
+  border: var(--adm-card-line);
+  border-collapse: separate;
+  border-radius: var(--adm-card-radius);
+  border-spacing: 0;
+  overflow: hidden;
+  width: 100%;
+}
+
+/* admin-ui.js thêm is-fit khi bảng vừa bề ngang: lúc đó hàng tiêu đề mới dính được khi cuộn */
+.adm .is-fit {
+  overflow: visible;
+}
+
+.adm .is-fit > .table-base {
+  overflow: clip;
+}
+
+.is-fit > .table-base > thead > tr > th {
+  background: var(--adm-thead, var(--adm-solid));
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+@media (max-width: 1023.98px) {
+  .is-fit > .table-base > thead > tr > th {
+    position: static;
+  }
+}
+
+.adm .table-base thead th {
+  border-bottom: 1px solid var(--app-border-strong);
+  font-size: 0.92rem;
+  padding: 0.75rem 0.85rem;
+}
+
+.adm .table-base tbody :is(td, th) {
+  border-bottom: 1px solid var(--app-border);
+  color: var(--app-text);
+  font-weight: 400;
+  line-height: 1.4;
+  padding: 0.62rem 0.85rem;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.adm .table-base tbody tr {
+  border: 0;
+}
+
+.adm .table-base tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.adm .table-base thead a {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+.adm .table-base thead a:hover {
+  color: var(--app-text);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.adm .table-base thead i {
+  font-size: 0.75rem;
+}
+
+.adm .list-table__unsort {
+  color: var(--app-text-muted);
+  margin-left: 0.2rem;
+  padding: 0.3rem;
+}
+
+.adm .table-base [aria-sort] {
+  color: var(--app-text);
+}
+
+.adm .table-base tbody a:not([class]) {
+  font-weight: 600;
+}
+
+.adm .table-base tbody a:not([class]):hover {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.adm .table-base :is(td, th):is(.action-checkbox, .action-checkbox-column) {
+  padding-right: 0.2rem;
+  width: 2.6rem;
+}
+
+.adm .table-base tr.grp-selected > * {
+  background: var(--app-accent-soft);
+}
+
+.adm .table-base :is(.is-time, .nowrap) {
+  white-space: nowrap;
+}
+
+.adm .table-base .is-wide {
+  width: 60%;
+}
+
+.adm .table-base tbody :is(input:not([type='checkbox']), select) {
+  max-width: 14rem;
+  min-width: 6rem;
+}
+
+.adm .table-base td.original,
+.adm .table-base .grp-errors td {
+  color: var(--app-danger);
+}
+
+.table-verdict {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.6rem;
+  white-space: nowrap;
+}
+
+.table-verdict .cell {
+  font-size: 0.72rem;
+  min-width: 2.35rem;
+}
+
+.row-icon {
+  border-radius: var(--radius-lg);
+  color: var(--app-text-muted);
+  display: inline-grid;
+  height: 1.9rem;
+  margin-block: -0.3rem;
+  place-content: center;
+  width: 2.1rem;
+}
+
+.row-icon:hover {
+  background: var(--app-accent-soft);
+  color: var(--app-text);
+}
+
+.row-btn {
+  background: var(--app-field);
+  border: 1px solid var(--app-border-strong);
+  border-radius: var(--app-btn-radius, var(--radius-lg));
+  color: var(--app-text);
+  cursor: pointer;
+  display: inline-block;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-block: -0.2rem;
+  padding: 0.28rem 0.75rem;
+  white-space: nowrap;
+}
+
+.row-btn:hover {
+  border-color: var(--app-accent);
+  color: var(--app-accent);
+}
+
+.row-note,
+.adm .table-base small {
+  color: var(--app-text-secondary);
+}
+
+.adm .table-base small {
+  font-size: 0.92rem;
+}
+
+.table-pair {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+}
+
+/* Có / không của Django là ảnh màu xanh, đỏ. Hai màu đó ở site này chỉ dành cho kết quả chấm. */
+.adm img[src$='icon-yes.svg'],
+.adm img[src$='icon-no.svg'],
+.adm img[src$='icon-unknown.svg'] {
+  height: 1rem;
+  width: 1rem;
+}
+
+.dark .adm img:is([src$='icon-yes.svg'], [src$='icon-no.svg'], [src$='icon-unknown.svg']) {
+  filter: invert(1);
+}
+
+.list-none {
+  align-items: flex-start;
+  color: var(--app-text-secondary);
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  padding: 1.8rem 1.6rem;
+}
+
+.list-pages {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.25rem;
+  margin-top: 1.1rem;
+}
+
+.list-pages ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.list-pages li > :is(a, span) {
+  border-radius: var(--app-btn-radius, var(--radius-lg));
+  color: var(--app-text-secondary);
+  display: inline-grid;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  height: 2.5rem;
+  min-width: 2.5rem;
+  padding: 0 0.6rem;
+  place-items: center;
+}
+
+.list-pages li > a:hover {
+  background: var(--app-accent-soft);
+  color: var(--app-text);
+}
+
+.list-pages .this-page {
+  background: var(--app-accent);
+  color: var(--app-on-accent);
+}
+
+.list-pages__gap {
+  align-self: center;
+  color: var(--app-text-muted);
+  padding: 0 0.3rem;
+}
+
+/* Thanh việc cần làm với các hàng đã chọn, và hàng nút Lưu */
+.adm-save {
+  align-items: center;
+  background: var(--adm-solid);
+  border: var(--adm-card-line);
+  border-color: var(--app-border-strong);
+  border-radius: var(--adm-card-radius);
+  bottom: 0.9rem;
+  box-shadow: var(--app-popover-shadow);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  padding: 0.75rem 1rem;
+  position: sticky;
+  z-index: 20;
+}
+
+.adm-save__delete {
+  margin-left: auto;
+}
+
+.adm-save--list {
+  display: none;
+}
+
+.adm-save--list.is-needed {
+  display: flex;
+}
+
+.list-actions {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0.6rem 0.9rem;
+}
+
+.list-actions ul {
+  display: flex;
+  flex-wrap: wrap;
+  font-weight: 600;
+  gap: 0.25rem 1rem;
+}
+
+.list-actions .hidden {
+  display: none;
+}
+
+.adm .list-actions select {
+  height: 2.65rem;
+  max-width: 100%;
+  min-width: 15rem;
+}
+
+/* Cây menu kéo thả (mptt) */
+.field-tree_actions {
+  white-space: nowrap;
+  width: 5.4rem;
+}
+
+.field-tree_actions > div {
+  background-image: none !important;
+  border-radius: var(--radius-lg);
+  color: var(--app-text-muted);
+  display: inline-grid;
+  height: 1.9rem;
+  margin: 0;
+  place-content: center;
+  vertical-align: middle;
+  width: 1.9rem;
+}
+
+.field-tree_actions > div::before {
+  font: 900 0.85rem/1 var(--adm-icons);
+}
+
+.field-tree_actions > .drag-handle {
+  cursor: grab;
+}
+
+.drag-handle::before {
+  content: '\f58e';
+}
+
+.tree-node.children::before {
+  content: '\f078';
+}
+
+.tree-node.closed::before {
+  content: '\f054';
+}
+
+.field-tree_actions > :is(.drag-handle, .children):hover {
+  background: var(--app-accent-soft);
+  color: var(--app-text);
+}
+
+.adm #result_list tbody tr:focus {
+  background-color: transparent !important;
+}
+
+.adm #result_list tbody tr:focus > td:first-child {
+  box-shadow: inset 3px 0 0 var(--app-accent);
+}
+
+.adm #drag-line,
+.adm #drag-line::before {
+  background: var(--app-accent);
+}
+
+.adm #drag-line span {
+  color: var(--app-accent);
+  font-size: 0.9rem;
+  font-weight: 600;
+  height: auto;
+}
+
+.adm #ghost {
+  background: var(--adm-solid);
+  border: 1px solid var(--app-accent);
+  border-radius: var(--radius-lg);
+  font-weight: 600;
+  padding: 0.5rem 0.8rem;
+  width: auto !important;
+  z-index: 70;
+}
+
+.app-list li {
+  align-items: center;
+  border-top: 1px solid var(--app-border);
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  min-height: 3.3rem;
+  padding: 0.4rem 1rem 0.4rem 1.4rem;
+}
+
+.app-list li:first-child {
+  border-top: 0;
+}
+
+.app-list__name {
+  font-weight: 600;
+}
+
+a.app-list__name:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+/* ---------- Trang sửa ---------- */
+
+.form-page {
+  align-items: start;
+  display: grid;
+  gap: 2.25rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.form-page__main {
+  min-width: 0;
+}
+
+.form-card {
+  background: var(--adm-card);
+  border: var(--adm-card-line);
+  border-radius: var(--adm-card-radius);
+  box-shadow: var(--adm-card-shadow);
+  margin-bottom: 1.25rem;
+  min-width: 0;
+  padding: 1.35rem var(--adm-pad) 1.5rem;
+  scroll-margin-top: 1.25rem;
+}
+
+.form-card > .section-heading {
+  font-size: 1.28rem;
+  margin-bottom: 0.9rem;
+}
+
+.form-card__note {
+  color: var(--app-text-secondary);
+  margin-bottom: 0.9rem;
+  max-width: 75ch;
+}
+
+.form-card .form-row {
+  padding: 0.5rem 0;
+}
+
+.form-card .grp-row-hidden {
+  display: none;
+}
+
+.field-box {
+  display: grid;
+  gap: 0.35rem 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.c-1 > label {
+  color: var(--app-text);
+  display: block;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.c-1:empty {
+  display: none;
+}
+
+.c-2 {
+  min-width: 0;
+}
+
+@media (min-width: 860px) {
+  .field-box {
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+  }
+
+  .c-1 > label {
+    padding-top: 0.72rem;
+  }
+
+  .field-box--readonly .c-1 > label {
+    padding-top: 0.45rem;
+  }
+
+  .c-1:empty {
+    display: block;
+  }
+}
+
+.adm label.required::after,
+.adm .grp-th.required::after {
+  color: var(--app-accent);
+  content: '*';
+  margin-left: 0.2rem;
+}
+
+.adm .field-check label.required::after {
+  content: none;
+}
+
+/* Hàng có nhiều ô: các ô đứng cạnh nhau, nhãn nằm trên */
+.form-row.grp-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem 1.75rem;
+}
+
+.grp-cells > .field-box {
+  align-content: start;
+  flex: 0 1 auto;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 24rem;
+  min-width: 9rem;
+}
+
+.grp-cells .c-1 > label {
+  padding-top: 0;
+}
+
+.grp-cells .c-1:empty {
+  display: none;
+}
+
+.grp-cells > .field-box--check {
+  align-content: end;
+}
+
+.adm .help {
+  color: var(--app-text-secondary);
+  font-size: 0.94rem;
+  line-height: 1.45;
+  margin-top: 0.4rem;
+  max-width: 68ch;
+}
+
+.adm .help :is(ul, ol) {
+  list-style: disc;
+  padding-left: 1.2rem;
+}
+
+.field-check {
+  align-items: center;
+  display: flex;
+  gap: 0.65rem;
+  min-height: 2.1rem;
+}
+
+.field-check label {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.field-box--check .help {
+  margin-top: 0.1rem;
+  padding-left: 1.85rem;
+}
+
+.adm input:is([type='checkbox'], [type='radio']) {
+  flex: none;
+  height: 1.2rem;
+  width: 1.2rem;
+}
+
+.adm input[type='checkbox']:not(:disabled) {
+  cursor: pointer;
+}
+
+.grp-readonly {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  padding: 0.4rem 0;
+}
+
+.grp-readonly a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.22em;
+}
+
+.adm .errorlist {
+  background: none;
+  color: var(--app-danger);
+  font-weight: 600;
+  margin: 0.4rem 0 0;
+  padding: 0;
+}
+
+.grp-errors :is(input, select, textarea, .select2-selection, .main-martor, .django-ace-editor) {
+  border-color: var(--app-danger) !important;
+}
+
+/* Mục lục của trang dài */
+.form-parts {
+  display: none;
+}
+
+@media (min-width: 1340px) {
+  .form-page.has-parts {
+    grid-template-columns: minmax(0, 1fr) 12.5rem;
+  }
+
+  .form-parts {
+    display: block;
+    max-height: calc(100vh - 3rem);
+    overflow-y: auto;
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+
+.form-parts a {
+  border-left: 2px solid var(--app-border);
+  color: var(--app-text-secondary);
+  display: block;
+  line-height: 1.35;
+  padding: 0.4rem 0 0.4rem 0.95rem;
+}
+
+.form-parts a:hover {
+  color: var(--app-text);
+}
+
+.form-parts [aria-current] {
+  border-color: var(--app-accent);
+  color: var(--app-text);
+  font-weight: 600;
+}
+
+.form-parts .has-errors {
+  color: var(--app-danger);
+  font-weight: 600;
+}
+
+.form-parts .has-errors::after {
+  content: '\f06a';
+  font: 900 0.85rem/1 var(--adm-icons);
+  margin-left: 0.45rem;
+}
+
+/* Phần gập lại được */
+.grp-collapse > .grp-collapse-handler {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  gap: 0.6rem;
+}
+
+.grp-collapse > .grp-collapse-handler::before {
+  color: var(--app-text-muted);
+  content: '\f078';
+  font: 900 0.72rem/1 var(--adm-icons);
+  transition: transform 0.18s ease;
+  width: 0.8rem;
+}
+
+.grp-collapse.grp-closed > .grp-collapse-handler {
+  margin-bottom: 0;
+}
+
+.grp-collapse.grp-closed > .grp-collapse-handler::before {
+  transform: rotate(-90deg);
+}
+
+.grp-collapse.grp-closed > :not(.grp-collapse-handler, .grp-tools) {
+  display: none;
+}
+
+/* ---------- Ô nhập ---------- */
+
+.adm :is(.form-card, .list-table, .login-card) :is([type='text'], [type='email'], [type='url'], [type='password'], [type='number'], [type='search'], select:not([multiple])) {
+  min-height: 2.65rem;
+}
+
+.form-card :is([type='text'], [type='email'], [type='url'], [type='password'], [type='number'], select, textarea) {
+  max-width: 100%;
+  padding-block: 0.4rem;
+}
+
+.c-2 > :is([type='text'], [type='email'], [type='url'], [type='password'], .vTextField, .vURLField) {
+  width: min(100%, 40rem);
+}
+
+.c-2 > textarea {
+  field-sizing: content;
+  max-height: 32rem;
+  min-height: 6.5rem;
+  padding: 0.7rem 0.9rem;
+  width: min(100%, 52rem);
+}
+
+.form-card .c-2 > input:is([type='number'], .is-number, .vIntegerField) {
+  width: 10rem;
+}
+
+.c-2 > select:not([multiple]) {
+  max-width: 100%;
+  min-width: 14rem;
+}
+
+.c-2 > .btn-small {
+  display: inline-flex;
+  margin-top: 0.5rem;
+}
+
+.c-2 > input[type='file'] {
+  max-width: 100%;
+}
+
+/* Ngày và giờ. Cỡ chữ 0 để giấu phần nhãn mà Django viết liền vào đoạn. */
+.adm p.datetime {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0;
+  gap: 0.45rem 0;
+}
+
+.adm p.datetime input {
+  margin-right: 0;
+}
+
+.adm p.datetime input:last-of-type {
+  margin-left: 0.7rem;
+}
+
+.adm p.datetime br {
+  display: none;
+}
+
+.adm input:is(.vDateField, .vTimeField) {
+  font-variant-numeric: tabular-nums;
+  padding-right: 2.7rem;
+  width: 10.5rem;
+}
+
+.adm input.vTimeField {
+  width: 8.8rem;
+}
+
+.ui-datepicker-trigger,
+.ui-timepicker-trigger {
+  border-radius: var(--radius-lg);
+  color: var(--app-text-secondary);
+  cursor: pointer;
+  height: 2.1rem;
+  margin-left: -2.45rem;
+  margin-right: 0.35rem;
+  vertical-align: middle;
+  width: 2.1rem;
+}
+
+.ui-datepicker-trigger::before {
+  content: '\f133';
+  font: 900 0.95rem/1 var(--adm-icons);
+}
+
+.ui-timepicker-trigger::before {
+  content: '\f017';
+  font: 900 0.95rem/1 var(--adm-icons);
+}
+
+:is(.ui-datepicker-trigger, .ui-timepicker-trigger):hover {
+  background: var(--app-accent-soft);
+  color: var(--app-text);
+}
+
+.adm :is(#ui-datepicker-div, #ui-timepicker) {
+  background: var(--adm-solid);
+  border: 1px solid var(--app-border-strong);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--app-popover-shadow);
+  color: var(--app-text);
+  display: none;
+  padding: 0.8rem;
+  z-index: 80 !important;
+}
+
+.ui-datepicker-header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.4rem;
+}
+
+.ui-datepicker-title {
+  font-weight: 700;
+  order: 2;
+}
+
+.ui-datepicker-next {
+  order: 3;
+}
+
+.ui-datepicker-header a {
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  display: grid;
+  height: 2.2rem;
+  place-items: center;
+  width: 2.2rem;
+}
+
+.ui-datepicker-header a:hover {
+  background: var(--app-accent-soft);
+}
+
+.ui-datepicker-header .ui-icon {
+  font-size: 0;
+}
+
+.ui-datepicker-header .ui-icon::before {
+  content: '\f053';
+  font: 900 0.85rem/1 var(--adm-icons);
+}
+
+.ui-datepicker-next .ui-icon::before {
+  content: '\f054';
+}
+
+.ui-datepicker-calendar th {
+  color: var(--app-text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  height: 2rem;
+  text-align: center;
+}
+
+.ui-datepicker-calendar td {
+  padding: 1px;
+}
+
+.ui-datepicker-calendar :is(a, .ui-state-disabled span) {
+  border-radius: var(--radius-lg);
+  display: grid;
+  font-variant-numeric: tabular-nums;
+  height: 2.2rem;
+  place-items: center;
+  width: 2.3rem;
+}
+
+.ui-datepicker-calendar a:hover {
+  background: var(--app-accent-soft);
+}
+
+.ui-datepicker-calendar .ui-state-highlight {
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.ui-datepicker-calendar .ui-state-active {
+  background: var(--app-accent);
+  color: var(--app-on-accent);
+}
+
+.ui-datepicker-buttonpane {
+  display: flex;
+  gap: 0.4rem;
+  justify-content: space-between;
+  margin-top: 0.4rem;
+}
+
+.ui-datepicker-buttonpane button {
+  border-radius: var(--radius-lg);
+  color: var(--app-text-secondary);
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.35rem 0.7rem;
+}
+
+.ui-datepicker-buttonpane button:hover {
+  background: var(--app-accent-soft);
+  color: var(--app-text);
+}
+
+#ui-timepicker ul {
+  display: grid;
+  gap: 2px;
+  grid-template-columns: repeat(4, 4.1rem);
+}
+
+#ui-timepicker li {
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  padding: 0.35rem 0.6rem;
+  text-align: center;
+}
+
+#ui-timepicker li:first-child {
+  font-weight: 700;
+  grid-column: 1 / -1;
+}
+
+#ui-timepicker li:hover {
+  background: var(--app-accent-soft);
+}
+
+#ui-timepicker .ui-state-active {
+  background: var(--app-accent);
+  color: var(--app-on-accent);
+}
+
+/* Ô chọn có tìm kiếm */
+.grp-related-widget-wrapper {
+  align-items: flex-start;
+  display: flex;
+  gap: 0.4rem;
+  max-width: 46rem;
+}
+
+.grp-related-widget {
+  flex: 1;
+  min-width: 0;
+}
+
+.grp-related-widget:has(#allowed_languages_all, .original-checkboxes, .selector) {
+  flex-basis: 100%;
+}
+
+.grp-related-widget-wrapper:has(.original-checkboxes, .selector) {
+  max-width: none;
+}
+
+.grp-related-widget > select:not([multiple]) {
+  width: 100%;
+}
+
+.adm .select2-container {
+  max-width: 100%;
+  min-width: 0;
+  width: 100% !important;
+}
+
+body.adm > .select2-container {
+  width: auto !important;
+}
+
+.adm .select2-container--admin-autocomplete .select2-selection {
+  background: var(--app-field);
+  border: 1px solid var(--app-border-strong);
+  border-radius: var(--radius-xl);
+  min-height: 2.65rem;
+  outline: none;
+}
+
+.adm .select2-container--admin-autocomplete:is(.select2-container--focus, .select2-container--open) .select2-selection {
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 1px var(--app-accent);
+}
+
+.adm .select2-container--admin-autocomplete .select2-selection--single {
+  align-items: center;
+  display: flex;
+  height: 2.65rem;
+}
+
+.adm .select2-container--admin-autocomplete .select2-selection--single .select2-selection__rendered {
+  color: var(--app-text);
+  flex: 1;
+  line-height: normal;
+  padding: 0 2.2rem 0 0.85rem;
+}
+
+.adm .select2-container--admin-autocomplete .select2-selection--single .select2-selection__clear {
+  color: var(--app-text-secondary);
+  font-size: 1.15rem;
+  margin-right: 0.2rem;
+}
+
+.adm .select2-container--admin-autocomplete .select2-selection__arrow {
+  height: 100%;
+  right: 0.55rem;
+  top: 0;
+}
+
+.adm .select2-container--admin-autocomplete .select2-selection__arrow b {
+  border-color: var(--app-text-secondary) transparent transparent;
+}
+
+.adm .select2-container--admin-autocomplete.select2-container--open .select2-selection__arrow b {
+  border-color: transparent transparent var(--app-text-secondary);
+}
+
+.adm .select2-container--admin-autocomplete .select2-selection--multiple .select2-selection__rendered {
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.5rem;
+  padding: 0.35rem 2rem 0.35rem 0.45rem;
+}
+
+.adm .select2-container--admin-autocomplete .select2-selection__choice {
+  background: var(--app-panel-strong);
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  margin: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 0.2rem 0.6rem;
+  white-space: normal;
+}
+
+.adm .select2-container--admin-autocomplete .select2-selection__choice__remove {
+  color: var(--app-text-secondary);
+  margin-right: 0.4rem;
+}
+
+.adm .select2-container--admin-autocomplete .select2-search--inline .select2-search__field {
+  height: 1.7rem;
+  margin: 0;
+  min-height: 0;
+  padding: 0 0.25rem;
+}
+
+.adm .select2-container--admin-autocomplete .select2-dropdown {
+  background: var(--adm-solid);
+  border: 1px solid var(--app-border-strong);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--app-popover-shadow);
+  color: var(--app-text);
+  overflow: hidden;
+}
+
+.adm .select2-container--admin-autocomplete .select2-search--dropdown {
+  background: none;
+  padding: 0.5rem;
+}
+
+.adm .select2-container--admin-autocomplete .select2-search--dropdown .select2-search__field {
+  border-radius: var(--radius-lg);
+  height: 2.3rem;
+  padding: 0 0.7rem;
+}
+
+.adm .select2-container--admin-autocomplete .select2-results > .select2-results__options {
+  background: none;
+  max-height: 17rem;
+}
+
+.adm .select2-container--admin-autocomplete .select2-results__option {
+  padding: 0.5rem 0.85rem;
+}
+
+.adm .select2-container--admin-autocomplete .select2-results__option[aria-selected='true'] {
+  color: var(--app-accent);
+  font-weight: 650;
+}
+
+/* Nút sửa, thêm, xóa mục đang chọn */
+.grp-related-widget-tools {
+  display: flex;
+  flex: none;
+  gap: 0.15rem;
+}
+
+.grp-related-widget-tools a {
+  border-radius: var(--radius-lg);
+  color: var(--app-text-secondary);
+  display: grid;
+  font-size: 0;
+  height: 2.65rem;
+  place-content: center;
+  width: 2.4rem;
+}
+
+.grp-related-widget-tools a::before {
+  content: '\2b';
+  font: 900 0.98rem/1 var(--adm-icons);
+}
+
+.grp-related-widget-tools .change-related::before {
+  content: '\f304';
+}
+
+.grp-related-widget-tools .view-related::before {
+  content: '\f06e';
+}
+
+.grp-related-widget-tools .delete-related::before {
+  content: '\f1f8';
+}
+
+.grp-related-widget-tools a[href]:hover {
+  background: var(--app-accent-soft);
+  color: var(--app-text);
+}
+
+.grp-related-widget-tools a:not([href]) {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.original-checkboxes {
+  margin-bottom: 0.5rem;
+}
+
+.adm .original-checkboxes > div {
+  columns: 11rem auto;
+  margin: 0;
+}
+
+.original-checkboxes > div > div {
+  break-inside: avoid;
+}
+
+.adm :is(.original-checkboxes, .original-checkboxes + label, .checkboxlist) label,
+.adm .original-checkboxes + label {
+  align-items: center;
+  cursor: pointer;
+  display: inline-flex;
+  gap: 0.55rem;
+  padding: 0.22rem 0;
+}
+
+.adm .original-checkboxes + label {
+  font-weight: 600;
+}
+
+/* Hai danh sách chọn qua lại */
+.adm .selector {
+  align-items: stretch;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+.selector-available,
+.selector-chosen {
+  border: 1px solid var(--app-border-strong);
+  border-radius: var(--radius-xl);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.selector h2::first-letter {
+  text-transform: uppercase;
+}
+
+.selector h2 {
+  font-size: 0.98rem;
+  font-weight: 700;
+  padding: 0.7rem 0.9rem 0.5rem;
+}
+
+.selector .help-icon,
+.selector .search-label-icon,
+.selector .list-footer-display {
+  display: none;
+}
+
+.selector-filter {
+  padding: 0 0.6rem 0.6rem;
+}
+
+.adm .selector-filter input {
+  width: 100%;
+}
+
+.adm .selector select {
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--app-border);
+  box-shadow: none;
+  flex: 1;
+  min-height: 13rem;
+  padding: 0.35rem;
+  width: 100%;
+}
+
+.selector option {
+  border-radius: var(--radius-sm);
+  padding: 0.3rem 0.55rem;
+}
+
+.selector :is(.selector-chooseall, .selector-clearall) {
+  border-top: 1px solid var(--app-border);
+  color: var(--app-text-muted);
+  font-weight: 600;
+  padding: 0.55rem 0.9rem;
+}
+
+.selector :is(.selector-chooseall, .selector-clearall).active {
+  color: var(--app-text);
+}
+
+.selector-chooser {
+  align-self: center;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.selector-chooser a {
+  border: 1px solid var(--app-border-strong);
+  border-radius: var(--radius-lg);
+  color: var(--app-text-muted);
+  display: grid;
+  font-size: 0;
+  height: 2.4rem;
+  place-content: center;
+  width: 2.4rem;
+}
+
+.selector-chooser a::before {
+  content: '\f054';
+  font: 900 0.85rem/1 var(--adm-icons);
+}
+
+.selector-chooser .selector-remove::before {
+  content: '\f053';
+}
+
+.selector-chooser a.active {
+  color: var(--app-text);
+}
+
+.selector-chooser a.active:hover {
+  background: var(--app-accent-soft);
+}
+
+@media (max-width: 767.98px) {
+  .adm .selector {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .selector-chooser {
+    display: flex;
+    justify-self: center;
+  }
+
+  .selector-chooser a::before {
+    transform: rotate(90deg);
+  }
+}
+
+/* Ô soạn thảo */
+.adm .django-ace-editor {
+  border: 1px solid var(--app-border-strong);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  position: relative;
+}
+
+.adm .main-martor {
+  isolation: isolate;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ---------- Mục con ---------- */
+
+.inline-scroll {
+  margin-inline: calc(var(--adm-pad) * -1);
+  overflow-x: auto;
+  padding-inline: var(--adm-pad);
+  position: relative;
+}
+
+.grp-table:not(table) {
+  display: table;
+  min-width: 100%;
+}
+
+.grp-thead {
+  display: table-header-group;
+}
+
+.adm .form-row.grp-tbody {
+  display: table-row-group;
+}
+
+.grp-tr {
+  display: table-row;
+}
+
+.grp-th,
+.grp-td {
+  border-bottom: 1px solid var(--app-border);
+  display: table-cell;
+  padding: 0.55rem 0.8rem 0.55rem 0;
+  vertical-align: middle;
+}
+
+.grp-th {
+  border-bottom-color: var(--app-border-strong);
+  color: var(--app-text-secondary);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.3;
+  min-width: 4.4rem;
+  vertical-align: bottom;
+}
+
+.grp-thead .grp-th:last-child {
+  min-width: 0;
+}
+
+.grp-td.grp-tools-container {
+  padding-right: 0;
+  text-align: right;
+  white-space: nowrap;
+  width: 1%;
+}
+
+.adm .grp-td :is([type='number'], .is-number, .vIntegerField) {
+  padding-inline: 0.7rem;
+  width: 4.6rem;
+}
+
+.grp-td .grp-related-widget-tools a {
+  width: 2rem;
+}
+
+.grp-td :is(.grp-related-widget-wrapper, .vTextField, .vURLField, textarea, > select) {
+  min-width: 13rem;
+}
+
+.grp-td .grp-readonly {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+.grp-td .errorlist {
+  margin: 0.35rem 0 0;
+}
+
+.grp-help-tooltip {
+  color: var(--app-text-muted);
+  cursor: help;
+  margin-left: 0.2rem;
+}
+
+.adm .form-row.grp-empty-form,
+.adm .grp-empty-form {
+  display: none;
+}
+
+.form-card .grp-tools:not(.grp-related-widget-tools) {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.1rem;
+}
+
+.form-card .grp-icon {
+  border-radius: var(--radius-lg);
+  color: var(--app-text-secondary);
+  display: grid;
+  height: 2.4rem;
+  place-items: center;
+  width: 2.4rem;
+}
+
+.form-card .grp-icon:hover {
+  background: var(--app-accent-soft);
+  color: var(--app-text);
+}
+
+.grp-drag-handler {
+  cursor: grab;
+}
+
+.grp-delete-handler-container > input {
+  height: 1px !important;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  width: 1px !important;
+}
+
+/* Đánh dấu sẽ xóa khi lưu: bấm lại để giữ */
+.grp-predelete .grp-td,
+.grp-stacked .grp-predelete {
+  background: var(--app-danger-soft);
+}
+
+.grp-predelete .grp-td:not(.grp-tools-container) > *,
+.grp-stacked .grp-predelete > :not(.grp-tools) {
+  opacity: 0.5;
+}
+
+.form-card .grp-predelete .grp-delete-handler {
+  background: var(--app-danger);
+  color: var(--app-on-result);
+}
+
+.inline-add {
+  margin-top: 1rem;
+}
+
+.grp-items > .inline-related {
+  border: 1px solid var(--app-border-strong);
+  border-radius: var(--radius-xl);
+  margin-bottom: 0.7rem;
+  padding: 0.6rem 1.1rem;
+  position: relative;
+}
+
+.grp-items > .inline-related > h3 {
+  font-weight: 700;
+  margin-bottom: 0;
+  min-height: 2.2rem;
+  overflow-wrap: anywhere;
+  padding-right: 5rem;
+}
+
+.grp-items > .inline-related > .grp-tools {
+  position: absolute;
+  right: 0.6rem;
+  top: 0.5rem;
+}
+
+.grp-items .form-card {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0;
+  padding: 0.2rem 0 0.4rem;
+}
+
+.grp-items > .is-single {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.grp-items > .is-single > .grp-tools {
+  right: 0;
+  top: -3.2rem;
+}
+
+.form-card__sub {
+  font-weight: 700;
+  margin: 0.5rem 0;
+}
+
+.ui-sortable-helper {
+  background: var(--adm-solid);
+  box-shadow: var(--app-popover-shadow);
+}
+
+.ui-sortable-placeholder {
+  background: var(--app-accent-soft);
+  visibility: visible !important;
+}
+
+.is-moved .grp-td {
+  animation: adm-moved 1.6s ease-out;
+}
+
+@keyframes adm-moved {
+  from {
+    background: var(--app-accent-soft);
+  }
+}
+
+/* ---------- Trang khác ---------- */
+
+.confirm {
+  max-width: 46rem;
+  padding: 1.6rem 1.8rem 1.8rem;
+}
+
+.confirm__lead {
+  color: var(--app-text-secondary);
+  font-weight: 500;
+}
+
+.confirm__counts,
+.confirm__names {
+  margin: 0.5rem 0 1rem;
+}
+
+.confirm__counts li {
+  padding: 0.15rem 0;
+}
+
+.confirm__counts b {
+  font-variant-numeric: tabular-nums;
+  margin-right: 0.3rem;
+}
+
+.confirm__names {
+  list-style: disc;
+  padding-left: 1.2rem;
+}
+
+.confirm__all summary {
+  color: var(--app-text-secondary);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.grp-nested-list {
+  max-height: 24rem;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  padding: 0.6rem 0 0.2rem;
+}
+
+.grp-nested-list ul {
+  border-left: 1px solid var(--app-border-strong);
+  margin: 0.2rem 0 0.2rem 0.3rem;
+  padding-left: 1rem;
+}
+
+.confirm__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+}
+
+/* Trang chọn theme */
+.themes__top {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem 2rem;
+  justify-content: space-between;
+  margin-bottom: 1.4rem;
+}
+
+.themes__top .adm-lead {
+  margin: 0;
+}
+
+.themes__mode {
+  align-items: center;
+  display: flex;
+  gap: 0.25rem;
+}
+
+.themes__mode span {
+  color: var(--app-text-secondary);
+  margin-right: 0.5rem;
+}
+
+.themes__mode button {
+  border-radius: var(--app-btn-radius, var(--radius-lg));
+  color: var(--app-text-secondary);
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 2.4rem;
+  padding: 0.3rem 0.95rem;
+}
+
+.themes__mode button:hover {
+  background: var(--app-accent-soft);
+  color: var(--app-text);
+}
+
+.themes__mode button[aria-pressed='true'] {
+  background: var(--app-accent);
+  color: var(--app-on-accent);
+}
+
+.themes {
+  display: grid;
+  gap: 1.4rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 23rem), 1fr));
+}
+
+.theme-card {
+  background: var(--adm-card);
+  border: var(--adm-card-line);
+  border-radius: var(--adm-card-radius);
+  box-shadow: var(--adm-card-shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.theme-card--active {
+  outline: 3px solid var(--app-accent);
+  outline-offset: 3px;
+}
+
+.theme-card__sample {
+  aspect-ratio: 1280 / 820;
+  background: var(--app-panel-strong);
+  border-bottom: 1px solid var(--app-border);
+  overflow: hidden;
+  position: relative;
+}
+
+.theme-card__sample iframe {
+  border: 0;
+  height: 820px;
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  transform: scale(0.3);
+  transform-origin: 0 0;
+  width: 1280px;
+}
+
+.theme-card__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.1rem 1.3rem 1.3rem;
+}
+
+.theme-card__text h2 {
+  font-size: 1.28rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+.theme-card__text p {
+  color: var(--app-text-secondary);
+}
+
+.adm .theme-card__note {
+  color: var(--app-text);
+  font-weight: 600;
+}
+
+.theme-card__actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+  min-height: 3.5rem;
+  padding-top: 0.8rem;
+}
+
+.theme-card__state {
+  align-items: center;
+  color: var(--app-accent);
+  display: inline-flex;
+  font-weight: 700;
+  gap: 0.5rem;
+}
+
+.adm-login .adm-shell {
+  align-items: center;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.adm-login .adm-main {
+  padding: 1.25rem;
+}
+
+.adm-login .adm-head {
+  display: none;
+}
+
+.login-card {
+  background: var(--adm-solid);
+  border: var(--adm-card-line);
+  border-radius: var(--app-card-radius, var(--radius-4xl));
+  box-shadow: var(--adm-card-shadow);
+  display: grid;
+  margin-inline: auto;
+  max-width: 25rem;
+  overflow: hidden;
+}
+
+.login-card__side {
+  background: var(--side-bg);
+  color: var(--side-ink);
+  padding: 1.5rem 1.9rem;
+}
+
+.login-card__side.adm-brand {
+  font-size: 1.45rem;
+}
+
+.login-card__form {
+  display: grid;
+  gap: 1.1rem;
+  padding: 1.8rem 1.9rem 2rem;
+}
+
+.login-card__form .section-heading {
+  font-size: 1.5rem;
+}
+
+.login-card__form .errornote {
+  margin: 0;
+}
+
+.login-card__field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.login-card__field input {
+  width: 100%;
+}
+
+.login-card__field .errorlist {
+  margin: 0.35rem 0 0;
+}
+
+.login-card__form .text-link {
+  justify-self: center;
+}
+
+.grp-popup .adm-main {
+  padding: 1.25rem 1.25rem 3rem;
+}
+
+/* ---------- Điện thoại ---------- */
+
+@media (max-width: 639.98px) {
+  .adm {
+    --adm-pad: 1.1rem;
+  }
+
+  .confirm,
+  .home-panel {
+    padding: 1.15rem 1.1rem 1.25rem;
+  }
+
+  .adm-head__tools > *,
+  .home-create > * {
+    flex: 1 1 auto;
+  }
+
+  .adm-save {
+    bottom: 0;
+    margin-inline: -1rem;
+    border-radius: 0;
+    border-inline: 0;
+    border-bottom: 0;
+  }
+
+  .adm-save > :is(button, a) {
+    flex: 1 1 auto;
+  }
+
+  .adm-save__delete {
+    margin-left: 0;
+  }
+
+  /* Thêm mục khác: ít dùng trên điện thoại, bỏ đi để hàng nút còn một dòng */
+  .adm-save > [name='_addanother'] {
+    display: none;
+  }
+
+  .adm-save > :is(button, a) {
+    padding-inline: 0.8rem;
+  }
+
+  .table-pair {
+    min-width: 10rem;
+  }
+
+  /* Bảng đã phải cuộn ngang thì cho mỗi cột đủ rộng, đừng bẻ chữ thành nhiều dòng */
+  .adm .list-table:not(.is-fit) > .table-base {
+    min-width: 100%;
+    width: max-content;
+  }
+
+  .adm .list-table:not(.is-fit) > .table-base tbody :is(td, th) {
+    max-width: 16rem;
+  }
+
+  .list-actions {
+    gap: 0.6rem;
+  }
+
+  .list-actions ul {
+    flex-basis: 100%;
+  }
+
+  .list-actions label {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .adm .list-actions select {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+/* ---------- Theme ---------- */
+
+[data-theme='cobalt'] .adm {
+  --side-gap: 0.75rem;
+  --side-radius: var(--radius-3xl);
+  --side-item-radius: var(--radius-lg);
+  --side-bg: #1f3bff;
+  --side-ink: #ffffff;
+  --side-ink-2: #e2e7ff;
+  --side-hover: rgb(255 255 255 / 0.13);
+  --side-field: rgb(255 255 255 / 0.08);
+  --side-line: rgb(255 255 255 / 0.32);
+  --side-on-bg: #ffffff;
+  --side-on-ink: #1730e0;
+  --side-count-bg: #c9ff3d;
+  --side-count-ink: #0b1033;
+}
+
+.dark[data-theme='cobalt'] .adm {
+  --side-bg: #131937;
+  --side-ink-2: #c4ccec;
+  --side-hover: rgb(148 158 255 / 0.13);
+  --side-field: rgb(148 158 255 / 0.1);
+  --side-line: rgb(148 158 255 / 0.24);
+  --side-on-bg: #1f3bff;
+  --side-on-ink: #ffffff;
+}
+
+[data-theme='mono'] .adm {
+  --side-item-radius: 99px;
+  --side-bg: #000000;
+  --side-ink: #ffffff;
+  --side-ink-2: #c4c4c4;
+  --side-hover: rgb(255 255 255 / 0.12);
+  --side-field: rgb(255 255 255 / 0.1);
+  --side-line: rgb(255 255 255 / 0.24);
+  --side-on-bg: #ffffff;
+  --side-on-ink: #000000;
+  --side-count-bg: #ffffff;
+  --side-count-ink: #000000;
+}
+
+.dark[data-theme='mono'] .adm-side__panel {
+  border-right: 1px solid var(--app-border);
+}
+
+[data-theme='glass'] .adm {
+  --side-gap: 0.85rem;
+  --side-radius: var(--radius-2xl);
+  --side-item-radius: 99px;
+  --side-bg: color-mix(in srgb, var(--app-panel-solid) 60%, transparent);
+  --side-border: var(--app-card-line);
+  --side-shadow: var(--app-card-shadow);
+  --side-ink: var(--app-text);
+  --side-ink-2: var(--app-text-secondary);
+  --side-hover: var(--app-accent-soft);
+  --side-field: var(--app-field);
+  --side-line: var(--app-border-strong);
+  --side-on-bg: var(--app-accent);
+  --side-on-ink: var(--app-on-accent);
+  --side-count-bg: var(--app-accent);
+  --side-count-ink: var(--app-on-accent);
+}
+
+[data-theme='glass'] .adm-shell::before {
+  background: var(--app-sky), var(--app-bg);
+  content: '';
+  inset: 0;
+  position: fixed;
+  z-index: -1;
+}
+
+[data-theme='glass'] .adm-bar {
+  backdrop-filter: blur(18px);
+}
+
+@media (max-width: 1023.98px) {
+  [data-theme='glass'] .adm {
+    --side-bg: var(--app-panel-solid);
+  }
+}
+
+[data-theme='pop'] .adm {
+  --adm-thead: var(--pop-lilac);
+  --side-width: 18rem;
+  --side-gap: 0.85rem;
+  --side-radius: var(--radius-2xl);
+  --side-bg: var(--pop-lilac);
+  --side-border: 2px solid var(--pop-ink);
+  --side-shadow: 4px 4px 0 var(--pop-shadow);
+  --side-ink: #1a1230;
+  --side-ink-2: #2b2046;
+  --side-hover: rgb(255 255 255 / 0.45);
+  --side-field: #ffffff;
+  --side-line: #1a1230;
+  --side-on-bg: #ffd84a;
+  --side-on-ink: #1a1230;
+  --side-count-bg: #1a1230;
+  --side-count-ink: #ffffff;
+}
+
+.dark[data-theme='pop'] .adm {
+  --side-bg: #281f47;
+  --side-ink: #fdfaff;
+  --side-ink-2: #ddd4f4;
+  --side-hover: rgb(185 168 236 / 0.18);
+  --side-field: #1b1530;
+  --side-line: #a796dc;
+  --side-count-bg: #ffd84a;
+  --side-count-ink: #1a1230;
+}
+
+[data-theme='pop'] :is(.adm-nav__link, .adm-nav__sub a)[aria-current='page'] {
+  box-shadow: 0 0 0 2px #1a1230;
+}
+
+[data-theme='pop'] .adm-side__end {
+  border-top-width: 2px;
+}
+
+[data-theme='pop'] .adm-bar {
+  border-bottom: 2px solid var(--pop-ink);
+}
+
+[data-theme='pop'] .adm :is(.form-card, .panel, .list-table > .table-base) {
+  box-shadow: var(--app-card-shadow);
+}
+
+/* Hàng tiêu đề của bảng là dải tím nhạt ở cả hai nền, nên chữ luôn là màu mực */
+[data-theme='pop'] .adm .table-base thead :is(th, a, i, small) {
+  color: #1a1230;
+}
+
+/* Bóng cứng của bảng nằm ngoài khung cuộn ngang */
+[data-theme='pop'] .list-table:not(.is-fit) {
+  padding: 0 5px 5px 0;
+}
+
+[data-theme='pop'] .adm :is(.form-card, .login-card) :is([type='text'], [type='email'], [type='url'], [type='password'], [type='number'], select, .select2-selection),
+[data-theme='pop'] .adm .list-search > input,
+[data-theme='pop'] .list-filter {
+  border-width: 2px;
+}
+
+[data-theme='finish'] .adm {
+  --side-item-radius: var(--radius-lg);
+  --side-bg: #14171c;
+  --side-ink: #f7f8fa;
+  --side-ink-2: #c9cfd8;
+  --side-hover: rgb(255 255 255 / 0.09);
+  --side-field: rgb(255 255 255 / 0.08);
+  --side-line: rgb(255 255 255 / 0.22);
+  --side-on-bg: #ffd60a;
+  --side-on-ink: #14171c;
+  --side-count-bg: #ffd60a;
+  --side-count-ink: #14171c;
+}
+
+.dark[data-theme='finish'] .adm-side__panel {
+  border-right: 1px solid var(--app-border);
+}
+
+/* Vệt cờ ca rô trên đỉnh menu; mục đang mở là mảng vàng nghiêng */
+[data-theme='finish'] .adm-side__panel::before {
+  background: repeating-conic-gradient(#14171c 0 25%, #ffffff 0 50%) 0 0 / 12px 12px;
+  content: '';
+  flex: none;
+  height: 12px;
+}
+
+[data-theme='finish'] :is(.adm-nav__link, .adm-nav__sub a)[aria-current='page'] {
+  background: none;
+  isolation: isolate;
+  position: relative;
+}
+
+[data-theme='finish'] :is(.adm-nav__link, .adm-nav__sub a)[aria-current='page']::before {
+  background: #ffd60a;
+  border-radius: var(--radius-lg);
+  content: '';
+  inset: 0 4px;
+  position: absolute;
+  transform: skewX(-10deg);
+  z-index: -1;
+}

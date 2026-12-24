@@ -4,6 +4,7 @@ import os
 from django.contrib.auth.models import User
 from django.core.validators import FileExtensionValidator
 from django.db import models
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from judge.utils.problem_data import ProblemDataStorage
@@ -143,7 +144,10 @@ class PublicSolution(models.Model):
     point = models.IntegerField(_("point"), default=0)
 
     def __str__(self) -> str:
-        return "Solution %s of %s" % (self.author.name, self.problem.name)
+        return gettext("%(user)s's solution of %(problem)s") % {
+            "user": self.author.username,
+            "problem": self.problem.name,
+        }
 
     def is_accessible_by(self, user: User):
         if not user.is_authenticated:
@@ -176,7 +180,11 @@ class LogDownloadTestCase(models.Model):
     created = models.DateTimeField(_("date created"), auto_now_add=True)
 
     def __str__(self) -> str:
-        return " %s Downloaded testcase %s of %s" % (self.user.username, self.order, self.problem)
+        return gettext("%(user)s downloaded test %(order)s of %(problem)s") % {
+            "user": self.user.username,
+            "order": self.order,
+            "problem": self.problem,
+        }
 
     class Meta:
         ordering = ("-created",)

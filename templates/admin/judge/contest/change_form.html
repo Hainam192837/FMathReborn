@@ -1,25 +1,20 @@
 {% extends "admin/change_form.html" %}
 {% load i18n %}
 
-{% block extrahead %}{{ block.super }}
+{% block extrahead %}
+    {{ block.super }}
     <script>
         django.jQuery(function ($) {
-            $('.rerate-link').appendTo('footer>ul').show();
-            $('.rejudge-link').click(function () {
-                return confirm('{{ _('Are you sure you want to rejudge ALL the submissions?') }}');
+            $('.rejudge-link').on('click', function () {
+                return confirm('{% filter escapejs %}{% trans 'Are you sure you want to rejudge ALL the submissions?' %}{% endfilter %}');
             });
         });
     </script>
-{% endblock extrahead %}
+{% endblock %}
 
-{% block after_field_sets %}{{ block.super }}
-    {% if original and original.is_rated and original.ended and perms.judge.contest_rating %}
-    <li class="rerate-link grp-float-left">
-        <a title="{% trans 'Rate' %}" href="{% url 'admin:judge_contest_rate' original.pk %}"
-           class="grp-button">
-            <i class="fa fa-lg fa-signal"></i>
-            <span class="text">{% trans "Rate" %}</span>
-        </a>
-    </li>
+{% block object-tools-items %}
+    {% if original.is_rated and original.ended and perms.judge.contest_rating %}
+    <a class="btn-secondary" href="{% url 'admin:judge_contest_rate' original.pk %}"><i class="fa-solid fa-signal" aria-hidden="true"></i>{% trans "Rate" %}</a>
     {% endif %}
+    {{ block.super }}
 {% endblock %}

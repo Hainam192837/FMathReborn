@@ -917,6 +917,9 @@ class SampleContest(models.Model):
         # lua = LuaRuntime(attribute_filter=DENY_ALL, register_eval=False, register_builtins=False)
         # return lua.eval(self.problem_label_script)
 
+    def __str__(self):
+        return self.name
+
     class Meta:
         verbose_name = _("sample contest")
         verbose_name_plural = _("sample contests")

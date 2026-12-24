@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404
 from django.urls import path, reverse
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from reversion.admin import VersionAdmin
 
@@ -51,7 +52,7 @@ class GenerateKeyTextInput(TextInput):
             text
             + format_html(
                 """\
-<a href="#" onclick="return false;" class="p-2 font-bold bg-blue-500 rounded-md" id="id_{0}_regen">Regenerate</a>
+<button type="button" class="btn-secondary btn-small" id="id_{0}_regen">{1}</button>
 <script type="text/javascript">
 django.jQuery(document).ready(function ($) {{
     $('#id_{0}_regen').click(function () {{
@@ -67,6 +68,7 @@ django.jQuery(document).ready(function ($) {{
 </script>
 """,
                 name,
+                gettext("Make a new key"),
             )
         )
 
@@ -79,18 +81,23 @@ class JudgeAdminForm(ModelForm):
 class JudgeAdmin(VersionAdmin):
     change_form_template = "admin/judge/judge/change_form.html"
     form = JudgeAdminForm
-    readonly_fields = ("created", "online", "start_time", "ping", "load", "last_ip", "runtimes")
+    readonly_fields = ("created", "online", "start_time", "ping", "load", "last_ip", "languages")
     fieldsets = (
         (None, {"fields": ("name", "auth_key", "is_blocked")}),
         (_("Description"), {"fields": ("description",)}),
         (_("Information"), {"fields": ("created", "online", "last_ip", "start_time", "ping", "load")}),
-        (_("Capabilities"), {"fields": ("runtimes",)}),
+        (_("Capabilities"), {"fields": ("languages",)}),
     )
     list_display = ("name", "online", "start_time", "ping", "load", "last_ip")
     ordering = ["-online", "name"]
     formfield_overrides = {
         TextField: {"widget": AdminMartorWidget},
     }
+
+    def languages(self, obj):
+        return ", ".join(obj.runtimes.order_by("name").values_list("name", flat=True)) if obj.pk else ""
+
+    languages.short_description = _("Languages")
 
     def get_urls(self):
         return [

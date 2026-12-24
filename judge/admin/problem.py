@@ -8,11 +8,11 @@ from django.forms import ModelForm
 from django.http import HttpRequest, HttpResponseRedirect
 from django.urls import path, reverse, reverse_lazy
 from django.utils import timezone
-from django.utils.html import format_html
 from django.utils.translation import gettext, ngettext
 from django.utils.translation import gettext_lazy as _
 from reversion.admin import VersionAdmin
 
+from judge.admin.cells import site_link
 from judge.models import LanguageLimit, Problem, ProblemClarification, ProblemTranslation, Profile, Solution
 from judge.models.problem import ProblemClass, ProblemGroup, ProblemType
 from judge.tasks.problem import update_problem_stats
@@ -45,7 +45,8 @@ class ProblemForm(ModelForm):
 
 
 class ProblemCreatorListFilter(admin.SimpleListFilter):
-    title = parameter_name = "creator"
+    title = _("Authors")
+    parameter_name = "creator"
 
     def lookups(self, request, model_admin):
         queryset = Profile.objects.exclude(authored_problems=None).values_list("user__username", flat=True)
@@ -58,7 +59,8 @@ class ProblemCreatorListFilter(admin.SimpleListFilter):
 
 
 class ProblemGroupFilter(admin.SimpleListFilter):
-    title = parameter_name = "group"
+    title = _("Problem groups")
+    parameter_name = "group"
 
     def lookups(self, request, model_admin):
         queryset = ProblemGroup.objects.values_list("name", "full_name")
@@ -71,7 +73,8 @@ class ProblemGroupFilter(admin.SimpleListFilter):
 
 
 class ProblemTypeFilter(admin.SimpleListFilter):
-    title = parameter_name = "type"
+    title = _("Problem types")
+    parameter_name = "type"
 
     def lookups(self, request, model_admin):
         queryset = ProblemType.objects.values_list("name", "full_name")
@@ -84,7 +87,8 @@ class ProblemTypeFilter(admin.SimpleListFilter):
 
 
 class ProblemClassFilter(admin.SimpleListFilter):
-    title = parameter_name = "class"
+    title = _("Problem classes")
+    parameter_name = "class"
 
     def lookups(self, request, model_admin):
         queryset = ProblemClass.objects.values_list("name", "full_name")
@@ -98,6 +102,7 @@ class ProblemClassFilter(admin.SimpleListFilter):
 
 class LanguageLimitInline(admin.TabularInline):
     model = LanguageLimit
+    extra = 0
     fields = ("language", "time_limit", "memory_limit")
     autocomplete_fields = ["language"]
 
@@ -239,7 +244,7 @@ class ProblemAdmin(NoBatchDeleteMixin, VersionAdmin):
     date_hierarchy = "date"
 
     def display_types(self, obj):
-        return ", ".join([type.name for type in obj.types.all()])
+        return ", ".join([str(type) for type in obj.types.all()])
 
     display_types.short_description = _("Types")
 
@@ -288,7 +293,7 @@ class ProblemAdmin(NoBatchDeleteMixin, VersionAdmin):
     show_authors.short_description = _("Authors")
 
     def show_public(self, obj):
-        return format_html('<a href="{1}">{0}</a>', gettext("View on site"), obj.get_absolute_url())
+        return site_link(obj)
 
     show_public.short_description = ""
 

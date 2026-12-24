@@ -1,9 +1,4 @@
-{% load i18n %}
-<div class="grp-module grp-collapse grp-open">
-    <h3 class="grp-collapse-handler">{% trans "Summary" %}</h3>
-    <div class="grp-module">
-        {% for model_name, object_count in model_count %}
-            <div class="grp-row">{{ model_name|capfirst }}: {{ object_count }}</div>
-        {% endfor %}
-    </div>
-</div>
+{% load i18n admin_panel %}
+<ul class="confirm__counts">
+    {% for model_name, object_count in model_count|admin_counts %}<li><b>{{ object_count }}</b> {{ model_name|admin_text|lower }}</li>{% endfor %}
+</ul>

@@ -14,6 +14,8 @@ from django.utils.translation import gettext, ngettext, pgettext
 from django.utils.translation import gettext_lazy as _
 
 from django_ace import AceWidget
+from judge.admin.cells import kilobytes, result_cell, seconds
+from judge.admin_panel import get_result_code
 from judge.models import (
     ContestParticipation,
     ContestProblem,
@@ -63,11 +65,26 @@ class SubmissionResultFilter(admin.SimpleListFilter):
 
 
 class SubmissionTestCaseInline(admin.TabularInline):
-    fields = ("case", "batch", "status", "time", "memory", "points", "total")
-    readonly_fields = ("case", "batch", "total", "status", "time", "memory")
+    fields = ("case", "batch", "result_column", "execution_time", "pretty_memory", "points", "total")
+    readonly_fields = ("case", "batch", "total", "result_column", "execution_time", "pretty_memory")
     model = SubmissionTestCase
     can_delete = False
     max_num = 0
+
+    def result_column(self, obj):
+        return result_cell(obj.status, obj.get_status_display())
+
+    result_column.short_description = _("Result")
+
+    def execution_time(self, obj):
+        return seconds(obj.time)
+
+    execution_time.short_description = _("Time")
+
+    def pretty_memory(self, obj):
+        return kilobytes(obj.memory)
+
+    pretty_memory.short_description = _("Memory")
 
 
 class ContestSubmissionInline(admin.StackedInline):
@@ -129,11 +146,10 @@ class SubmissionAdmin(admin.ModelAdmin):
         "problem",
         "date",
         "judged_date",
-        "time",
-        "memory",
+        "execution_time",
+        "pretty_memory",
         "points",
-        "status",
-        "result",
+        "result_column",
         "case_points",
         "case_total",
         "judged_on",
@@ -144,12 +160,11 @@ class SubmissionAdmin(admin.ModelAdmin):
         "date",
         "judged_date",
         "locked_after",
-        "time",
-        "memory",
+        "result_column",
+        "execution_time",
+        "pretty_memory",
         "points",
         "language",
-        "status",
-        "result",
         "case_points",
         "case_total",
         "judged_on",
@@ -158,15 +173,13 @@ class SubmissionAdmin(admin.ModelAdmin):
     actions = ("judge", "recalculate_score")
     list_display = (
         "id",
-        "problem_code",
-        "problem_name",
+        "result_column",
+        "problem_column",
         "user_column",
+        "language_column",
         "execution_time",
         "pretty_memory",
         "points",
-        "language_column",
-        "status",
-        "result",
         "judge_column",
     )
     list_filter = ("language", SubmissionStatusFilter, SubmissionResultFilter)
@@ -182,9 +195,9 @@ class SubmissionAdmin(admin.ModelAdmin):
         return fields
 
     def get_queryset(self, request):
-        last_record = Submission.objects.order_by("id").last()
+        last_id = Submission.objects.order_by("id").values_list("id", flat=True).last() or 0
         queryset = (
-            Submission.objects.filter(pk__gt=last_record.pk - 50000)
+            Submission.objects.filter(pk__gt=last_id - 50000)
             .select_related("problem", "user__user", "language")
             .only(
                 "problem__code",
@@ -196,6 +209,7 @@ class SubmissionAdmin(admin.ModelAdmin):
                 "points",
                 "status",
                 "result",
+                "locked_after",
             )
         )
         use_straight_join(queryset)
@@ -298,17 +312,20 @@ class SubmissionAdmin(admin.ModelAdmin):
 
     recalculate_score.short_description = _("Rescore the selected submissions")
 
-    def problem_code(self, obj):
-        return obj.problem.code
+    def result_column(self, obj):
+        code = get_result_code(obj)
+        return result_cell(code, Submission.USER_DISPLAY_CODES.get(code, code))
 
-    problem_code.short_description = _("Problem code")
-    problem_code.admin_order_field = "problem__code"
+    result_column.short_description = _("Result")
+    result_column.admin_order_field = "result"
 
-    def problem_name(self, obj):
-        return obj.problem.name
+    def problem_column(self, obj):
+        return format_html(
+            '<span class="table-pair">{} <small>{}</small></span>', obj.problem.name, obj.problem.code
+        )
 
-    problem_name.short_description = _("Problem name")
-    problem_name.admin_order_field = "problem__name"
+    problem_column.short_description = _("Problem")
+    problem_column.admin_order_field = "problem__name"
 
     def user_column(self, obj):
         return obj.user.user.username
@@ -317,19 +334,13 @@ class SubmissionAdmin(admin.ModelAdmin):
     user_column.short_description = _("User")
 
     def execution_time(self, obj):
-        return round(obj.time, 2) if obj.time is not None else "None"
+        return seconds(obj.time)
 
     execution_time.short_description = _("Time")
     execution_time.admin_order_field = "time"
 
     def pretty_memory(self, obj):
-        memory = obj.memory
-        if memory is None:
-            return gettext("None")
-        if memory < 1000:
-            return gettext("%d KB") % memory
-        else:
-            return gettext("%.2f MB") % (memory / 1024)
+        return kilobytes(obj.memory)
 
     pretty_memory.admin_order_field = "memory"
     pretty_memory.short_description = _("Memory")
@@ -342,9 +353,13 @@ class SubmissionAdmin(admin.ModelAdmin):
 
     def judge_column(self, obj):
         if obj.is_locked:
-            return format_html('<input type="button" disabled value="Locked"/>')
-        else:
-            return format_html('<input type="button" value="Rejudge" onclick="location.href=\'{}/judge/\'" />', obj.id)
+            return format_html('<span class="row-note">{}</span>', gettext("Locked"))
+        # A button and not a link, because opening the address already judges again.
+        return format_html(
+            '<button type="button" class="row-btn" onclick="location.href=\'{}/judge/\'">{}</button>',
+            obj.id,
+            gettext("Rejudge"),
+        )
 
     judge_column.short_description = ""
 

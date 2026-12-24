@@ -1,6 +1,7 @@
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
+from django.utils.text import Truncator
 from django.utils.translation import gettext_lazy as _
 
 from judge.models.profile import Profile
@@ -23,6 +24,9 @@ class Ticket(models.Model):
     linked_item = GenericForeignKey()
     is_open = models.BooleanField(verbose_name=_("is ticket open?"), default=True)
 
+    def __str__(self):
+        return self.title
+
 
 class TicketMessage(models.Model):
     ticket = models.ForeignKey(
@@ -37,3 +41,6 @@ class TicketMessage(models.Model):
     )
     body = models.TextField(verbose_name=_("message body"))
     time = models.DateTimeField(verbose_name=_("message time"), auto_now_add=True)
+
+    def __str__(self):
+        return "%s: %s" % (self.user.username, Truncator(self.body).chars(80))

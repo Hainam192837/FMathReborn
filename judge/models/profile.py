@@ -415,14 +415,17 @@ class OrganizationRequest(models.Model):
         max_length=1,
         verbose_name=_("state"),
         choices=(
-            ("P", "Pending"),
-            ("A", "Approved"),
-            ("R", "Rejected"),
-            ("L", "Leaved"),
-            ("K", "Kicked"),
+            ("P", _("Pending")),
+            ("A", _("Approved")),
+            ("R", _("Rejected")),
+            ("L", _("Leaved")),
+            ("K", _("Kicked")),
         ),
     )
     reason = models.TextField(verbose_name=_("reason"))
+
+    def __str__(self):
+        return "%s, %s" % (self.user.username, self.organization.name)
 
     class Meta:
         verbose_name = _("organization join request")

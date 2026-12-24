@@ -10,13 +10,13 @@ from django.http import Http404, HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.urls import path, reverse, reverse_lazy
 from django.utils import timezone
-from django.utils.html import format_html
+from django.utils.translation import gettext, ngettext
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import ngettext
 from grappelli.forms import GrappelliSortableHiddenMixin
 from reversion.admin import VersionAdmin
 
 from django_ace import AceWidget
+from judge.admin.cells import row_link
 from judge.models import Contest, ContestProblem, ContestSubmission, Problem, Profile, Rating, SampleContest, Submission
 from judge.models.contest import ContestLevel, SampleContestProblem
 from judge.tasks import rate_contest
@@ -89,9 +89,8 @@ class ContestProblemInline(GrappelliSortableHiddenMixin, admin.TabularInline):
     def rejudge_column(self, obj):
         if obj.id is None:
             return ""
-        return format_html(
-            '<a class="button rejudge-link" href="{}">Rejudge</a>',
-            reverse("admin:judge_contest_rejudge", args=(obj.contest.id, obj.id)),
+        return row_link(
+            reverse("admin:judge_contest_rejudge", args=(obj.contest.id, obj.id)), gettext("Rejudge"), "rejudge-link"
         )
 
     rejudge_column.short_description = ""
@@ -185,7 +184,6 @@ class ContestAdmin(NoBatchDeleteMixin, VersionAdmin):
                     "fastio",
                     "is_limit_language",
                     "limit_language",
-                    "problem_label_script",
                 ),
             },
         ),
@@ -471,13 +469,9 @@ class ContestAdmin(NoBatchDeleteMixin, VersionAdmin):
         return form
 
     def show_word(self, obj):
-        styles = "white-space:nowrap; background-color: blue; padding: 0.5rem; font-weight:600; border-radius: 6px;"
-        return format_html(
-            '<a href="{0}" style="{2}">{1}</a>',
-            reverse("admin:export_word", kwargs={"id": obj.id}),
-            _("Export word"),
-            styles,
-        )
+        return row_link(reverse("admin:export_word", kwargs={"id": obj.id}), gettext("Export word"))
+
+    show_word.short_description = ""
 
     def get_search_results(self, request, queryset, search_term):
         queryset, use_distinct = super().get_search_results(request, queryset, search_term)
@@ -579,7 +573,7 @@ class SampleContestAdmin(VersionAdmin):
         ),
         (_("Scheduling"), {"fields": ("time_limit",)}),
         (_("Details"), {"fields": ("is_full_markup", "description", "logo_override_image", "tags", "summary")}),
-        (_("Format"), {"fields": ("format_name", "format_config", "problem_label_script")}),
+        (_("Format"), {"fields": ("format_name", "format_config")}),
     )
     list_display = ("key", "name", "get_number_problems", "level", "clone_button", "pdf_button")
     list_filter = (ContestLevelFilter,)
@@ -595,7 +589,7 @@ class SampleContestAdmin(VersionAdmin):
     def get_number_problems(self, obj):
         return obj.contest_problems.count()
 
-    get_number_problems.short_description = "Problems"
+    get_number_problems.short_description = _("Problems")
 
     def get_urls(self):
         return [
@@ -645,15 +639,14 @@ class SampleContestAdmin(VersionAdmin):
         return HttpResponseRedirect(reverse("admin:judge_contest_change", args=(contest.id,)))
 
     def clone_button(self, obj):
-        return format_html(
-            '<a class="button rejudge-link" href="{}">Clone</a>',
-            reverse("admin:judge_samplecontest_clone", args=(obj.id,)),
-        )
+        return row_link(reverse("admin:judge_samplecontest_clone", args=(obj.id,)), gettext("Clone"))
+
+    clone_button.short_description = ""
 
     def pdf_button(self, obj):
-        return format_html(
-            '<a class="button rejudge-link" href="{}">PDF</a>', reverse("admin:judge_samplecontest_pdf", args=(obj.id,))
-        )
+        return row_link(reverse("admin:judge_samplecontest_pdf", args=(obj.id,)), "PDF")
+
+    pdf_button.short_description = ""
 
 
 class ContestParticipationAdmin(admin.ModelAdmin):

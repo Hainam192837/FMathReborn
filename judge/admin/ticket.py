@@ -16,6 +16,7 @@ class TicketMessageForm(ModelForm):
 
 class TicketMessageInline(StackedInline):
     model = TicketMessage
+    extra = 0
     form = TicketMessageForm
     fields = ("user", "body")
     autocomplete_fields = ["user"]

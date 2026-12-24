@@ -2,12 +2,12 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as OldUserAdmin
 from django.forms import ModelForm
 from django.urls import reverse_lazy
-from django.utils.html import format_html
-from django.utils.translation import gettext, ngettext
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext
 from reversion.admin import VersionAdmin
 
 from django_ace import AceWidget
+from judge.admin.cells import site_link
 from judge.models import Profile, WebAuthnCredential
 from judge.utils.views import NoBatchDeleteMixin
 from judge.widgets import AdminMartorWidget
@@ -170,9 +170,7 @@ class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
         return fields
 
     def show_public(self, obj):
-        return format_html(
-            '<a href="{0}" class="view_on_site_button">{1}</a>', obj.get_absolute_url(), gettext("View on site")
-        )
+        return site_link(obj)
 
     show_public.short_description = ""
 

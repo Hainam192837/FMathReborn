@@ -2,8 +2,8 @@
 {% load i18n admin_urls %}
 
 {% block object-tools-items %}
-    {% if not is_popup %}
-        <li class="px-4 py-2 font-semibold text-white bg-gray-400 rounded-full hover:bg-gray-600"><a class="hover:text-white" href="{% url opts|admin_urlname:'recoverlist' %}" class="recoverlink">{% blocktrans with cl.opts.verbose_name_plural|escape as name %}Recover deleted {{ name }}{% endblocktrans %}</a></li>
+    {% if not is_popup and has_add_permission %}
+    <a class="btn-ghost" href="{% url opts|admin_urlname:'recoverlist' %}">{% trans 'Recover deleted' %}</a>
     {% endif %}
-    {{block.super}}
+    {{ block.super }}
 {% endblock %}
