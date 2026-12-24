@@ -1,9 +1,13 @@
-#!/usr/bin/python3 -I
+#!/usr/bin/python3 -IB
 """Copy this FMath server to another machine.
 
 `sudo fmath-clone` on the server that has the data prints one command. Pasted into a fresh Ubuntu
 machine, that command runs install.sh (next to this file): it installs what the site needs, fetches
-everything from here and starts the site there. The site on this machine keeps running.
+everything from here and starts the site there.
+
+The site on this machine is closed for the time of the move: as soon as the new machine starts to
+copy, visitors get the page "FMath đang bảo trì", so that nothing they do can get lost. It opens again
+by itself if the move fails, and stays closed if it works, until the domain points to the new machine.
 
 What protects the data on its way:
 - The address exists only while this program runs, and part of it is random.
@@ -14,7 +18,6 @@ What protects the data on its way:
 
 import argparse
 import contextlib
-import fcntl
 import hashlib
 import hmac
 import json
@@ -35,39 +38,16 @@ import time
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
-APP = Path("/home/ubuntu/FMath")
-WWW = Path("/var/www/fmath")
-OWNER = "ubuntu"
-UNITS = ["fmath-web", "fmath-ws", "fmath-celery", "fmath-bridge"]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import fmath_server as server
+from fmath_server import APP, OWNER, RUN, SITE, WWW, Failure, run, say, sql
+
 JUDGE = "fmath-judge"
-SITE = Path("/etc/nginx/sites-available/fmath")
 NGINX = Path("/etc/nginx/fmath-clone.conf")
-RUN = Path("/run/fmath-clone")
 INSTALLER = Path(__file__).resolve().with_name("install.sh")
 SILENCE = 3600  # give up on a new machine after this many seconds without a word,
 SILENCE_WHILE_CLOSED = 600  # and sooner while visitors only get the maintenance page
-
-
-class Failure(Exception):
-    pass
-
-
-def say(text=""):
-    # The terminal can be gone while a copy is still running.
-    with contextlib.suppress(OSError):
-        print(text, flush=True)
-
-
-def run(*command, **options):
-    """Run a command and return what it printed."""
-    done = subprocess.run([str(word) for word in command], capture_output=True, text=True, **options)
-    if done.returncode:
-        raise Failure(f"{command[0]}: {done.stderr.strip() or done.returncode}")
-    return done.stdout
-
-
-def sql(query):
-    return run("mysql", "--batch", "--raw", "--skip-column-names", "-e", query)
 
 
 def random_text(length):
@@ -84,15 +64,6 @@ def megabytes(path, *excluded):
 
 def release():
     return re.search(r'^VERSION_ID="?([^"\n]+)', Path("/etc/os-release").read_text(), re.M)[1]
-
-
-def database():
-    code = (
-        "import json; from django.conf import settings as s; d = s.DATABASES['default'];"
-        "print(json.dumps([d['NAME'], d['USER'], s.EMAIL_HOST, s.EMAIL_PORT]))"
-    )
-    command = ["runuser", "-u", OWNER, "--", APP / ".venv/bin/python", "-c", code]
-    return json.loads(run(*command, cwd=APP, env={**os.environ, "DJANGO_SETTINGS_MODULE": "tmath.settings"}))
 
 
 def grants(user):
@@ -192,7 +163,9 @@ class Session:
         self.auth = digest("auth", self.key)
         self.proof = digest("check", self.key)
         self.close_site = close_site
-        self.site_closed = False
+        self.site_closed = False  # by this program, which then has to open it again if the move fails
+        self.dump = None
+        self.freezing = threading.Lock()
         self.machine = None
         self.address = ""
         self.lock = threading.Lock()
@@ -203,12 +176,12 @@ class Session:
         self.numbers = ""
 
         site = SITE.read_text()
-        self.domain = re.search(r"^\s*server_name\s+([^\s;]+)", site, re.M)[1]
+        self.domain = server.domain()
         self.certificate = re.search(r"/etc/letsencrypt/live/([^/]+)/", site)[1]
         self.snippets = re.findall(r"^\s*include\s+(snippets/[^\s;*]+);", site, re.M)
         if not re.search(r"^\s*include\s+/etc/nginx/fmath-clone\*\.conf;", site, re.M):
             raise Failure(f"{SITE} thiếu dòng: include /etc/nginx/fmath-clone*.conf;")
-        self.db, self.db_user, self.mail_host, self.mail_port = database()
+        self.db, self.db_user, self.mail_host, self.mail_port = server.database()
         self.judge = judge()
 
     # ---- what the new machine gets
@@ -223,6 +196,7 @@ class Session:
         self.count_query = count_query(self.db)
         (extra / "count.sql").write_text(self.count_query)
         (extra / "grants.sql").write_text(grants(self.db_user))
+        (extra / "create.sql").write_text(server.empty_database(self.db))
         languages = (
             "select count(distinct r.language_id) from {0}.judge_judge_runtimes r"
             " join {0}.judge_judge j on j.id = r.judge_id where j.online"
@@ -252,9 +226,7 @@ class Session:
             "JUDGE": self.judge["megabytes"],
         }
         self.libraries = libraries()
-        counts = "select (select count(*) from {0}.auth_user), (select count(*) from {0}.judge_problem),"
-        counts += " (select count(*) from {0}.judge_submission)"
-        self.users, self.problems, self.submissions = sql(counts.format(self.db)).split()
+        self.counts = server.counts(self.db)
 
     def disk_needed(self):
         """Gigabytes for all parts, the Ubuntu packages (2) and some room to work in."""
@@ -272,10 +244,10 @@ class Session:
             "OWNER": OWNER,
             "LIBRARIES": " ".join(self.libraries),
             "DB_NAME": self.db,
-            "OLD_SUBMISSIONS": self.submissions,
+            "OLD_SUBMISSIONS": self.counts[2],
             "JUDGE_IMAGE": self.judge["image"],
             "JUDGE_SUBNET": self.judge["subnet"],
-            "SITE_CLOSES": "1" if self.close_site else "",
+            "SITE_CLOSES": "1" if self.close_site or server.is_closed() else "",
             **{f"SIZE_{name}": size for name, size in self.sizes.items()},
         }
         header = "".join(f"{name}={shlex.quote(str(value))}\n" for name, value in values.items())
@@ -305,19 +277,32 @@ class Session:
             # what changed between the copy of the files and the one of the database
             "code-changes": [*tar, f"--newer=@{self.copied_from.get('code', 0)}", "-C", APP, "."],
             "www-changes": [*tar, f"--newer=@{self.copied_from.get('www', 0)}", "-C", WWW, "."],
-            "database": [
-                *("mysqldump", "--single-transaction", "--routines", "--triggers", "--events"),
-                *("--default-character-set=utf8mb4", "--add-drop-database", "--databases", self.db),
-            ],
+            "database": ["zcat", self.dump],
             "judge": ["docker", "save", self.judge["image"]],
         }.get(part)
 
+    def freeze(self):
+        """Close the site and dump the database as it is now. The dump stays on this machine as well.
+
+        If the site stays open, or was open in between, the next call has to make a new dump.
+        """
+        with self.freezing:
+            still_right = self.dump and server.is_closed()
+            if self.close_site and not server.is_closed():
+                self.site_closed = True
+                server.close_site(self.db, report)
+            if not still_right:
+                before, self.dump = self.dump, server.dump_database(self.db)
+                self.numbers = sql(self.count_query)
+                report(f"Đã dump database: {self.dump} ({server.size(self.dump)})")
+                if before:
+                    before.unlink(missing_ok=True)
+
     def stream(self, part, command):
         """Yield one part, packed and encrypted. Raises Failure if it did not come out whole."""
-        if part == "database" and self.close_site and not self.site_closed:
-            self.site_closed = True
-            self.events.put(("step", "Đóng site ở máy này, khách thấy trang bảo trì"))
-            run("systemctl", "stop", *UNITS)
+        if part == "database":
+            self.freeze()
+            command = self.producer(part)
         pack = ["zstd", "-T0", "-3", "-q", "-c"]
         encrypt = ["gpg", "--homedir", RUN / "gnupg", "--batch", "--quiet", "--no-symkey-cache"]
         encrypt += ["--pinentry-mode", "loopback", "--passphrase-file", RUN / "key"]
@@ -346,8 +331,6 @@ class Session:
                     if process.poll() is None:
                         process.kill()
                         process.wait()
-        if part == "database":
-            self.numbers = sql(self.count_query)
 
     def check(self):
         """Is the new machine open to the internet? Ask it for a file that only it has."""
@@ -384,9 +367,9 @@ class Session:
 
     def reopen(self):
         """Undo the closing of the site: the new machine did not take over after all."""
-        run("systemctl", "start", *UNITS)
+        server.open_site()
         self.site_closed = False
-        say("Đã mở lại site ở máy này.")
+        report("Đã mở lại site ở máy này")
 
     def command(self):
         """The one line for the new machine, by the first way in that works from outside."""
@@ -401,6 +384,10 @@ class Session:
                     return shlex.join(["curl", "-fsSL", *way, url]) + f" | sudo bash -s -- {self.key}"
             time.sleep(1)
         raise Failure(f"không mở được https://{self.domain} từ bên ngoài, nên máy mới sẽ không tải được gì.")
+
+
+def report(text):
+    say(f"{time.strftime('%H:%M')}  {text}")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -523,7 +510,9 @@ def follow(session, hours):
             text = f"Máy mới dừng lại: {text}"
         elif kind == "error":  # the new machine tries again by itself
             text = f"Lỗi: {text}"
-        say(f"{time.strftime('%H:%M')}  {text}")
+        report(text)
+        if kind == "step" and session.close_site:  # it has begun to copy
+            session.freeze()
         if kind == "fail" and session.site_closed:
             session.reopen()
         if kind == "done":
@@ -561,16 +550,16 @@ def copy(options):
     signal.signal(signal.SIGINT, cancel)
     signal.signal(signal.SIGTERM, cancel)
     say("Đang kiểm kê dữ liệu…")
-    session = Session(options.dong_site)
+    session = Session(not options.khong_dong_site)
     done = False
-    server = None
+    listener = None
     try:
         session.prepare(options.ip or public_address())
-        server = Server(str(RUN / "sock"), Handler)
-        server.session = session
+        listener = Server(str(RUN / "sock"), Handler)
+        listener.session = session
         shutil.chown(RUN / "sock", "root", "www-data")
         os.chmod(RUN / "sock", 0o660)
-        threading.Thread(target=server.serve_forever, daemon=True).start()
+        threading.Thread(target=listener.serve_forever, daemon=True).start()
 
         def hang_up(*_):
             if session.machine is None:
@@ -581,8 +570,8 @@ def copy(options):
         command = session.command()
         until = time.strftime("%H:%M", time.localtime(time.time() + options.gio * 3600))
         say(f"""
-Sẽ chép: code, đề, bộ test, ảnh, database ({session.users} thành viên, {session.problems} bài tập, \
-{session.submissions} bài nộp), chứng chỉ HTTPS và máy chấm.
+Sẽ chép: code, đề, bộ test, ảnh, database ({server.in_words(session.counts)}), \
+chứng chỉ HTTPS và máy chấm.
 Máy mới cần: Ubuntu {release()} (Intel/AMD 64-bit), \
 RAM từ 2 GB (nên có 4 GB), ổ cứng trống {session.disk_needed()} GB.
 
@@ -596,14 +585,23 @@ Lệnh hết hạn lúc {until} và chỉ dùng được trên một máy.
 """)
         if session.judge["unknown"]:
             say(f"Lưu ý: máy chấm có tùy chọn Docker chưa được chép: {', '.join(session.judge['unknown'])}.\n")
-        if options.dong_site:
-            say("Site ở máy này sẽ đóng khi bắt đầu chép database.\n")
+        for contest in server.contests_now(session.db):
+            say(f"Lưu ý: cuộc thi {contest} đang diễn ra.\n")
+        if server.is_closed():
+            say("Site ở máy này đang đóng sẵn, và vẫn đóng kể cả khi chép hỏng hoặc bị hủy.\n")
+        elif session.close_site:
+            say("""Khi máy mới bắt đầu chép, site ở máy này tự đóng và khách thấy trang "FMath đang bảo trì".
+Chép hỏng hoặc bị hủy thì site tự mở lại.
+""")
+        else:
+            say("Chép thử: site ở máy này vẫn mở, những gì khách làm sau lúc dump database sẽ không có ở máy mới.\n")
         done = follow(session, options.gio)
         if not done:
             say("\nHết thời gian chờ, lệnh đã bị hủy. Chạy lại sudo fmath-clone để lấy lệnh mới.")
-        elif session.site_closed:
-            say(f"\nSite ở máy này đang đóng. Đổi DNS của {session.domain} sang {session.address} ngay.")
-            say(f"Muốn mở lại site ở máy này: sudo systemctl start {' '.join(UNITS)}")
+        elif server.is_closed():
+            say(f"\nĐổi DNS của {session.domain} sang {session.address} ngay.")
+            say('Cho tới lúc đó khách vẫn thấy trang "FMath đang bảo trì" ở máy này.')
+            say("Muốn quay về dùng máy này: sudo fmath-bao-tri tat")
         else:
             say(f"\nKhách vẫn đang vào máy này cho tới khi bạn đổi DNS của {session.domain} sang {session.address}.")
     except KeyboardInterrupt:
@@ -613,9 +611,11 @@ Lệnh hết hạn lúc {until} và chỉ dùng được trên một máy.
             signal.signal(number, signal.SIG_IGN)
         if session.site_closed and not done:
             attempt(session.reopen)
+        elif server.is_closed() and not done:
+            say("Site ở máy này vẫn đóng. Mở lại: sudo fmath-bao-tri tat")
         attempt(session.close)
-        if server:
-            server.shutdown()
+        if listener:
+            listener.shutdown()
         attempt(clear)
     return 0 if done else 1
 
@@ -623,41 +623,29 @@ Lệnh hết hạn lúc {until} và chỉ dùng được trên một máy.
 def main():
     parser = argparse.ArgumentParser(
         prog="fmath-clone",
-        description="In ra một lệnh để chép toàn bộ FMath sang máy chủ khác. Site ở máy này vẫn chạy bình thường.",
+        description="In ra một lệnh để chuyển toàn bộ FMath sang máy chủ khác. Trong lúc chuyển, site ở máy này đóng"
+        ' và khách thấy trang "FMath đang bảo trì".',
         add_help=False,
     )
     parser.add_argument("-h", "--help", action="help", help="xem hướng dẫn này")
     parser.add_argument(
-        "--dong-site",
+        "--khong-dong-site",
         action="store_true",
-        help="đóng site ở máy này ngay trước khi chép database, để không sót bài nộp nào khi chuyển hẳn",
+        help="chép thử, site ở máy này vẫn mở: những gì khách làm sau lúc dump database sẽ không có ở máy mới",
     )
+    parser.add_argument("--dong-site", action="store_true", help=argparse.SUPPRESS)  # what it does anyway by now
     parser.add_argument("--gio", type=float, default=2, metavar="SỐ", help="số giờ lệnh còn hiệu lực (mặc định 2)")
     parser.add_argument("--ip", metavar="ĐỊA_CHỈ", help="địa chỉ của máy này, khi hai máy chung một mạng riêng")
     options = parser.parse_args()
-    if os.geteuid():
-        sys.exit("Cần quyền root: sudo fmath-clone")
 
-    os.umask(0o077)
-    RUN.mkdir(exist_ok=True)
-    shutil.chown(RUN, "root", "www-data")
-    os.chmod(RUN, 0o750)
-    with open(RUN / "lock", "a+") as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            lock.seek(0)
-            sys.exit(f"Đang có một lần chép khác chạy. Muốn hủy nó: sudo kill -INT {lock.read().strip()}")
-        lock.truncate(0)
-        lock.write(str(os.getpid()))
-        lock.flush()
-        clear()  # what is left if the last run was killed
-        try:
-            sys.exit(copy(options))
-        except Failure as failure:
-            sys.exit(f"Dừng lại: {failure}")
-        except KeyboardInterrupt:  # before there was anything to cancel
-            sys.exit("\nĐã hủy.")
+    def work():
+        with server.alone():
+            shutil.chown(RUN, "root", "www-data")
+            os.chmod(RUN, 0o750)
+            clear()  # what is left if the last run was killed
+            return copy(options)
+
+    server.start("fmath-clone", work)
 
 
 if __name__ == "__main__":

@@ -28,6 +28,7 @@ resources/mathjax
 *.log.*
 *.txt
 *.sql
+*.sql.gz
 .venv
 tmath/secret_settings.py
 loigiai

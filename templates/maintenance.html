@@ -1,0 +1,73 @@
+{# Trang khách thấy khi site đóng để bảo trì. Lệnh fmath-bao-tri và fmath-clone (deploy/clone) dựng sẵn trang này thành một file rồi mới tắt web, nginx tự trả file đó. Vì vậy ở đây chỉ dùng được file trong /static/, không dùng được gì cần Django trả lời #}
+<!DOCTYPE html>
+<html lang="vi" data-theme="{{ theme.slug }}" class="{{ theme.css_class }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="{{ theme.toolbar[0] }}">
+    <title>FMath đang bảo trì</title>
+    <script>
+        (function () {
+            var theme = null;
+            try { theme = localStorage.getItem('theme'); } catch (e) {}
+            if (theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                document.querySelector('meta[name=theme-color]').content = '{{ theme.toolbar[1] }}';
+            }
+        })();
+    </script>
+    {% for font in theme.fonts %}
+    <link rel="preload" href="{{ static('fonts/' + font) }}" as="font" type="font/woff2" crossorigin>
+    {% endfor %}
+    <link rel="stylesheet" href="{{ static('full_style.css') }}?v={{ version }}">
+    <link rel="icon" type="image/png" href="{{ static('icons/favicon-32x32.png') }}?v=3" sizes="32x32">
+    <link rel="apple-touch-icon" href="{{ static('icons/apple-touch-icon.png') }}?v=3">
+    <noscript><meta http-equiv="refresh" content="60"></noscript>
+    <style>
+        .closed { display: flex; min-height: 100vh; min-height: 100svh; }
+        [data-theme=cobalt] .closed { padding-bottom: .75rem; }
+        [data-theme=pop] .closed { padding-bottom: 1.6rem; }
+        .closed .board { display: flex; flex: 1; }
+        .closed .hero__inner { align-content: center; gap: clamp(1.5rem, 4vh, 2.75rem); grid-template: none / minmax(0, 1fr); width: 100%; }
+        /* Logo là chữ đầu tiên của tiêu đề: cỡ của nó khớp với chiều cao chữ hoa */
+        .closed h1 { align-items: baseline; column-gap: .3em; display: flex; flex-wrap: wrap; font-size: clamp(3.2rem, 1.6rem + 6.1vw, 7.4rem); line-height: 1.12; }
+        .closed .brand-logo { --logo-h: 1.72em; }
+        [data-theme=glass] .closed h1 { justify-content: center; }
+        .closed .hero__text { font-size: clamp(1.1rem, 1rem + .4vw, 1.35rem); max-width: 40rem; }
+        .closed .hero__text + .hero__text { margin-top: .9em; }
+        /* Ngón giữa giơ lên lúc mở trang, rồi gật một cái mỗi lần trang hỏi xem site đã mở chưa */
+        .closed .brand-logo__finger { animation: raise .7s .25s cubic-bezier(.2, 1.3, .4, 1) backwards; transform-box: fill-box; }
+        .closed .brand-logo__finger.nod { animation: nod .8s ease-in-out; }
+        @keyframes raise { from { transform: translateY(56%); } }
+        @keyframes nod { 45% { transform: translateY(30%); } }
+    </style>
+</head>
+<body class="tmath app-shell">
+    <main class="hero closed">
+        <div class="hero__board board {{ theme.scope('hero') }}">
+            <div class="hero__inner">
+                <h1 class="display">{% include "brand-logo.html" %} <span>đang bảo trì</span></h1>
+                <div>
+                    <p class="hero__text">Site tạm đóng để bảo trì máy chủ. Tài khoản, bài đã nộp và điểm của bạn vẫn còn nguyên.</p>
+                    <p class="hero__text">Trang này tự mở lại khi xong. Nếu vừa bấm nộp bài thì lúc đó bạn vào Bài nộp xem đã có chưa, chưa có thì nộp lại.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script>
+        var finger = document.querySelector('.brand-logo__finger');
+        function check() {
+            fetch(location.href, {method: 'HEAD', cache: 'no-store'}).then(function (answer) {
+                if (answer.status < 500) location.reload();
+            }).catch(function () {}).then(function () {
+                finger.classList.remove('nod');
+                finger.getBoundingClientRect();
+                finger.classList.add('nod');
+                setTimeout(check, 12000 + Math.random() * 6000);
+            });
+        }
+        setTimeout(check, 12000);
+    </script>
+</body>
+</html>

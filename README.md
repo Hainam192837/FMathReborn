@@ -167,6 +167,31 @@ Nếu dùng websocket/realtime đầy đủ trong môi trường riêng, cần c
 - Judge bridge: `judge/bridge/`
 - Websocket consumers: `judge/consumers/`
 
+## Dump và khôi phục database
+
+```bash
+sudo fmath-dump
+```
+
+Lệnh này ghi toàn bộ database ra một file `.sql.gz` trong `/home/ubuntu/fmath-db`, site vẫn chạy bình thường. File có email và mật khẩu đã mã hóa của thành viên nên chỉ `root` và `ubuntu` đọc được. Bộ test, ảnh và `tmath/secret_settings.py` không nằm trong database, cần sao lưu riêng.
+
+Thay database đang có bằng một bản dump:
+
+```bash
+sudo fmath-dump --khoi-phuc /home/ubuntu/fmath-db/TÊN_FILE.sql.gz
+```
+
+Lệnh hỏi lại trước khi làm. Site đóng trong lúc nạp, database đang có được dump lại trước, và tự trở về như cũ nếu file không nạp được.
+
+## Đóng site để bảo trì
+
+```bash
+sudo fmath-bao-tri bat
+sudo fmath-bao-tri tat
+```
+
+`bat` tắt web, ai vào site cũng thấy trang "FMath đang bảo trì" theo theme đang dùng. Bài đang chấm được chấm xong rồi web mới tắt. `tat` bật web lại, khách vào được ngay khi site trả lời. Không ghi gì phía sau thì lệnh chỉ báo site đang mở hay đóng. Trang bảo trì là `templates/maintenance.html`.
+
 ## Chuyển sang máy chủ khác
 
 Trên máy đang chạy site:
@@ -177,18 +202,24 @@ sudo fmath-clone
 
 Lệnh này in ra một dòng `curl … | sudo bash -s -- …`. Dán dòng đó vào máy mới (Ubuntu cùng phiên bản, Intel/AMD 64-bit) và chờ khoảng 10 phút. Máy mới tự cài phần mềm, nhận toàn bộ dữ liệu, bật site cùng máy chấm rồi tự kiểm tra. Cuối cùng chỉ còn sửa bản ghi DNS sang IP của máy mới.
 
+- **Trong lúc chuyển:** từ khi máy mới bắt đầu chép, web ở máy cũ tắt và khách thấy trang "FMath đang bảo trì", nên không sót bài nộp nào. Chép xong thì trang đó vẫn hiện cho tới khi bạn đổi DNS. Máy mới gặp lỗi, hoặc bạn hủy, thì site ở máy cũ tự mở lại.
+- **Muốn quay về máy cũ sau khi đã chép xong:** chạy `sudo fmath-bao-tri tat` trên máy cũ. Những gì khách đã làm ở máy mới thì không có ở máy cũ.
+- **Chép thử:** dùng `sudo fmath-clone --khong-dong-site`. Site ở máy cũ vẫn mở, nhưng những gì khách làm sau lúc dump database sẽ không có ở máy mới.
 - **Được chép:** cả thư mục code (kể cả `.git`, bộ test, cấu hình và mật khẩu), database, ảnh, chứng chỉ HTTPS, cấu hình nginx và systemd, container máy chấm.
-- **Không được chép:** khóa SSH dùng để push lên GitHub, log của nginx, và những dịch vụ không thuộc FMath trên máy cũ.
-- **Không muốn sót bài nộp nào:** dùng `sudo fmath-clone --dong-site`. Site ở máy cũ chuyển sang trang bảo trì ngay trước khi chép database và đóng cho tới khi bạn đổi DNS. Nếu máy mới gặp lỗi, site ở máy cũ tự mở lại.
+- **Không được chép:** khóa SSH dùng để push lên GitHub, log của nginx, các bản dump cũ trong `/home/ubuntu/fmath-db`, và những dịch vụ không thuộc FMath trên máy cũ.
 - **Bị ngắt giữa chừng:** dán lại đúng lệnh cũ, những phần đã nhận xong không phải tải lại. Nếu `curl` báo lỗi 404 thì lệnh đã hết hạn, chạy lại `sudo fmath-clone` để lấy lệnh mới.
 - **Chép lại lần nữa:** máy mới hỏi trước khi thay, và giữ bản đang có trong `/home/ubuntu` và `/var/www`.
 
-Địa chỉ tải chỉ tồn tại trong lúc `fmath-clone` chạy và dữ liệu được mã hóa bằng khóa nằm trong dòng lệnh, nên đừng gửi dòng lệnh đó cho ai.
+Bản dump lúc đóng site được giữ lại trong `/home/ubuntu/fmath-db` trên máy cũ. Địa chỉ tải chỉ tồn tại trong lúc `fmath-clone` chạy và dữ liệu được mã hóa bằng khóa nằm trong dòng lệnh, nên đừng gửi dòng lệnh đó cho ai.
 
-Code nằm ở `deploy/clone/`, viết cho máy chủ có site ở `/home/ubuntu/FMath`, các dịch vụ systemd `fmath-*` và máy chấm chạy bằng Docker. Để có lệnh `fmath-clone` trên một máy như vậy, thêm dòng `include /etc/nginx/fmath-clone*.conf;` vào khối `server` cổng 443 của nginx rồi chạy:
+## Cài các lệnh `fmath-*`
+
+Code nằm ở `deploy/clone/`, viết cho máy chủ có site ở `/home/ubuntu/FMath`, các dịch vụ systemd `fmath-*` và máy chấm chạy bằng Docker. Máy được chuyển tới bằng `fmath-clone` đã có sẵn các lệnh này. Với máy khác, thêm dòng `include /etc/nginx/fmath-clone*.conf;` vào khối `server` cổng 443 của nginx rồi chạy:
 
 ```bash
 sudo ln -sfn /home/ubuntu/FMath/deploy/clone/fmath_clone.py /usr/local/bin/fmath-clone
+sudo ln -sfn /home/ubuntu/FMath/deploy/clone/fmath_dump.py /usr/local/bin/fmath-dump
+sudo ln -sfn /home/ubuntu/FMath/deploy/clone/fmath_bao_tri.py /usr/local/bin/fmath-bao-tri
 ```
 
 ## Gợi ý vận hành production

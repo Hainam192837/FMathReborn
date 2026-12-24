@@ -49,8 +49,13 @@ ask() { # path, more options for curl
 }
 
 tell() { # step, alive, fail or done, and a line of text for the person who watches the old server
-  [ -z "$CONNECTED" ] || ask "$1" -m 10 --data-binary "$2" >/dev/null 2>&1
-  return 0
+  local try
+  [ -n "$CONNECTED" ] || return 0
+  for try in 1 2 3; do
+    if ask "$1" -m 10 --data-binary "$2" >/dev/null 2>&1; then break; fi
+    case $1 in step | alive) break ;; esac # another one follows; the last word has to arrive
+    sleep 2
+  done
 }
 
 decrypt() {
@@ -157,7 +162,8 @@ preflight() {
     program=$(listener "$port")
     case "$port:$program" in
       *: | 80:nginx | 443:nginx | 3306:mariadbd | 6379:redis-server) ;;
-      *) systemctl is-active --quiet fmath-web || stop "Cổng $port đang được $program dùng. Hãy dùng một máy trống." ;;
+      # one active service is enough: while a site is closed for maintenance only its bridge runs
+      *) systemctl is-active --quiet "${UNITS[@]}" || stop "Cổng $port đang được $program dùng. Hãy dùng một máy trống." ;;
     esac
   done
   if [ -n "$(ip -4 route show | grep -v 'dev br-' | grep "^${JUDGE_SUBNET%.*.*}\.")" ]; then
@@ -277,7 +283,9 @@ put_in_place() {
   for path in "$from${APP%/*}"/fmath-*.tar.gz; do # backups kept next to the site
     [ ! -e "$path" ] || install -m 600 -o "$OWNER" -g "$OWNER" "$path" "${APP%/*}/"
   done
-  ln -sfn "$APP/deploy/clone/fmath_clone.py" /usr/local/bin/fmath-clone
+  for path in fmath-clone fmath-dump fmath-bao-tri; do
+    ln -sfn "$APP/deploy/clone/${path//-/_}.py" "/usr/local/bin/$path"
+  done
 
   cp -a "$from/etc/nginx/sites-available/fmath" /etc/nginx/sites-available/
   cp -a "$from/etc/nginx/snippets/"* /etc/nginx/snippets/
@@ -296,7 +304,8 @@ put_in_place() {
   fi
 
   mysql <"$from/grants.sql"
-  mysql <"$STATE/database.sql"
+  mysql <"$from/create.sql"
+  mysql "$DB_NAME" <"$STATE/database.sql"
   mysql -NB <"$from/count.sql" >"$STATE/rows.new"
   mysql -e "update \`$DB_NAME\`.judge_judge set online = 0"
   if [ "$(mysql -NB -e 'select count(*) from mysql.time_zone_name')" = 0 ]; then
@@ -325,6 +334,7 @@ start_site() {
   systemctl daemon-reload
   systemctl enable "${UNITS[@]}"
   systemctl restart "${UNITS[@]}"
+  rm -f /etc/nginx/fmath-clone-bao-tri.conf # this machine may have been closed since an earlier move
   nginx -t
   systemctl reload-or-restart nginx
   for try in $(seq 90); do

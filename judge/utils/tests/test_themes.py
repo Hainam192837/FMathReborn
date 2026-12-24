@@ -1,7 +1,10 @@
+import re
+
 from django.conf import settings
 from django.contrib.admin.models import LogEntry
 from django.contrib.sites.models import Site
 from django.core import mail
+from django.template.loader import render_to_string
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
@@ -26,6 +29,17 @@ class ThemeFilesTestCase(SimpleTestCase):
             for font in theme.fonts:
                 with self.subTest(theme=theme.slug, font=font):
                     self.assertTrue((settings.BASE_DIR / "resources" / "fonts" / font).is_file())
+
+    def test_maintenance_page_needs_nothing_but_static_files(self):
+        # nginx sends this page while Django is stopped, see RENDER in deploy/clone/fmath_server.py
+        for theme in THEMES:
+            with self.subTest(theme=theme.slug):
+                page = render_to_string("maintenance.html", {"theme": theme, "version": "1"})
+                self.assertIn("<title>FMath đang bảo trì</title>", page)
+                self.assertIn('data-theme="%s"' % theme.slug, page)
+                links = re.findall(r'(?:href|src)="([^"]+)"', page)
+                self.assertTrue(links)
+                self.assertEqual([link for link in links if not link.startswith(settings.STATIC_URL)], [])
 
     def test_scoreboard_picture_uses_the_colors_of_the_theme(self):
         row = {"rank": 1, "name": "An", "username": "", "score": "100", "time": "0:01", "disqualified": False}
