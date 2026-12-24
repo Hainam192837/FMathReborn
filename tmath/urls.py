@@ -4,14 +4,12 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.contrib.sitemaps.views import sitemap
-from django.http import Http404, HttpResponsePermanentRedirect
+from django.http import Http404, HttpResponse, HttpResponsePermanentRedirect
 from django.urls import path, re_path, reverse
 from django.utils.functional import lazy
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import RedirectView
 from martor.views import markdown_search_user
-from judge.views import TitledTemplateView
-from judge.views import about
 
 from judge.feed import AtomBlogFeed, AtomCommentFeed, AtomProblemFeed, BlogFeed, CommentFeed, ProblemFeed
 from judge.sitemap import (
@@ -26,10 +24,10 @@ from judge.sitemap import (
 )
 from judge.views import (
     TitledTemplateView,
+    about,
     api,
     blog,
     comment,
-    about,
     language,
     license,
     mailgun,
@@ -210,7 +208,6 @@ def paged_list_view(view, name, template=None):
         ]
     )
 
-from django.http import HttpResponse
 
 def verify_admin(request):
     try:

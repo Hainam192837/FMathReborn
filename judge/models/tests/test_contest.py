@@ -26,7 +26,7 @@ class ContestTestCase(CommonDataMixin, TestCase):
                 "staff_contest_edit_own": create_user(
                     username="staff_contest_edit_own",
                     is_staff=True,
-                    user_permissions=("edit_own_contest",),
+                    user_permissions=("edit_own_contest", "rejudge_submission"),
                 ),
                 "staff_contest_see_all": create_user(
                     username="staff_contest_see_all",
@@ -217,7 +217,7 @@ class ContestTestCase(CommonDataMixin, TestCase):
     def setUp(self):
         self.users["normal"].profile.refresh_from_db()
 
-        self.rejudge_problem = create_problem(code="contest_rejudge_problem")
+        self.rejudge_problem = create_problem(code="contest_rejudge")
         self.rejudge_contest_problem = create_contest_problem(
             contest=self.basic_contest,
             problem=self.rejudge_problem,
@@ -319,13 +319,16 @@ class ContestTestCase(CommonDataMixin, TestCase):
 
     @patch("judge.models.submission.Submission.judge")
     def test_contest_problem_rejudge_requires_permission(self, mock_judge):
-        self.client.force_login(self.users["normal"])
+        # staff_contest_edit_all can edit the contest, but has no permission to rejudge
+        for username in ("normal", "staff_contest_edit_all"):
+            with self.subTest(username=username):
+                self.client.force_login(self.users[username])
 
-        response = self.client.post(
-            reverse("contest_problem_rejudge", args=(self.basic_contest.key, self.rejudge_contest_problem.pk))
-        )
+                response = self.client.post(
+                    reverse("contest_problem_rejudge", args=(self.basic_contest.key, self.rejudge_contest_problem.pk))
+                )
 
-        self.assertEqual(response.status_code, 403)
+                self.assertEqual(response.status_code, 403)
         mock_judge.assert_not_called()
 
     def test_basic_contest_methods(self):
