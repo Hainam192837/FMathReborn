@@ -489,7 +489,9 @@ mod tests {
         let work = std::env::temp_dir().join(format!("fmath thử {name} {}", std::process::id()));
         let _ = fs::remove_dir_all(&work);
         fs::create_dir_all(&work).unwrap();
-        Place { work, tools: find_all(&Default::default()) }
+        // To try another compiler than the one that is found
+        let chosen = std::env::var_os("FMATH_TEST_CPP").map(|path| (Kind::Cpp, path.into()));
+        Place { work, tools: find_all(&chosen.into_iter().collect()) }
     }
 
     impl Drop for Place {
@@ -601,6 +603,8 @@ mod tests {
             Some(Cause::BadAddress)
         );
         assert_eq!(place.try_one("int main() { volatile int x = 0; return 5 / x; }").cause, Some(Cause::Arithmetic));
+        let known = "#include <bits/stdc++.h>\nusing namespace std;\nint main() { cout << __gcd(12, 18) << __lg(40) << __builtin_popcount(7); }";
+        assert_eq!(place.try_one(known).output, "653");
         assert_eq!(place.try_one("#include <cstdlib>\nint main() { abort(); }").cause, Some(Cause::Aborted));
         let exits = place.try_one("int main() { return 7; }");
         assert_eq!((exits.cause, exits.code), (Some(Cause::ExitCode), 7));

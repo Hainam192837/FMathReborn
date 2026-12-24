@@ -1,9 +1,8 @@
 //! The fonts of this computer, for the person to pick one for statements and one for code.
 
-use std::{
-    collections::BTreeMap,
-    io::{Error, Result},
-};
+#[cfg(not(target_os = "macos"))]
+use std::io::Error;
+use std::{collections::BTreeMap, io::Result};
 
 use serde::Serialize;
 
@@ -37,7 +36,7 @@ fn families(found: impl IntoIterator<Item = Font>) -> Vec<Font> {
 }
 
 /// Reads what fc-list prints with the format below.
-#[cfg(any(not(windows), test))]
+#[cfg(any(target_os = "linux", test))]
 fn read_list(text: &str) -> Vec<Font> {
     families(text.lines().filter_map(|line| {
         let mut parts = line.split('\t');
@@ -50,7 +49,7 @@ fn read_list(text: &str) -> Vec<Font> {
     }))
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
 pub fn list() -> Result<Vec<Font>> {
     let output = std::process::Command::new("fc-list")
         .args([":scalable=true", "--format", "%{family[0]}\t%{spacing}\t%{lang}\n"])
@@ -59,6 +58,38 @@ pub fn list() -> Result<Vec<Font>> {
         return Err(Error::other("fc-list failed"));
     }
     Ok(read_list(&String::from_utf8_lossy(&output.stdout)))
+}
+
+#[cfg(target_os = "macos")]
+pub fn list() -> Result<Vec<Font>> {
+    use std::ptr::null;
+
+    use objc2_core_foundation::{CFDictionary, CFString};
+    use objc2_core_text::{
+        CTFont, CTFontDescriptor, CTFontManagerCopyAvailableFontFamilyNames, CTFontSymbolicTraits,
+        kCTFontFamilyNameAttribute,
+    };
+
+    // SAFETY: the array that CoreText gives holds the names of the families
+    let names = unsafe { CTFontManagerCopyAvailableFontFamilyNames() };
+    // SAFETY: as above
+    let names = unsafe { names.cast_unchecked::<CFString>() };
+    Ok(families(names.iter().filter_map(|name| {
+        // SAFETY: the dictionary has the type that belongs to this key, and a font needs no matrix
+        let font = unsafe {
+            let attributes = CFDictionary::from_slices(&[kCTFontFamilyNameAttribute], &[&*name]);
+            let descriptor = CTFontDescriptor::with_attributes(attributes.as_opaque());
+            CTFont::with_font_descriptor(&descriptor, 12.0, null())
+        };
+        // SAFETY: both only read the font
+        let (traits, letters) = unsafe { (font.symbolic_traits(), font.character_set()) };
+        let has = |text: &str| text.chars().all(|letter| letters.is_long_character_member(letter as u32));
+        has("aZ").then(|| Font {
+            name: name.to_string(),
+            fixed: traits.contains(CTFontSymbolicTraits::TraitMonoSpace),
+            vietnamese: has("đƯạễỹ"),
+        })
+    })))
 }
 
 #[cfg(windows)]

@@ -2,7 +2,7 @@ import { logo } from './brand.js';
 import { button, h, icon, toast } from './dom.js';
 import { native } from './native.js';
 import { back, forgetTrail, go, here, onDraw, register, settle } from './router.js';
-import { app, applyFonts, applyLook, begin, bus, currentContest, get, loadStart, serverNow } from './state.js';
+import { app, applyFonts, applyLook, begin, bus, currentContest, get, isMenuHidden, loadStart, serverNow } from './state.js';
 import { clock, explain } from './words.js';
 
 import account from './pages/account.js';
@@ -38,8 +38,12 @@ const FINGERS = [
 /** These take the whole window. */
 const WIDE = ['login', 'workspace'];
 
+/** At work on a problem of the contest that is going on. The menu stays beside it. */
+const isWorking = (visit) => visit?.name === 'workspace' && Boolean(visit.params.contest) && visit.params.contest === currentContest()?.key;
+
 function point(page) {
   const now = currentContest();
+  if (page === 'problems' && isWorking(here())) return undefined;
   return page === 'contests' && now ? go('contest', { key: now.key }) : go(page);
 }
 
@@ -47,8 +51,13 @@ const menu = h('nav', { class: 'hand', 'aria-label': 'Menu' });
 const main = h('main', { class: 'page', tabindex: '-1' });
 const shell = h('div', { class: 'shell' }, menu, main);
 
+function foldMenu() {
+  shell.classList.toggle('is-folded', isMenuHidden());
+}
+
 function drawMenu() {
-  const name = here()?.name;
+  // A problem of a contest that is over belongs to that contest, not to the archive
+  const name = here()?.name === 'workspace' ? (isWorking(here()) ? 'problems' : 'contest') : here()?.name;
   if (!menu.children.length) {
     menu.append(
       h('div', { class: 'hand__logo' }, logo()),
@@ -94,6 +103,8 @@ function drawContest() {
   };
   ticking = setInterval(tick, 500);
   tick();
+  // Beside a problem, its own bar has the name and the time
+  if (isWorking(here())) return;
   place.append(
     h('button', { type: 'button', class: 'now', onclick: () => go('problems') },
       h('span', { class: 'now__name' }, now.name), h('span', { class: 'now__time' }, caption, left)),
@@ -130,13 +141,16 @@ function drawPerson() {
 
 onDraw((visit) => {
   document.querySelectorAll('dialog[open]').forEach((dialog) => dialog.close('no'));
-  if (WIDE.includes(visit.name)) {
+  const isWork = isWorking(visit);
+  if (WIDE.includes(visit.name) && !isWork) {
     clearInterval(ticking);
     const place = h('div', { class: `wide wide-${visit.name}` });
     root.replaceChildren(place);
     return place;
   }
-  const place = h('div', { class: `page__body page-${visit.name}` });
+  const place = h('div', { class: isWork ? 'work' : `page__body page-${visit.name}` });
+  shell.classList.toggle('is-working', isWork);
+  foldMenu();
   main.replaceChildren(place);
   main.scrollTop = 0;
   if (!shell.isConnected) root.replaceChildren(shell);
@@ -147,6 +161,8 @@ onDraw((visit) => {
 const redraw = () => { if (shell.isConnected) drawMenu(); };
 bus.addEventListener('network', redraw);
 bus.addEventListener('person', redraw);
+bus.addEventListener('menu', foldMenu);
+window.addEventListener('resize', foldMenu);
 bus.addEventListener('signed-out', () => {
   forgetTrail();
   toast(explain({ code: 'signed_out' }), 'bad');

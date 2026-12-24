@@ -164,6 +164,7 @@ export const TOOL_NAMES = {
 export function howToInstall(kind, system) {
   const packages = { cpp: 'g++', c: 'gcc', python: 'python3', pypy: 'pypy3', pascal: 'fpc', java: 'default-jdk', go: 'golang-go', rust: 'rustc' };
   if (system === 'linux') return { text: 'Mở Terminal, chạy lệnh này rồi bấm Tìm lại:', command: `sudo apt install ${packages[kind]}` };
+  if (system === 'macos' && ['cpp', 'c', 'python'].includes(kind)) return { text: 'Mở Terminal, chạy lệnh này, cài xong thì bấm Tìm lại:', command: 'xcode-select --install' };
   const pages = {
     cpp: ['Code::Blocks, bản có chữ mingw-setup', 'https://www.codeblocks.org/downloads/binaries/'],
     c: ['Code::Blocks, bản có chữ mingw-setup', 'https://www.codeblocks.org/downloads/binaries/'],

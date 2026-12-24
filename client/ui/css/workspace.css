@@ -1,8 +1,24 @@
 /* Where problems are solved. */
 
-.wide-workspace {
+.wide-workspace,
+.work {
   display: grid;
   grid-template-rows: 54px minmax(0, 1fr);
+  height: 100%;
+}
+
+/* Beside the menu there is no need for a margin of its own */
+.is-working .page {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+
+.is-working.is-folded {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.is-working.is-folded .hand {
+  display: none;
 }
 
 .ws-lost {
@@ -19,6 +35,8 @@
 }
 
 .ws-top__name {
+  flex: 0 1000 auto;
+  min-width: 70px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

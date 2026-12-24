@@ -138,3 +138,108 @@ jobs:
         path: |
           client/src-tauri/target/release/bundle/nsis/*.exe
           client/pictures
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: client
+    steps:
+    - uses: actions/checkout@v6
+    - uses: actions/setup-node@v6
+      with:
+        node-version: '24'
+    - uses: actions/cache/restore@v5
+      id: cache
+      with:
+        path: |
+          ~/.cargo/registry
+          client/src-tauri/target
+        key: client-${{ runner.os }}-${{ hashFiles('client/src-tauri/Cargo.lock') }}
+    - name: Gather the parts of the page
+      run: npm ci && npm run vendor
+    - name: Check the core
+      working-directory: client/src-tauri
+      # Once with the GCC of Homebrew, which is found first, and once with the compiler of Apple
+      run: |
+        {
+          cargo clippy --all-targets --locked -- -D warnings &&
+          cargo test --locked &&
+          FMATH_TEST_CPP=/usr/bin/clang++ cargo test --locked
+        } 2>&1 | tee ../core.log || { node ../scripts/tell.mjs 'macos core' ../core.log; exit 1; }
+    - name: Go through a student's day
+      # There is no WebDriver for programs on macOS, so this one is built with a driver of its own
+      run: |
+        cargo build --locked --features custom-protocol,driver --manifest-path src-tauri/Cargo.toml
+        FMATH_CODE_DATA=$RUNNER_TEMP/data DRIVER=direct node tests/app.mjs src-tauri/target/debug/fmath-code pictures
+    - name: Build for both kinds of processors
+      run: |
+        rustup target add aarch64-apple-darwin x86_64-apple-darwin
+        npm run build -- --target universal-apple-darwin 2>&1 | tee build.log ||
+          { node scripts/tell.mjs 'macos build' build.log; exit 1; }
+    - name: Keep what was compiled
+      if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v5
+      with:
+        path: |
+          ~/.cargo/registry
+          client/src-tauri/target
+        key: ${{ steps.cache.outputs.cache-primary-key }}
+    - name: Install and open
+      id: open
+      # Without "||" after it, so that bash stops at the first line that fails
+      run: |
+        exec > >(tee open.log) 2>&1
+        dmg=$(ls src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg)
+        mkdir "$RUNNER_TEMP/disk"
+        hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/disk" "$dmg"
+        ls -la "$RUNNER_TEMP/disk"
+        cp -R "$RUNNER_TEMP/disk/FMath Code.app" /Applications/
+        hdiutil detach "$RUNNER_TEMP/disk"
+        app='/Applications/FMath Code.app'
+        codesign --verify --deep --strict --verbose=2 "$app"
+        lipo "$app/Contents/MacOS/fmath-code" -verify_arch arm64 x86_64
+        node tests/opens.mjs "$app/Contents/MacOS/fmath-code" pictures/opens.png
+        echo "::notice title=macos disk::$(basename "$dmg"), $(du -m "$dmg" | cut -f1) MB, opens from Applications"
+    - name: Tell why it did not open
+      if: failure() && steps.open.outcome == 'failure'
+      run: node scripts/tell.mjs 'macos open' open.log
+    - uses: actions/upload-artifact@v6
+      if: always()
+      with:
+        name: fmath-code-macos
+        path: |
+          client/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          client/pictures
+  release:
+    # A new version in Cargo.toml becomes a release, once. The page /download of the website links to its files.
+    needs: [ubuntu, windows, macos]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    defaults:
+      run:
+        working-directory: .
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+    - uses: actions/checkout@v6
+    - name: Release this version if it is new
+      run: |
+        version=$(sed -n 's/^version = "\(.*\)"/\1/p' client/src-tauri/Cargo.toml | head -1)
+        tag=client-$version
+        if gh release view "$tag" > /dev/null 2>&1; then
+          echo "::notice title=release::$tag is there already, nothing to do"
+          exit 0
+        fi
+        gh run download "$GITHUB_RUN_ID" --dir files
+        mkdir out
+        # The page /download counts on these names
+        cp "$(find files -name '*-setup.exe')" "out/FMath-Code-$version-windows.exe"
+        cp "$(find files -name '*.dmg')" "out/FMath-Code-$version-macos.dmg"
+        cp "$(find files -name '*.deb')" "out/FMath-Code-$version-ubuntu.deb"
+        gh release create "$tag" out/* --target "$GITHUB_SHA" --title "FMath Code $version" --notes-file client/packaging/release.md
+        echo "::notice title=release::$tag: $(cd out && ls | tr '\n' ' ')"

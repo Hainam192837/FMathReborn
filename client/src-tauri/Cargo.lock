@@ -772,9 +772,11 @@ dependencies = [
 
 [[package]]
 name = "fmath-code"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "libc",
+ "objc2-core-foundation",
+ "objc2-core-text",
  "rfd",
  "serde",
  "serde_json",

@@ -1,4 +1,4 @@
-/** A small stand-in for the website: answers like /api/v3 does, for one student, two problems and one exam. */
+/** A small stand-in for the website: answers like /api/v3 does, for one student, two problems and one exam with two more. */
 
 import http from 'node:http';
 
@@ -31,7 +31,11 @@ export function fakeSite(port) {
   const user = () => ({ username: STUDENT.username, display_name: 'Học Sinh', rank: 'user', points: 0, performance_points: 0, problem_count: 0, rating: null, organization: null, contest: state.participation });
   const rounds = [1420, 1560, 1530, 1680].map((rating, index) => ({ key: `vong${index + 1}`, name: `Vòng ${index + 1}`, date: time(-60 * 24 * 30 * (5 - index)), rating, rank: index + 1 }));
   const profile = () => ({ ...user(), rating: 1680, avatar: '', about: '<p>Thích <strong>quy hoạch động</strong>.</p><script>window.broken = true</script>', organizations: ['Đội tuyển Tin'], contest_count: 4, ratings: rounds });
-  const contestProblem = () => ({ order: 0, label: '1', name: 'Bài 1', points: 100, partial: true, ...limits, max_submissions: 5, submissions_left: 5 - state.submissions.filter((one) => one.contest).length, needed: 0, state: 'new', score: null });
+  const contestProblem = (order) => {
+    const mine = state.submissions.filter((one) => one.contest?.order === order);
+    const isSolved = mine.some((one) => one.asked > 2 && !one.source.includes('SAI'));
+    return { order, label: `${order + 1}`, name: `Bài ${order + 1}`, points: 100, partial: true, ...limits, max_submissions: 5, submissions_left: 5 - mine.length, needed: 0, state: isSolved ? 'solved' : mine.length ? 'tried' : 'new', score: isSolved ? 100 : null };
+  };
 
   /** Not graded the first time it is asked for, like at a real judge. */
   function submission(one) {
@@ -73,7 +77,7 @@ export function fakeSite(port) {
     if (id) return submission(state.submissions[id - 1]);
     if (path === '/client/contests') return { now: new Date().toISOString(), present: [{ ...exam, joined: Boolean(state.participation) }], past: list([]) };
     if (path === '/client/contests/kiemtra') {
-      return { ...exam, joined: Boolean(state.participation), description: '<p>Làm bài nghiêm túc.</p>', participation: state.participation, can_join: !state.participation, ranking: true, full_ranking: true, delayed: false, fastio: false, forbidden_words: [], url: `${address}/contest/kiemtra`, problems: state.participation && [contestProblem()] };
+      return { ...exam, joined: Boolean(state.participation), description: '<p>Làm bài nghiêm túc.</p>', participation: state.participation, can_join: !state.participation, ranking: true, full_ranking: true, delayed: false, fastio: false, forbidden_words: [], url: `${address}/contest/kiemtra`, problems: state.participation && [contestProblem(0), contestProblem(1)] };
     }
     if (path === '/client/contests/kiemtra/join') {
       if (data.access_code !== 'mo-cua') return refuse(403, 'access_code');
@@ -84,11 +88,13 @@ export function fakeSite(port) {
       state.participation = null;
       return {};
     }
-    if (path === '/client/contests/kiemtra/problems/0') return { ...contestProblem(), ...body, contest: { key: exam.key, name: exam.name }, participation: state.participation, url: address };
-    if (path === '/client/contests/kiemtra/problems/0/submit') {
-      const place = { problem: null, name: 'Bài 1', contest: { key: exam.key, name: exam.name, order: 0 } };
-      return { id: submit(place, data), submissions_left: contestProblem().submissions_left };
+    const [, digit, send] = path.match(/^\/client\/contests\/kiemtra\/problems\/([01])(\/submit)?$/) ?? [];
+    const order = Number(digit);
+    if (send) {
+      const place = { problem: null, name: `Bài ${order + 1}`, contest: { key: exam.key, name: exam.name, order } };
+      return { id: submit(place, data), submissions_left: contestProblem(order).submissions_left };
     }
+    if (digit) return { ...contestProblem(order), ...body, contest: { key: exam.key, name: exam.name }, participation: state.participation, url: address };
     if (path === '/client/contests/kiemtra/ranking') {
       const cell = (points, status, first) => ({ has_data: true, points, bonus: null, time: '00:12:40', status, pretest: false, penalty: first ? '2' : null, first });
       const row = (rank, username, name, points, one) => ({ rank, username, name, rating: 1200 + points, points, cumulative_time: 760, organization: null, is_disqualified: false, virtual: false, problem_cells: [one] });

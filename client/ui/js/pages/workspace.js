@@ -4,9 +4,10 @@ import { ask, askText, button, copyText, fill, h, icon, iconButton, select, toas
 import { createEditor, markMistakes, monacoLanguage, readMistakes } from '../editor.js';
 import { native } from '../native.js';
 import { back, go } from '../router.js';
-import { app, change, currentContest, favouriteLanguage, get, getKept, language, languages, post, serverNow, setCurrentContest } from '../state.js';
+import { app, bus, change, currentContest, favouriteLanguage, get, getKept, hideMenu, isMenuHidden, language, languages, post, runKey, serverNow, setCurrentContest, shortcut } from '../state.js';
 import { drawStatement, link } from '../statement.js';
 import { clock, explain, explainRun, limitMemory, limitTime, memory, number, resultName, seconds, since } from '../words.js';
+import { remember } from './contest-problems.js';
 import { trouble } from './parts.js';
 import { cell, verdict, watch } from './result.js';
 import { missingTool } from './settings.js';
@@ -89,6 +90,9 @@ export default async function workspace(place, params) {
   const key = code ? `p:${code}` : contestKey ? `c:${contestKey}:${order}` : 'free';
   const path = code ? `/problems/${code}` : `/contests/${contestKey}/problems/${order}`;
 
+  // The menu stays beside the problems of the contest that is going on
+  const hasMenu = Boolean(contestKey) && currentContest()?.key === contestKey;
+
   let problem = FREE;
   let isOld = false;
   if (key !== 'free') {
@@ -100,6 +104,7 @@ export default async function workspace(place, params) {
       return undefined;
     }
   }
+  if (hasMenu) remember(contestKey, order);
   if (problem.participation !== undefined && !isOld) setCurrentContest(problem.participation);
 
   const allowed = problem.languages?.map((row) => row.key) ?? null;
@@ -167,16 +172,17 @@ export default async function workspace(place, params) {
   const panelBar = h('div', { class: 'ws-panel__bar' });
   const panel = h('div', { class: 'ws-panel__body' });
   const timer = h('strong', { class: 'ws-timer' });
-  const others = h('nav', { class: 'ws-others', 'aria-label': 'Các bài trong cuộc thi' });
+  const others = h('nav', { class: 'ws-others', 'aria-label': 'Các bài trong cuộc thi', onwheel: (event) => { others.scrollLeft += event.deltaY; } });
 
-  const runButton = button('Chạy thử', { kind: 'plain', title: 'F9', onclick: () => run() }, 'play');
-  const submitButton = button('Nộp bài', { kind: 'main', title: 'Ctrl + Enter', onclick: () => submit() }, 'send');
+  const runButton = button('Chạy thử', { kind: 'plain', title: runKey(), onclick: () => run() }, 'play');
+  const submitButton = button('Nộp bài', { kind: 'main', title: shortcut('Enter'), onclick: () => submit() }, 'send');
   submitButton.disabled = problem.can_submit === false;
 
   const facts = () => {
     const { time, memory: size } = limits(solution().language);
     const io = files.input ? `Đọc file ${files.input}, ghi file ${files.output}` : problem.io?.method === 'standard' && 'Đọc từ bàn phím, in ra màn hình';
-    return h('ul', { class: 'ws-facts' }, h('li', {}, limitTime(time)), h('li', {}, limitMemory(size)), h('li', {}, `${number(problem.points)} điểm`), io && h('li', {}, io));
+    return h('ul', { class: 'ws-facts' }, h('li', {}, limitTime(time)), h('li', {}, limitMemory(size)), h('li', {}, `${number(problem.points)} điểm`), io && h('li', {}, io),
+      typeof problem.submissions_left === 'number' && h('li', {}, problem.submissions_left ? `Còn ${problem.submissions_left} lượt nộp` : 'Hết lượt nộp'));
   };
   const factsPlace = h('div');
 
@@ -193,7 +199,7 @@ export default async function workspace(place, params) {
     'section',
     { class: 'ws-code' },
     h('div', { class: 'ws-tabs' }, tabBar, languagePlace,
-      iconButton('open', 'Mở file (Ctrl + O)', { onclick: () => openFile() }),
+      iconButton('open', `Mở file (${shortcut('O')})`, { onclick: () => openFile() }),
       iconButton('save', 'Lưu ra file', { onclick: () => saveFile() })),
     editorPlace,
     splitter('y', app.settings.bottom, (size) => codePane.style.setProperty('--bottom', `${size}%`)),
@@ -205,11 +211,19 @@ export default async function workspace(place, params) {
   body.style.setProperty('--left', `${app.settings.left}%`);
   body.append(codePane);
 
-  const leaveHere = () => (contestKey ? (currentContest()?.key === contestKey ? go('problems') : go('contest', { key: contestKey })) : back(key === 'free' ? 'tools' : 'problems'));
+  const leaveHere = () => (contestKey ? go('contest', { key: contestKey }) : back(key === 'free' ? 'tools' : 'problems'));
+  const menuButton = iconButton('menu', '', { onclick: () => hideMenu(!isMenuHidden()) });
+  const drawMenuButton = () => {
+    const label = isMenuHidden() ? 'Hiện menu' : 'Ẩn menu';
+    menuButton.title = label;
+    menuButton.setAttribute('aria-label', label);
+    menuButton.setAttribute('aria-expanded', String(!isMenuHidden()));
+  };
+  drawMenuButton();
   fill(
     place,
     h('header', { class: 'ws-top' },
-      iconButton('back', contestKey ? 'Về danh sách đề' : 'Quay lại', { onclick: leaveHere }),
+      hasMenu ? menuButton : iconButton('back', contestKey ? 'Về cuộc thi' : 'Quay lại', { onclick: leaveHere }),
       h('strong', { class: 'ws-top__name' }, problem.contest?.name ?? problem.name),
       others,
       h('span', { class: 'ws-top__space' }),
@@ -267,7 +281,7 @@ export default async function workspace(place, params) {
     if (!choices.some(([value]) => value === open.language)) choices.push([open.language, language(open.language).name]);
     fill(languagePlace, select('Ngôn ngữ', choices, open.language, (picked) => setLanguage(open, picked)));
     submitButton.disabled = problem.can_submit === false || open.role !== 'solution';
-    submitButton.title = open.role === 'solution' ? 'Ctrl + Enter' : 'Mở tab bài làm để nộp';
+    submitButton.title = open.role === 'solution' ? shortcut('Enter') : 'Mở tab bài làm để nộp';
     if (statementPane) fill(factsPlace, facts());
   }
 
@@ -416,7 +430,7 @@ export default async function workspace(place, params) {
   }
 
   function drawReport(report, bounds) {
-    if (!report) return pane('Code in ra', h('div', { class: 'io__empty' }, trying ? 'Đang chờ…' : 'Bấm F9 để chạy thử.'));
+    if (!report) return pane('Code in ra', h('div', { class: 'io__empty' }, trying ? 'Đang chờ…' : `Bấm ${runKey()} để chạy thử.`));
     const words = [];
     if (report.end !== 'finished') words.push(explainRun(report, bounds));
     else if (report.no_file) words.push(`Code chưa ghi ra file ${files.output}.`);
@@ -597,11 +611,18 @@ export default async function workspace(place, params) {
       judgedProblem = null;
       judged = { isNew: false, submission: { id, status: 'QU', graded: false, delayed: false, tests: [], batches: [], message: '' } };
       history = null;
-      if (typeof left === 'number') toast(left ? `Bài này còn ${left} lượt nộp.` : 'Đây là lượt nộp cuối của bài này.');
+      if (typeof left === 'number') {
+        problem.submissions_left = left;
+        fill(factsPlace, facts());
+        toast(left ? `Bài này còn ${left} lượt nộp.` : 'Đây là lượt nộp cuối của bài này.');
+      }
       stopWatching = watch(id, (submission) => {
         const isDone = submission.graded || submission.delayed;
         judged = { submission, isNew: submission.graded };
-        if (isDone) history = null;
+        if (isDone) {
+          history = null;
+          drawOthers();
+        }
         drawJudge();
       }, (failure) => {
         judgedProblem = explain(failure);
@@ -705,9 +726,10 @@ export default async function workspace(place, params) {
       const { problems } = await get(`/contests/${contestKey}`);
       fill(others, (problems ?? []).map((one) => h(
         'button',
-        { type: 'button', class: `cell cell-${{ solved: 'right', tried: 'tried', new: 'idle' }[one.state]}`, title: one.name, 'aria-current': one.order === Number(order) ? 'page' : null, disabled: one.needed > 0, onclick: () => one.order !== Number(order) && go('workspace', { contest: contestKey, order: one.order }) },
+        { type: 'button', class: `cell cell-${{ solved: 'right', tried: 'tried', new: 'idle' }[one.state]}`, title: `${one.name}, ${number(one.points)} điểm${one.needed ? `, mở khi đã giải ${one.needed} bài` : ''}`, 'aria-current': one.order === Number(order) ? 'page' : null, disabled: one.needed > 0, onclick: () => one.order !== Number(order) && go('workspace', { contest: contestKey, order: one.order }) },
         one.label,
       )));
+      others.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
     } catch {
       // The way back to the contest is still there
     }
@@ -718,7 +740,7 @@ export default async function workspace(place, params) {
   const onKey = (event) => {
     if (document.querySelector('dialog[open]')) return;
     const control = event.ctrlKey || event.metaKey;
-    const act = event.key === 'F9' ? run
+    const act = event.key === 'F9' || (app.system === 'macos' && event.metaKey && event.key.toLowerCase() === 'r') ? run
       : control && event.key === 'Enter' ? submit
         : control && event.key.toLowerCase() === 's' ? () => { isTouched = true; save().then(() => toast('Đã lưu nháp')); }
           : control && event.key.toLowerCase() === 'o' ? openFile : null;
@@ -728,6 +750,8 @@ export default async function workspace(place, params) {
     act();
   };
   window.addEventListener('keydown', onKey, true);
+  bus.addEventListener('menu', drawMenuButton);
+  window.addEventListener('resize', drawMenuButton);
 
   openTab(tab());
   showPanel('tests');
@@ -736,6 +760,8 @@ export default async function workspace(place, params) {
 
   return async () => {
     window.removeEventListener('keydown', onKey, true);
+    bus.removeEventListener('menu', drawMenuButton);
+    window.removeEventListener('resize', drawMenuButton);
     clearInterval(ticking);
     stopWatching();
     trying?.stop();

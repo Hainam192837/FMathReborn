@@ -7,6 +7,8 @@
 
 mod api;
 mod compare;
+#[cfg(feature = "driver")]
+mod driver;
 mod fonts;
 mod practice;
 mod run;
@@ -310,7 +312,16 @@ fn open(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
 
 fn main() {
     system::prepare();
-    let result = tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "macos")]
+    let builder = builder.menu(system::menu).on_menu_event(|app, event| {
+        use tauri::Manager;
+
+        if event.id() == system::QUIT {
+            app.webview_windows().values().for_each(|window| drop(window.close()));
+        }
+    });
+    let result = builder
         .invoke_handler(tauri::generate_handler![
             begin,
             login,

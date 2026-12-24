@@ -4,7 +4,8 @@
  *   node tests/app.mjs PROGRAM [PICTURES]
  *
  * A WebDriver must listen on DRIVER (http://127.0.0.1:4444). It must have been started with FMATH_CODE_DATA set to an
- * empty folder and FMATH_CODE_SERVER to http://127.0.0.1:18765.
+ * empty folder and FMATH_CODE_SERVER to http://127.0.0.1:18765. Where there is no WebDriver, DRIVER=direct does without,
+ * for a program that was built with the feature "driver".
  */
 
 import assert from 'node:assert/strict';
@@ -154,19 +155,30 @@ await step('takes an exam, and sees nothing but the exam', async () => {
   await app.click('.dialog .btn', 'Vào thi');
   await app.type('.dialog input', 'mo-cua');
   await app.click('.dialog .btn', 'Vào thi');
-  await app.see('Đề bài', 'h1');
+  // Straight to the first problem, with the menu beside it
+  await app.see('Bài 1', '.ws-statement h1');
+  // On a small screen it is folded away at first
+  if (!(await app.run(() => document.querySelector('.hand').offsetWidth))) await app.click('[aria-label="Hiện menu"]');
   assert.deepEqual(await fingers(), ['Đề bài', 'Cuộc thi', 'Bài nộp', 'Xếp hạng', 'Công cụ']);
-  await app.click('.row-link', 'Bài 1');
   await editorOpen();
   await write('print(sum(map(int, input().split())))\n');
   await app.click('.btn', 'Nộp bài');
   await app.see('Bài này còn 4 lượt nộp.');
   await app.see('Đúng hết', '.verdict h2');
-  await app.click('[aria-label="Về danh sách đề"]');
-  await app.see('Đề bài', 'h1');
+  await app.see('1', '.ws-others .cell-right');
+  await app.click('.ws-others .cell', '2');
+  await app.see('Bài 2', '.ws-statement h1');
+  await editorOpen();
   await app.click('.finger', 'Bài nộp');
   await app.see('Bài 1', '.row-link');
   assert.equal(await app.run(() => document.querySelectorAll('.row-link').length), 1);
+  await app.click('.finger', 'Đề bài');
+  await app.see('Bài 2', '.ws-statement h1');
+  await editorOpen();
+  await app.click('[aria-label="Ẩn menu"]');
+  assert.equal(await app.run(() => document.querySelector('.hand').offsetWidth), 0);
+  await app.click('[aria-label="Hiện menu"]');
+  assert.equal(await app.run(() => document.querySelector('.hand').offsetWidth > 100), true);
 });
 await step('shows the scoreboard of the exam', async () => {
   await app.click('.finger', 'Xếp hạng');
@@ -178,8 +190,8 @@ await step('shows the scoreboard of the exam', async () => {
   }));
   assert.deepEqual(board, { mine: 'Học SinhBạn', first: '1000:12:40 (2)', cells: ['mark-first', 'mark-part', 'mark-none'] });
   await app.click('.mark-head button', 'Bài 1');
+  await app.see('Bài 1', '.ws-statement h1');
   await editorOpen();
-  await app.click('[aria-label="Về danh sách đề"]');
 });
 await step('leaves the exam', async () => {
   await app.click('.finger', 'Cuộc thi');
@@ -199,7 +211,7 @@ await step('shows the account with the rating', async () => {
   await app.see('Học Sinh', 'h1');
   await app.see('1.680', '.figures dd');
   await app.see('quy hoạch động', '.about-me strong');
-  assert.equal(await app.run(() => document.querySelectorAll('.chart__point').length), 4);
+  await app.until('the four contests in the chart', () => document.querySelectorAll('.chart__point').length === 4);
 });
 await step('changes the fonts', async () => {
   await app.click('.me-settings');

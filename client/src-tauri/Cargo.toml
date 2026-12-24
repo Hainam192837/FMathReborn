@@ -1,6 +1,6 @@
 [package]
 name = "fmath-code"
-version = "1.1.0"
+version = "1.1.1"
 description = "Làm bài và nộp bài trên FMath ngay từ máy tính"
 edition = "2024"
 rust-version = "1.89"
@@ -33,9 +33,15 @@ windows-sys = { version = "0.61", features = [
     "Win32_UI_WindowsAndMessaging",
 ] }
 
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-core-foundation = { version = "0.3", default-features = false, features = ["std", "CFArray", "CFCharacterSet", "CFDictionary", "CFString"] }
+objc2-core-text = { version = "0.3", default-features = false, features = ["std", "CTFont", "CTFontDescriptor", "CTFontManager", "CTFontTraits"] }
+
 [features]
 # Bật khi đóng gói: giao diện nằm luôn trong chương trình
 custom-protocol = ["tauri/custom-protocol"]
+# Chỉ để thử trên macOS, xem src/driver.rs
+driver = []
 
 [profile.dev]
 debug = 0

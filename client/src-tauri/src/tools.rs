@@ -78,6 +78,26 @@ const fn megabytes(count: u64) -> u64 {
 
 /// Folders to look in besides the PATH, where the usual installers put things.
 fn usual_folders() -> Vec<PathBuf> {
+    if cfg!(target_os = "macos") {
+        // What is started from the Dock does not get the PATH of the Terminal
+        let mut folders: Vec<PathBuf> = [
+            "/opt/homebrew/bin",
+            "/usr/local/bin",
+            "/opt/local/bin",
+            "/Library/Frameworks/Python.framework/Versions/Current/bin",
+            "/usr/local/go/bin",
+            "/opt/homebrew/opt/openjdk/bin",
+            "/usr/local/opt/openjdk/bin",
+        ]
+        .map(PathBuf::from)
+        .into();
+        folders.extend(subfolders(Path::new("/Library/Java/JavaVirtualMachines"), "", "Contents/Home/bin"));
+        if let Some(home) = env::home_dir() {
+            folders.extend([".local/bin", ".cargo/bin", "go/bin"].map(|folder| home.join(folder)));
+        }
+        folders.push("/usr/bin".into());
+        return folders;
+    }
     if !cfg!(windows) {
         let mut folders: Vec<PathBuf> =
             ["/usr/local/bin", "/usr/bin", "/usr/local/go/bin", "/snap/bin"].map(PathBuf::from).into();
@@ -209,7 +229,34 @@ pub fn meant(kind: Kind, given: &str) -> Option<PathBuf> {
     Some(path)
 }
 
+/// Programs with a number behind their name, like `g++-15`, the highest first.
+fn numbered(name: &str, folders: &[PathBuf]) -> Vec<PathBuf> {
+    let mut found: Vec<(u32, PathBuf)> = folders
+        .iter()
+        .flat_map(|folder| fs::read_dir(folder).into_iter().flatten().flatten())
+        .filter_map(|entry| {
+            let number = entry.file_name().to_str()?.strip_prefix(name)?.strip_prefix('-')?.parse().ok()?;
+            Some((number, entry.path()))
+        })
+        .collect();
+    found.sort_by_key(|(number, _)| std::cmp::Reverse(*number));
+    found.into_iter().map(|(_, path)| path).collect()
+}
+
+/// In /usr/bin of macOS there are only stand-ins for compilers. Until the tools of Apple are installed, each of them
+/// opens a dialog when it is started, so they must not even be asked for their version.
+fn has_apple_tools() -> bool {
+    Command::new("/usr/bin/xcode-select").arg("-p").output().is_ok_and(|output| output.status.success())
+}
+
 fn find(kind: Kind, folders: &[PathBuf]) -> Option<Tool> {
+    // On macOS `g++` is another name for clang. The real one, which the judge has too, is called `g++-15` or so.
+    if cfg!(target_os = "macos") && matches!(kind, Kind::Cpp | Kind::C) {
+        let real = numbered(kind.programs()[0], folders);
+        if let Some(tool) = real.iter().find_map(|path| check(kind, path, false)) {
+            return Some(tool);
+        }
+    }
     kind.programs().iter().find_map(|name| {
         folders
             .iter()
@@ -225,6 +272,9 @@ pub fn find_all(chosen: &BTreeMap<Kind, PathBuf>) -> Tools {
     folders.extend(usual_folders());
     let mut seen = std::collections::HashSet::new();
     folders.retain(|folder| folder.is_absolute() && seen.insert(folder.clone()));
+    if cfg!(target_os = "macos") && !has_apple_tools() {
+        folders.retain(|folder| folder != Path::new("/usr/bin"));
+    }
 
     std::thread::scope(|scope| {
         let searches = Kind::ALL.map(|kind| {
@@ -433,6 +483,21 @@ pub fn build(
                 // One file that runs anywhere, with room for deep recursion
                 arguments.extend(["-static", "-Wl,--stack,268435456"].map(str::to_owned));
             }
+            if cfg!(target_os = "macos") {
+                arguments.push("-Wl,-stack_size,0x10000000".to_owned());
+                if kind == Kind::Cpp {
+                    // Looked at last, for compilers that have no bits/stdc++.h
+                    arguments.extend(["-idirafter", "more"].map(str::to_owned));
+                }
+                if cfg!(target_arch = "aarch64") {
+                    // Apple's processors go on after a division by zero, with a zero. The judge does not.
+                    let trap = match tool.version.contains("clang") {
+                        true => "-fsanitize-trap=integer-divide-by-zero",
+                        false => "-fsanitize-undefined-trap-on-error",
+                    };
+                    arguments.extend(["-fsanitize=integer-divide-by-zero", trap].map(str::to_owned));
+                }
+            }
             arguments.push("-lm".to_owned());
             (file.to_owned(), arguments)
         }
@@ -479,6 +544,10 @@ pub fn build(
     let _ = fs::remove_dir_all(&folder);
     fs::create_dir_all(&folder)?;
     fs::write(folder.join(&file), source)?;
+    if cfg!(target_os = "macos") && kind == Kind::Cpp {
+        fs::create_dir_all(folder.join("more/bits"))?;
+        fs::write(folder.join("more/bits/stdc++.h"), include_str!("stdcpp.h"))?;
+    }
     if !arguments.is_empty() {
         let mut command = Command::new(&tool.path);
         command.args(&arguments).current_dir(&folder);
@@ -524,6 +593,18 @@ mod tests {
         assert_eq!(standard_for("g++.exe (Rev3, Built by MSYS2 project) 9.3.0", "c++20"), "c++2a");
         assert_eq!(standard_for("g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0", "c++20"), "c++20");
         assert_eq!(standard_for("no version at all", "c++20"), "c++20");
+    }
+
+    #[test]
+    fn the_highest_number_comes_first() {
+        let folder = env::temp_dir().join(format!("fmath-numbered-{}", std::process::id()));
+        fs::create_dir_all(&folder).expect("creates");
+        for name in ["g++-9", "g++-15", "g++-14", "g++", "g++-mp", "gcc-16"] {
+            fs::write(folder.join(name), "").expect("writes");
+        }
+        let expected = ["g++-15", "g++-14", "g++-9"].map(|name| folder.join(name));
+        assert_eq!(numbered("g++", &[folder.join("none"), folder.clone()]), expected);
+        fs::remove_dir_all(folder).expect("removes");
     }
 
     #[test]

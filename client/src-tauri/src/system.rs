@@ -11,6 +11,7 @@ use serde::Serialize;
 use tauri::{Manager, Url, WebviewWindow};
 
 const LARGEST_SOURCE: u64 = 1 << 20;
+#[cfg(not(target_os = "macos"))]
 const SOURCES: [&str; 14] = ["cpp", "cc", "cxx", "c", "h", "py", "pas", "pp", "java", "go", "rs", "kt", "txt", "inp"];
 
 #[derive(Serialize)]
@@ -41,13 +42,11 @@ async fn ask(
 
 pub async fn open_source(window: &WebviewWindow) -> Result<Option<SourceFile>, String> {
     let path = ask(window, |dialog| {
-        Box::pin(
-            dialog
-                .set_title("Mở file code")
-                .add_filter("Mã nguồn", &SOURCES)
-                .add_filter("Mọi file", &["*"])
-                .pick_file(),
-        )
+        let dialog = dialog.set_title("Mở file code");
+        // The dialog of macOS has no list of filters: it would only refuse the other files
+        #[cfg(not(target_os = "macos"))]
+        let dialog = dialog.add_filter("Mã nguồn", &SOURCES).add_filter("Mọi file", &["*"]);
+        Box::pin(dialog.pick_file())
     })
     .await?;
     path.map(|path| read_source(&path)).transpose()
@@ -95,7 +94,8 @@ pub fn open_link(address: &str, server: &str) -> Result<(), String> {
 
 #[cfg(not(windows))]
 fn open_in_browser(address: &str) -> Result<(), String> {
-    let mut opener = std::process::Command::new("xdg-open").arg(address).spawn().map_err(|error| error.to_string())?;
+    let program = if cfg!(target_os = "macos") { "/usr/bin/open" } else { "xdg-open" };
+    let mut opener = std::process::Command::new(program).arg(address).spawn().map_err(|error| error.to_string())?;
     std::thread::spawn(move || opener.wait());
     Ok(())
 }
@@ -125,6 +125,54 @@ pub fn prepare() {
     }
 }
 
+#[cfg(target_os = "macos")]
+pub fn prepare() {}
+
+/// macOS has one menu for all of a program. Without the part for editing, ⌘C and ⌘V do nothing.
+#[cfg(target_os = "macos")]
+pub fn menu(app: &tauri::AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
+    use tauri::menu::{AboutMetadata, MenuBuilder, MenuItem, PredefinedMenuItem as Item, SubmenuBuilder};
+
+    let name = "FMath Code";
+    let about = AboutMetadata {
+        name: Some(name.into()),
+        version: Some(env!("CARGO_PKG_VERSION").into()),
+        ..Default::default()
+    };
+    // Not the usual item, because that one ends the program before the page can save the drafts
+    let quit = MenuItem::with_id(app, QUIT, format!("Thoát {name}"), true, Some("Cmd+Q"))?;
+    let program = SubmenuBuilder::new(app, name)
+        .item(&Item::about(app, Some(&format!("Giới thiệu {name}")), Some(about))?)
+        .separator()
+        .item(&Item::hide(app, Some(&format!("Ẩn {name}")))?)
+        .item(&Item::hide_others(app, Some("Ẩn các chương trình khác"))?)
+        .item(&Item::show_all(app, Some("Hiện tất cả"))?)
+        .separator()
+        .item(&quit)
+        .build()?;
+    let edit = SubmenuBuilder::new(app, "Sửa")
+        .item(&Item::undo(app, Some("Hoàn tác"))?)
+        .item(&Item::redo(app, Some("Làm lại"))?)
+        .separator()
+        .item(&Item::cut(app, Some("Cắt"))?)
+        .item(&Item::copy(app, Some("Chép"))?)
+        .item(&Item::paste(app, Some("Dán"))?)
+        .item(&Item::select_all(app, Some("Chọn tất cả"))?)
+        .build()?;
+    let window = SubmenuBuilder::new(app, "Cửa sổ")
+        .item(&Item::minimize(app, Some("Thu nhỏ"))?)
+        .item(&Item::maximize(app, Some("Phóng to"))?)
+        .item(&Item::fullscreen(app, Some("Toàn màn hình"))?)
+        .separator()
+        .item(&Item::close_window(app, Some("Đóng"))?)
+        .build()?;
+    MenuBuilder::new(app).items(&[&program, &edit, &window]).build()
+}
+
+/// The item of the menu above that closes the window, as its button does.
+#[cfg(target_os = "macos")]
+pub const QUIT: &str = "quit";
+
 #[cfg(windows)]
 pub fn prepare() {
     use windows_sys::Win32::System::Diagnostics::Debug::{
@@ -138,6 +186,8 @@ pub fn prepare() {
 pub fn cannot_start(reason: &str) {
     let advice = if cfg!(windows) {
         "FMath Code cần Microsoft Edge WebView2. Hãy cài lại FMath Code hoặc cài WebView2 rồi mở lại."
+    } else if cfg!(target_os = "macos") {
+        "Hãy tải lại FMath Code rồi kéo vào thư mục Applications."
     } else {
         "Hãy cài lại gói fmath-code rồi mở lại."
     };

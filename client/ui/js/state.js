@@ -19,6 +19,8 @@ export const DEFAULTS = {
   /** Sizes of the panes, in percent. */
   left: 44,
   bottom: 42,
+  /** Whether the menu is folded away beside a problem of a contest. Until it is chosen, the window decides. */
+  hideMenu: null,
 };
 
 export const app = {
@@ -34,7 +36,7 @@ export const app = {
   shift: 0,
 };
 
-/** Says "signed-out", "network" (after app.offline changed) and "person" (after app.start changed). */
+/** Says "signed-out", "network" (after app.offline changed), "person" (after app.start changed) and "menu". */
 export const bus = new EventTarget();
 const say = (name) => bus.dispatchEvent(new Event(name));
 
@@ -48,6 +50,18 @@ export function change(settings) {
   Object.assign(app.settings, settings);
   clearTimeout(saving);
   saving = setTimeout(() => native.saveSettings(app.settings).catch(() => {}), 300);
+}
+
+/** A shortcut the way the keyboard of this computer has it. */
+export const shortcut = (key) => (app.system === 'macos' ? `⌘ + ${key}` : `Ctrl + ${key}`);
+/** On a Mac, F9 needs a second key and often does something else. */
+export const runKey = () => (app.system === 'macos' ? shortcut('R') : 'F9');
+
+export const isMenuHidden = () => app.settings.hideMenu ?? window.innerWidth < 1200;
+
+export function hideMenu(hideMenu) {
+  change({ hideMenu });
+  say('menu');
 }
 
 export const serverNow = () => Date.now() + app.shift;

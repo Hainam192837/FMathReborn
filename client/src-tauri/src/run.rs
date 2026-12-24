@@ -14,6 +14,7 @@ use std::{
 
 use serde::Serialize;
 
+#[derive(Clone, Copy)]
 pub struct Limits {
     pub cpu: Duration,
     /// For programs that wait instead of working.
@@ -41,7 +42,7 @@ pub enum End {
 pub enum Cause {
     BadAddress,
     Arithmetic,
-    /// Linux does not tell this apart from `BadAddress`.
+    /// Only Windows tells this apart from `BadAddress`.
     #[cfg_attr(not(windows), expect(dead_code))]
     StackOverflow,
     Aborted,
@@ -182,16 +183,21 @@ pub fn run(mut command: Command, input: Arc<[u8]>, limits: &Limits, stop: &Atomi
     })
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(unix)]
 mod system {
     use std::{
-        fs, io,
+        io,
         os::unix::process::CommandExt,
         process::{Child, Command},
         time::Duration,
     };
 
     use super::{Cause, Exit, Limits, Usage};
+
+    #[cfg(target_os = "linux")]
+    type Resource = libc::__rlimit_resource_t;
+    #[cfg(not(target_os = "linux"))]
+    type Resource = libc::c_int;
 
     pub struct Process {
         pub child: Child,
@@ -203,44 +209,115 @@ mod system {
         done: bool,
     }
 
-    fn limit(resource: libc::__rlimit_resource_t, soft: u64, hard: u64) {
+    fn limit(resource: Resource, soft: u64, hard: u64) {
         let limit = libc::rlimit { rlim_cur: soft, rlim_max: hard };
         // SAFETY: setrlimit only reads the struct
         unsafe { libc::setrlimit(resource, &limit) };
-    }
-
-    /// A line such as "VmHWM:     1234 kB" from /proc/…/status, in bytes.
-    fn status_field(path: &str, name: &str) -> Option<u64> {
-        let status = fs::read_to_string(path).ok()?;
-        let line = status.lines().find_map(|line| line.strip_prefix(name))?;
-        line.split_whitespace().next()?.parse::<u64>().ok().map(|kilobytes| kilobytes * 1024)
-    }
-
-    /// Time used by the process and by its children that have ended.
-    fn cpu_time(id: libc::pid_t) -> Option<Duration> {
-        let stat = fs::read_to_string(format!("/proc/{id}/stat")).ok()?;
-        // The name in brackets may contain spaces, so start after it
-        let fields: Vec<&str> = stat[stat.rfind(')')? + 1..].split_whitespace().collect();
-        let ticks: u64 = fields.get(11..15)?.iter().filter_map(|field| field.parse::<u64>().ok()).sum();
-        // SAFETY: sysconf has no preconditions
-        let per_second = unsafe { libc::sysconf(libc::_SC_CLK_TCK) }.max(1) as u64;
-        Some(Duration::from_millis(ticks * 1000 / per_second))
     }
 
     fn duration(time: libc::timeval) -> Duration {
         Duration::new(time.tv_sec.max(0) as u64, time.tv_usec.max(0) as u32 * 1000)
     }
 
+    /// Linux tells in /proc what a process uses.
+    #[cfg(target_os = "linux")]
+    mod kernel {
+        use std::{fs, time::Duration};
+
+        /// What `ru_maxrss` counts in.
+        pub const RECORD_UNIT: u64 = 1024;
+
+        /// Ends the process with this program, however that ends. May be called between fork and exec.
+        pub fn end_with_parent(_: &super::Limits) {
+            // SAFETY: only sets a flag of this process
+            unsafe { libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGKILL) };
+        }
+
+        /// A line such as "VmHWM:     1234 kB" from /proc/…/status, in bytes.
+        fn status_field(path: &str, name: &str) -> Option<u64> {
+            let status = fs::read_to_string(path).ok()?;
+            let line = status.lines().find_map(|line| line.strip_prefix(name))?;
+            line.split_whitespace().next()?.parse::<u64>().ok().map(|kilobytes| kilobytes * 1024)
+        }
+
+        /// The memory of this program that a new process starts with.
+        pub fn inherited() -> u64 {
+            status_field("/proc/self/status", "VmHWM:").unwrap_or(0)
+        }
+
+        /// The most memory held so far, in bytes.
+        pub fn memory(id: libc::pid_t) -> Option<u64> {
+            status_field(&format!("/proc/{id}/status"), "VmHWM:")
+        }
+
+        /// Time used by the process and by its children that have ended.
+        pub fn cpu_time(id: libc::pid_t) -> Option<Duration> {
+            let stat = fs::read_to_string(format!("/proc/{id}/stat")).ok()?;
+            // The name in brackets may contain spaces, so start after it
+            let fields: Vec<&str> = stat[stat.rfind(')')? + 1..].split_whitespace().collect();
+            let ticks: u64 = fields.get(11..15)?.iter().filter_map(|field| field.parse::<u64>().ok()).sum();
+            // SAFETY: sysconf has no preconditions
+            let per_second = unsafe { libc::sysconf(libc::_SC_CLK_TCK) }.max(1) as u64;
+            Some(Duration::from_millis(ticks * 1000 / per_second))
+        }
+    }
+
+    /// macOS has a call for it.
+    #[cfg(target_os = "macos")]
+    mod kernel {
+        use std::{mem::zeroed, time::Duration};
+
+        pub const RECORD_UNIT: u64 = 1;
+
+        /// There is no such thing here, so the process gets an alarm that ends it a little after its time.
+        pub fn end_with_parent(limits: &super::Limits) {
+            // SAFETY: only sets the alarm of this process
+            unsafe { libc::alarm(limits.wall.as_secs() as libc::c_uint + 5) };
+        }
+
+        pub fn inherited() -> u64 {
+            0
+        }
+
+        fn record(id: libc::pid_t) -> Option<libc::rusage_info_v4> {
+            // SAFETY: plain data, filled in by the call, which is told what kind it is
+            unsafe {
+                let mut record: libc::rusage_info_v4 = zeroed();
+                let result = libc::proc_pid_rusage(id, libc::RUSAGE_INFO_V4, (&raw mut record).cast());
+                (result == 0).then_some(record)
+            }
+        }
+
+        pub fn memory(id: libc::pid_t) -> Option<u64> {
+            record(id).map(|record| record.ri_lifetime_max_phys_footprint)
+        }
+
+        /// The kernel counts in ticks, and those of Apple's own processors are not nanoseconds.
+        #[expect(deprecated, reason = "one call is not worth another crate")]
+        pub fn cpu_time(id: libc::pid_t) -> Option<Duration> {
+            let record = record(id)?;
+            let ticks = u128::from(record.ri_user_time + record.ri_system_time);
+            // SAFETY: plain data, filled in by the call
+            let base = unsafe {
+                let mut base: libc::mach_timebase_info = zeroed();
+                libc::mach_timebase_info(&mut base);
+                base
+            };
+            let nanoseconds = ticks * u128::from(base.numer) / u128::from(base.denom.max(1));
+            Some(Duration::from_nanos(nanoseconds as u64))
+        }
+    }
+
     impl Process {
         pub fn start(mut command: Command, limits: &Limits) -> io::Result<Self> {
+            let limits = *limits;
             let seconds = limits.cpu.as_secs() + 2;
             // SAFETY: only calls that are allowed between fork and exec
             unsafe {
                 command.pre_exec(move || {
                     // A group of its own, so that all it starts can be ended together
                     libc::setpgid(0, 0);
-                    // Ends with this program, however that ends
-                    libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGKILL);
+                    kernel::end_with_parent(&limits);
                     limit(libc::RLIMIT_CPU, seconds, seconds + 1);
                     limit(libc::RLIMIT_CORE, 0, 0);
                     limit(libc::RLIMIT_FSIZE, 256 << 20, 256 << 20);
@@ -252,17 +329,17 @@ mod system {
                     Ok(())
                 });
             }
-            let inherited = status_field("/proc/self/status", "VmHWM:").unwrap_or(0);
+            let inherited = kernel::inherited();
             let child = command.spawn()?;
             let id = child.id() as libc::pid_t;
             Ok(Self { child, id, peak: 0, inherited, done: false })
         }
 
         pub fn usage(&mut self) -> Usage {
-            if let Some(memory) = status_field(&format!("/proc/{}/status", self.id), "VmHWM:") {
+            if let Some(memory) = kernel::memory(self.id) {
                 self.peak = self.peak.max(memory);
             }
-            Usage { cpu: cpu_time(self.id).unwrap_or_default(), memory: self.peak }
+            Usage { cpu: kernel::cpu_time(self.id).unwrap_or_default(), memory: self.peak }
         }
 
         fn collect(&mut self, options: libc::c_int) -> io::Result<Option<Exit>> {
@@ -283,13 +360,15 @@ mod system {
                 }
             }
             self.done = true;
-            let recorded = usage.ru_maxrss.max(0) as u64 * 1024;
+            let recorded = usage.ru_maxrss.max(0) as u64 * kernel::RECORD_UNIT;
             let memory = if recorded > self.inherited { recorded } else { self.peak };
             let (code, cause) = if libc::WIFSIGNALED(status) {
                 let signal = libc::WTERMSIG(status);
                 let cause = match signal {
                     libc::SIGSEGV | libc::SIGBUS => Cause::BadAddress,
                     libc::SIGFPE => Cause::Arithmetic,
+                    // See the options for Apple's processors in tools.rs
+                    libc::SIGTRAP if cfg!(target_os = "macos") => Cause::Arithmetic,
                     libc::SIGABRT => Cause::Aborted,
                     _ => Cause::Other,
                 };

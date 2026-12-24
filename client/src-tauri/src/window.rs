@@ -60,6 +60,9 @@ pub fn open(app: &AppHandle, store: Arc<Store>) -> tauri::Result<()> {
         .disable_drag_drop_handler()
         .build()?;
 
+    #[cfg(feature = "driver")]
+    crate::driver::listen(window.clone());
+
     let (closing, main, memories) = (AtomicBool::new(false), window.clone(), store.clone());
     window.on_window_event(move |event| {
         let WindowEvent::CloseRequested { api, .. } = event else { return };

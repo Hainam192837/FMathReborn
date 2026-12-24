@@ -1,42 +1,54 @@
-/** The menu's first page during a contest: the problems of that contest, and nothing else. */
+/** The menu's first place during a contest. It opens a problem straight away: the others are one click from there. */
 
-import { button, h } from '../dom.js';
+import { button, fill, h } from '../dom.js';
 import { native } from '../native.js';
 import { go } from '../router.js';
 import { app, currentContest } from '../state.js';
-import { contestTimer, drawProblems, loadCurrent } from './contest-parts.js';
-import { show } from './parts.js';
+import { explain } from '../words.js';
+import { contestTimer, loadCurrent } from './contest-parts.js';
+import { empty, show } from './parts.js';
+
+/** The problem that was open last in this run of the program: {contest, order}. */
+let last = null;
+export const remember = (contest, order) => { last = { contest, order: Number(order) }; };
 
 export default async function contestProblems(place) {
+  const { key } = currentContest();
+  const open = (order) => go('workspace', { contest: key, order }, { replace: true });
+  if (last?.contest === key) {
+    await open(last.order);
+    return undefined;
+  }
+
   let timer = null;
   const load = () => show(place, loadCurrent, draw);
 
   async function draw(data) {
     timer?.stop();
     if (!data) return;
+    const problem = await choose(data);
+    if (problem) {
+      await open(problem.order);
+      return;
+    }
+    // Only before the start, or when nothing can be opened
     const { start, end } = data.participation;
     timer = contestTimer(Date.parse(start), Date.parse(end), load);
-    const last = await lastOpened(data);
-    const solved = data.problems?.filter((problem) => problem.state === 'solved').length ?? 0;
-    const list = h('div');
-    place.append(
-      h('header', { class: 'title title-contest' },
-        h('div', {}, h('h1', {}, 'Đề bài'), h('p', { class: 'title__note' }, data.problems ? `${data.name}. Đã giải ${solved} trên ${data.problems.length} bài.` : data.name)),
-        timer.node,
-        last && button(`Làm tiếp ${last.name}`, { kind: 'main', onclick: () => go('workspace', { contest: data.key, order: last.order }) })),
-      list,
-    );
-    drawProblems(list, data);
+    const body = h('div', { class: 'sheet' });
+    place.append(h('header', { class: 'title title-contest' }, h('div', {}, h('h1', {}, 'Đề bài'), h('p', { class: 'title__note' }, data.name)), timer.node), body);
+    const [first] = data.problems ?? [];
+    fill(body, empty(!data.problems ? 'Đề sẽ mở khi cuộc thi bắt đầu.' : first ? explain({ code: 'locked', needed: first.needed }) : 'Cuộc thi này chưa có bài nào.', button('Làm mới', { onclick: load }, 'again')));
   }
 
   await load();
   return () => timer?.stop();
 }
 
-/** The problem of this contest that was worked on last, if it is not solved yet. */
-async function lastOpened(data) {
-  const { key } = currentContest() ?? {};
+/** Where the person left off, or else the first problem that is still to be solved. */
+async function choose({ key, problems }) {
+  const open = (problems ?? []).filter((problem) => !problem.needed);
+  const toDo = open.filter((problem) => problem.state !== 'solved');
   const drafts = app.username ? (await native.take('drafts', 'recent').catch(() => null)) ?? [] : [];
   const draft = drafts.find(({ params }) => params?.contest === key);
-  return data.problems?.find((problem) => problem.order === Number(draft?.params.order) && problem.state !== 'solved' && !problem.needed) ?? null;
+  return toDo.find((problem) => problem.order === Number(draft?.params.order)) ?? toDo[0] ?? open[0] ?? null;
 }
