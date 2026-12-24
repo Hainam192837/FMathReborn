@@ -19,6 +19,12 @@ class ClientAppTestCase(TestCase):
             self.assertContains(response, f'id="{system}"')
         self.assertContains(response, f"Bản {client_app.LATEST}, cho")
 
+    def test_the_menu_leads_to_the_page(self):
+        link = f'<a class="site-bar__link" href="{reverse("download")}"'
+        self.assertContains(self.client.get(reverse("about")), link, count=1)
+        page = self.client.get(reverse("download")).content.decode()
+        self.assertRegex(page, re.escape(link) + r'[^>]*aria-current="page"')
+
     def test_the_workflow_makes_files_with_these_names(self):
         workflow = (settings.BASE_DIR / ".github" / "workflows" / "client.yml").read_text()
         for end in client_app.FILES.values():

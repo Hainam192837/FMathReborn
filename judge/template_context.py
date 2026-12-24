@@ -63,6 +63,7 @@ def __nav_tab(request):
         ("organization", reverse("organization_list"), _("Organizations")),
         ("contest", reverse("contest_list"), _("Contests")),
         ("about", reverse("about"), _("About")),
+        ("download", reverse("download"), _("Download FMath Code")),
     ]
     # result = list(NavigationBar.objects.extra(where=['%s REGEXP BINARY regex'], params=[path])[:1])
     # return result[0].get_ancestors(include_self=True).values_list('key', flat=True) if result else []

@@ -30,6 +30,7 @@ def download(request):
         "about/download.html",
         {
             "title": _("Download FMath Code"),
+            "nav_tag": "download",
             "meta_description": "Tải FMath Code cho Windows, macOS và Ubuntu: đọc đề, viết code, chạy thử và nộp bài.",
             "client_version": client_app.LATEST,
             "releases": client_app.RELEASES,

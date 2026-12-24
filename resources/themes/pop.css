@@ -124,7 +124,7 @@
     .site-bar__link {
       border: 2px solid transparent;
       border-radius: var(--radius-lg);
-      @apply px-3 py-1.5 font-semibold;
+      @apply px-2 py-1.5 font-semibold xl:px-3;
     }
 
     .site-bar__link:hover {
