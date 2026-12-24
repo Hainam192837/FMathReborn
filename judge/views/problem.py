@@ -12,7 +12,6 @@ from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMix
 from django.core.exceptions import ObjectDoesNotExist, PermissionDenied
 from django.db import transaction
 from django.db.models import F, Prefetch, Q
-from django.db.utils import ProgrammingError
 from django.http import Http404, HttpResponse, HttpResponseBadRequest, HttpResponseForbidden, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.template.loader import get_template
@@ -455,14 +454,14 @@ class ProblemList(QueryStringSortMixin, TitleMixin, SolvedProblemMixin, SafeList
         if "search" in self.request.GET:
             self.search_query = query = " ".join(self.request.GET.getlist("search")).strip()
             if query:
+                matches = (
+                    Q(code__icontains=query)
+                    | Q(name__icontains=query)
+                    | Q(translations__name__icontains=query, translations__language=self.request.LANGUAGE_CODE)
+                )
                 if settings.ENABLE_FTS and self.full_text:
-                    queryset = queryset.search(query, queryset.BOOLEAN).extra(order_by=["-relevance"])
-                else:
-                    queryset = queryset.filter(
-                        Q(code__icontains=query)
-                        | Q(name__icontains=query)
-                        | Q(translations__name__icontains=query, translations__language=self.request.LANGUAGE_CODE)
-                    )
+                    matches |= Q(description__icontains=query)
+                queryset = queryset.filter(matches)
         # self.prepoint_queryset = queryset
         # if self.point_start is not None:
         #     queryset = queryset.filter(points__gte=self.point_start)
@@ -540,11 +539,7 @@ class ProblemList(QueryStringSortMixin, TitleMixin, SolvedProblemMixin, SafeList
 
     def get(self, request, *args, **kwargs):
         self.setup_problem_list(request)
-
-        try:
-            return super(ProblemList, self).get(request, *args, **kwargs)
-        except ProgrammingError as e:
-            return generic_message(request, "FTS syntax error", e.args[1], status=400)
+        return super(ProblemList, self).get(request, *args, **kwargs)
 
     def post(self, request, *args, **kwargs):
         to_update = ("hide_solved", "full_text")

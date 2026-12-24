@@ -1,5 +1,3 @@
-from django.db import OperationalError
-from django.db.models import Q
 from ninja import Query, Router, Schema
 from ninja.errors import HttpError
 
@@ -19,20 +17,6 @@ class ProblemListFilters(Schema):
     type: str | None = None
     page: int = 1
     page_size: int = 20
-
-
-def apply_problem_search(queryset, query: str):
-    try:
-        searched = queryset.search(query)
-        # Force a cheap query so missing FULLTEXT indexes fail here and can fall back.
-        searched.exists()
-        return searched
-    except OperationalError as exc:
-        if "FULLTEXT index" not in str(exc):
-            raise
-        return queryset.filter(
-            Q(code__icontains=query) | Q(name__icontains=query) | Q(description__icontains=query)
-        )
 
 
 @router.get("/problems", response=list[ProblemListItemSchema])
@@ -57,7 +41,7 @@ def list_problems(request, filters: Query[ProblemListFilters]):
     if filters.search:
         query = filters.search.strip()
         if query:
-            queryset = apply_problem_search(queryset, query)
+            queryset = queryset.search(query)
 
     start = max(filters.page - 1, 0) * filters.page_size
     end = start + filters.page_size

@@ -15,7 +15,6 @@ from django.utils.functional import cached_property
 from django.utils.text import Truncator
 from django.utils.translation import gettext_lazy as _
 
-from judge.fulltext import SearchQuerySet
 from judge.models.profile import Organization, Profile
 from judge.models.runtime import Language
 from judge.user_translations import gettext as user_gettext
@@ -121,9 +120,11 @@ class License(models.Model):
         ordering = ("key",)
 
 
-class TranslatedProblemQuerySet(SearchQuerySet):
-    def __init__(self, **kwargs):
-        super(TranslatedProblemQuerySet, self).__init__(("code", "name", "description"), **kwargs)
+class TranslatedProblemQuerySet(models.QuerySet):
+    def search(self, query):
+        # Plain substring matching rather than MATCH ... AGAINST: that needs a FULLTEXT index which no migration
+        # creates, and InnoDB leaves words under three letters ("số", "bò") out of such an index.
+        return self.filter(Q(code__icontains=query) | Q(name__icontains=query) | Q(description__icontains=query))
 
     def add_i18n_name(self, language):
         return self.annotate(
