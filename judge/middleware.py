@@ -6,6 +6,7 @@ from django.conf import settings
 from django.contrib.sessions.models import Session
 from django.http import Http404, HttpResponseRedirect, JsonResponse
 from django.urls import Resolver404, resolve, reverse
+from django.utils.crypto import get_random_string
 from django_redis import get_redis_connection
 
 logger = logging.getLogger("judge.request")
@@ -298,3 +299,27 @@ class ContestMiddleware(object):
             request.in_contest = False
             request.participation = None
         return self.get_response(request)
+
+
+class FreshPageAfterPostMiddleware:
+    """
+    Pages are cached per visitor for CACHE_MIDDLEWARE_SECONDS, so someone who saves a form and is sent back to a page
+    they have just seen would get the copy from before the save. The cache key contains the cookies: a new short-lived
+    cookie after each POST is enough to get a fresh page, and it expires together with the old copy.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        if request.method == "POST" and response.status_code < 400:
+            response.set_cookie(
+                "fresh",
+                get_random_string(8),
+                max_age=settings.CACHE_MIDDLEWARE_SECONDS,
+                httponly=True,
+                samesite="Lax",
+                secure=settings.SESSION_COOKIE_SECURE,
+            )
+        return response

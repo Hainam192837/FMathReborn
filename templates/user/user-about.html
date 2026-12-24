@@ -8,135 +8,104 @@
 {% endblock %}
 
 {% block user_content %}
-    <div class="rounded-[1.25rem] border border-slate-300/50 bg-linear-to-b from-white to-slate-50 p-4 shadow-[0_18px_42px_rgba(15,23,42,0.06)] sm:p-6">
-        <div class="content-description grid gap-6">
+<div class="flex flex-col gap-12">
+    <section>
+        <h2 class="section-heading">{{ _('About') }}</h2>
+        {% if user.about %}
+            <div class="custom-typography mt-2">
+                {% cache 86400 'user_about' user.id MATH_ENGINE %}
+                    {{ user.about|markdown('self-description', MATH_ENGINE)|reference|str|safe }}
+                {% endcache %}
+            </div>
+        {% elif user.user == request.user %}
+            <p class="mt-2 text-app-text-secondary dark:text-app-dark-text-secondary">{{ _('Nothing here yet.') }} <a class="text-link" href="{{ url('user_edit_profile') }}">{{ _('Write a few lines about yourself') }}</a></p>
+        {% else %}
+            <p class="mt-2 text-app-text-secondary dark:text-app-dark-text-secondary">{{ _('This user has not shared any information.') }}</p>
+        {% endif %}
         {% with orgs=user.organizations.all() %}
             {% if orgs %}
-                <section class="rounded-[1.15rem] border border-slate-300/40 bg-white/90 p-4 sm:p-6">
-                    <h4 class="mb-4 text-2xl font-bold leading-tight text-slate-900">{{ _('From') }}</h4>
-                    <div class="flex flex-wrap items-center gap-3">
-                        {% for org in orgs -%}
-                            <a href="{{ org.get_absolute_url() }}" class="inline-flex items-center rounded-full bg-blue-50 px-3.5 py-2 font-bold text-blue-700">{{ org.name }}</a>
-                        {%- endfor %}
-                    </div>
-                </section>
+                <p class="mt-4 text-app-text-secondary dark:text-app-dark-text-secondary">{{ _('Member of') }}
+                    {% for org in orgs -%}
+                        <a href="{{ org.get_absolute_url() }}" class="text-link">{{ org.name }}</a>{% if not loop.last %}, {% endif %}
+                    {%- endfor %}
+                </p>
             {% endif %}
         {% endwith %}
-        {% if perms.judge.change_profile %}
-            {% with notes=user.notes %}
-                {% if notes %}
-                    <section class="rounded-[1.15rem] border border-slate-300/40 bg-white/90 p-4 sm:p-6">
-                        <h4 class="mb-4 text-2xl font-bold leading-tight text-slate-900">{{ _('Admin Notes') }}</h4>
-                        <pre>{{ notes }}</pre>
-                    </section>
-                {% endif %}
-            {% endwith %}
-        {% endif%}
+    </section>
 
-        {% if user.about %}
-            <section class="rounded-[1.15rem] border border-slate-300/40 bg-white/90 p-4 sm:p-6">
-                <h4 class="mb-4 text-2xl font-bold leading-tight text-slate-900">{{ _('About') }}</h4>
-                <div class="prose max-w-none">
-                    {% cache 86400 'user_about' user.id MATH_ENGINE %}
-                        {{ user.about|markdown('self-description', MATH_ENGINE)|reference|str|safe }}
-                    {% endcache %}
-                </div>
-            </section>
-        {% else %}
-            <div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-4 text-slate-500">
-                <i>
-                    {% if user.user == request.user %}
-                        {{ _('You have not shared any information.') }}
-                    {% else %}
-                        {{ _('This user has not shared any information.') }}
-                    {% endif %}
-                </i>
+    {% if perms.judge.change_profile and user.notes %}
+    <section>
+        <h2 class="section-heading">{{ _('Admin Notes') }}</h2>
+        <pre class="code-block mt-3">{{ user.notes }}</pre>
+    </section>
+    {% endif %}
+
+    <section>
+        <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+            <h2 id="submission-activity-header" class="section-heading"></h2>
+            <div id="submission-activity-actions" class="flex items-center gap-1 font-semibold">
+                <a href="#" id="prev-year-action" class="icon-btn" aria-label="{{ _('Previous year') }}"><i class="fa-solid fa-chevron-left text-sm"></i></a>
+                <span id="year"></span>
+                <a href="#" id="next-year-action" class="icon-btn" aria-label="{{ _('Next year') }}"><i class="fa-solid fa-chevron-right text-sm"></i></a>
             </div>
-        {% endif %}
-
-        <section class="rounded-[1.15rem] border border-slate-300/40 bg-white/90 p-4 sm:p-6">
-            <h4 id="submission-activity-header" class="mb-4 text-xl font-bold leading-tight text-slate-900"></h4>
-            <div id="submission-activity" style="display: none;">
-                <div id="submission-activity-actions" class="flex items-center justify-center gap-4 mb-3 text-2xl font-semibold">
-                    <a href="javascript:void(0)" id="prev-year-action">&laquo;</a>
-                    &nbsp;<span id="year"></span>&nbsp;
-                    <a href="javascript:void(0)" id="next-year-action">&raquo;</a>
-                </div>
-                <div id="submission-activity-display" class="overflow-x-auto rounded-xl border border-slate-300/50 bg-white p-4">
-                    <table id="submission-activity-table" class="w-full border-separate [border-spacing:.3rem]">
-                        <tr id="submission-0">
-                            <th class="text-sm font-extralight text-[#444] w-1/12">
-                                {{ _('Sun') }}
-                            </th>
-                        </tr>
-                        <tr id="submission-1">
-                            <th class="text-sm font-extralight text-[#444] w-1/12">
-                                {{ _('Mon') }}
-                            </th>
-                        </tr>
-                        <tr id="submission-2">
-                            <th class="text-sm font-extralight text-[#444] w-1/12">
-                                {{ _('Tues') }}
-                            </th>
-                        </tr>
-                        <tr id="submission-3">
-                            <th class="text-sm font-extralight text-[#444] w-1/12">
-                                {{ _('Wed') }}
-                            </th>
-                        </tr>
-                        <tr id="submission-4">
-                            <th class="text-sm font-extralight text-[#444] w-1/12">
-                                {{ _('Thurs') }}
-                            </th>
-                        </tr>
-                        <tr id="submission-5">
-                            <th class="text-sm font-extralight text-[#444] w-1/12">
-                                {{ _('Fri') }}
-                            </th>
-                        </tr>
-                        <tr id="submission-6">
-                            <th class="text-sm font-extralight text-[#444] w-1/12">
-                                {{ _('Sat') }}
-                            </th>
-                        </tr>
-                    </table>
-                    <div class="flex flex-wrap justify-between gap-3">
-                        <span id="submission-total-count" class="info-text pl-[8.33333%]">
-                        </span>
-                        <table class="border-separate">
-                            <tr>
-                                <th class="w-1/12 text-xs font-extralight whitespace-nowrap">{{ _('Less') }}</th>
-                                <td class="rounded-md activity-0 min-w-4"><div></div></td>
-                                <td class="rounded-md activity-1 min-w-4"><div></div></td>
-                                <td class="rounded-md activity-2 min-w-4"><div></div></td>
-                                <td class="rounded-md activity-3 min-w-4"><div></div></td>
-                                <td class="rounded-md activity-4 min-w-4"><div></div></td>
-                                <th class="w-1/12 text-xs font-extralight whitespace-nowrap">{{ _('More') }}</th>
-                            <tr>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        {% if ratings %}
-            <section class="rounded-[1.15rem] border border-slate-300/40 bg-white/90 p-4 sm:p-6">
-                <h4 class="mb-4 text-2xl font-bold leading-tight text-slate-900">{{ _('Rating history') }}</h4>
-                <div id="rating-chart" class="h-120 mt-4">
-                    <canvas></canvas>
-                </div>
-                <div id="rating-tooltip" class="absolute hidden p-1 text-white transition-all ease-in-out -translate-x-1/2 rounded-sm pointer-events-none bg-black/70">
-                    <div class="contest"></div>
-                    <div class="date"></div>
-                    <div class="rate-group">
-                        <span class="rate-box"><span></span></span>
-                        <span class="rating"></span>, #<span class="rank"></span>
-                    </div>
-                </div>
-            </section>
-        {% endif %}
         </div>
-    </div>
+        <div id="submission-activity" class="mt-3" style="display: none;">
+            <div id="submission-activity-display" class="overflow-x-auto pb-1">
+                <table id="submission-activity-table" class="activity-table">
+                    <tr id="submission-0"><th scope="row">{{ _('Sun') }}</th></tr>
+                    <tr id="submission-1"><th scope="row">{{ _('Mon') }}</th></tr>
+                    <tr id="submission-2"><th scope="row">{{ _('Tues') }}</th></tr>
+                    <tr id="submission-3"><th scope="row">{{ _('Wed') }}</th></tr>
+                    <tr id="submission-4"><th scope="row">{{ _('Thurs') }}</th></tr>
+                    <tr id="submission-5"><th scope="row">{{ _('Fri') }}</th></tr>
+                    <tr id="submission-6"><th scope="row">{{ _('Sat') }}</th></tr>
+                </table>
+            </div>
+            <div class="mt-3 flex justify-end gap-3 text-sm text-app-text-secondary dark:text-app-dark-text-secondary">
+                <span class="flex items-center gap-1.5" aria-hidden="true">{{ _('Less') }}
+                    {% for level in range(5) %}<span class="activity-key activity-{{ level }}"></span>{% endfor %}
+                    {{ _('More') }}</span>
+            </div>
+        </div>
+    </section>
+
+    {% if ratings %}
+    <section>
+        <h2 class="section-heading">{{ _('Rating history') }}</h2>
+        <div id="rating-chart" class="relative mt-3 h-80">
+            <canvas role="img" aria-label="{{ _('Rating after each contest. The same numbers are in the table below.') }}"></canvas>
+            <div id="rating-tooltip" class="popover pointer-events-none absolute hidden px-3! py-2! text-sm">
+                <div class="contest font-semibold"></div>
+                <div class="date text-app-text-secondary dark:text-app-dark-text-secondary"></div>
+                <div><span class="rating"></span>, {{ _('rank') }} <span class="rank"></span></div>
+            </div>
+        </div>
+        <details class="mt-4">
+            <summary class="cursor-pointer font-semibold">{{ _('All rated contests') }} ({{ ratings|length }})</summary>
+            <table class="table-base mt-2 w-full">
+                <thead>
+                    <tr>
+                        <th class="pl-0!">{{ _('Contest') }}</th>
+                        <th class="hidden sm:table-cell">{{ _('Date') }}</th>
+                        <th class="text-right!">{{ _('Rank') }}</th>
+                        <th class="pr-0! text-right!">{{ _('Rating') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in ratings %}
+                    <tr>
+                        <td class="pl-0!"><a class="font-semibold hover:text-app-accent dark:hover:text-app-dark-accent" href="{{ url('contest_ranking', item.contest.key) }}#!{{ user.user.username }}">{{ item.contest.name }}</a></td>
+                        <td class="hidden sm:table-cell">{{ item.contest.end_time|date(_("M j, Y, G:i")) }}</td>
+                        <td class="text-right">{{ item.rank }}</td>
+                        <td class="pr-0! text-right"><span class="rating {{ rating_class(item.rating) }}">{{ item.rating }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </details>
+    </section>
+    {% endif %}
+</div>
 {% endblock %}
 
 {% block bodyend %}
@@ -150,53 +119,24 @@
         const activity_levels = 5; // 5 levels of activity
 
         $(function () {
-            var active_tooltip = null;
-
-            function display_tooltip(where) {
-                if (active_tooltip !== null) {
-                    active_tooltip.removeClass(['tooltipped', 'tooltipped-e', 'tooltipped-w']).removeAttr('aria-label');
-                }
-                if (where !== null) {
-                    var day_num = parseInt(where.attr('data-day'));
-                    var tooltip_direction = day_num < 183 ? 'tooltipped-e' : 'tooltipped-w';
-                    where.addClass(['tooltipped', tooltip_direction])
-                         .attr('aria-label', where.attr('data-submission-activity'));
-                }
-                active_tooltip = where;
-            }
-
-            function install_tooltips () {
-                display_tooltip(null);
-                $('.activity-label').each(function () {
-                    var link = $(this);
-                    link.hover(
-                        function(e) {
-                            display_tooltip(link);
-                        },
-                        function(e) {
-                            display_tooltip(null);
-                        }
-                    );
-                });
-            }
-
             var current_year = new Date().getFullYear();
             var $div = $('#submission-activity');
 
             function draw_contribution(year) {
                 $div.find('#submission-activity-table td').remove();
-                $div.find('#year').attr('data-year', year);
-                $div.find('#prev-year-action').css('display', year > (metadata.min_year || current_year) ? '' : 'none');
-                $div.find('#next-year-action').css('display', year < current_year ? '' : 'none');
+                $('#year').attr('data-year', year);
+                $('#prev-year-action').css('visibility', year > (metadata.min_year || current_year) ? '' : 'hidden');
+                $('#next-year-action').css('visibility', year < current_year ? '' : 'hidden');
+                $('#submission-activity-actions').prop('hidden', (metadata.min_year || current_year) >= current_year);
                 var current_weekday = 0;
                 var start_day = new Date(year, 0, 1)
                 var end_day = new Date(year + 1, 0, 0);
                 if (year == current_year) {
                     end_day = new Date();
                     start_day = new Date(end_day.getFullYear() - 1, end_day.getMonth(), end_day.getDate() + 1);
-                    $div.find('#year').text("{{ _('past year') }}");
+                    $('#year').text("{{ _('past year') }}");
                 } else {
-                    $div.find('#year').text(year);
+                    $('#year').text(year);
                 }
                 var days = [];
                 for (var day = start_day, day_num = 1; day <= end_day; day.setDate(day.getDate() + 1), day_num++) {
@@ -210,10 +150,6 @@
                 }
 
                 var sum_activity = days.map(obj => obj.activity).reduce((a, b) => a + b, 0);
-                $div.find('#submission-total-count').text(
-                    ngettext("%(cnt)d total submission", "%(cnt)d total submissions", sum_activity)
-                        .replace("%(cnt)d", sum_activity)
-                )
                 if (year == current_year) {
                     $('#submission-activity-header').text(
                         ngettext("%(cnt)d submission in the last year", "%(cnt)d submissions in the last year", sum_activity)
@@ -233,7 +169,7 @@
 
                 for (; current_weekday < days[0].weekday; current_weekday++) {
                     $div.find('#submission-' + current_weekday)
-                        .append($('<td>').addClass('activity-blank').append('<div>'));
+                        .append($('<td>').addClass('activity-blank'));
                 }
 
                 days.forEach(obj => {
@@ -252,24 +188,26 @@
                     $div.find('#submission-' + obj.weekday)
                         .append(
                             $('<td>').addClass(['activity-label', 'activity-' + level])
-                                          .attr('data-submission-activity', text)
-                                          .attr('data-day', obj.day_num)
-                                          .append('<div>')
+                                          .attr('title', text)
                         );
                 });
 
-                install_tooltips();
             }
 
-            $('#prev-year-action').click(function () {
-                draw_contribution(parseInt($div.find('#year').attr('data-year')) - 1);
+            $('#prev-year-action').click(function (e) {
+                e.preventDefault();
+                draw_contribution(parseInt($('#year').attr('data-year')) - 1);
             });
-            $('#next-year-action').click(function () {
-                draw_contribution(parseInt($div.find('#year').attr('data-year')) + 1);
+            $('#next-year-action').click(function (e) {
+                e.preventDefault();
+                draw_contribution(parseInt($('#year').attr('data-year')) + 1);
             });
 
             draw_contribution(current_year);
             $('#submission-activity').css('display', '');
+            // Màn hình hẹp phải cuộn ngang: mở sẵn ở những ngày gần nhất
+            var display = document.getElementById('submission-activity-display');
+            display.scrollLeft = display.scrollWidth;
         });
     </script>
 
@@ -285,184 +223,119 @@
 
             $(function () {
                 var $canvas = $('#rating-chart').find('canvas');
-                var ctx = $canvas.get(0).getContext('2d');
-
-                var getItem = function (index) {
-                    return rating_history[index];
+                var $tooltip = $('#rating-tooltip');
+                var levels = [
+                    [0, 1000, '--color-newbie'],
+                    [1000, 1300, '--color-amateur'],
+                    [1300, 1600, '--color-expert'],
+                    [1600, 1900, '--color-candidate-master'],
+                    [1900, 2400, '--color-master'],
+                    [2400, 3000, '--color-grandmaster'],
+                    [3000, 5000, '--color-target']
+                ];
+                var token = function (name) {
+                    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
                 };
 
-                var originalDraw = Chart.controllers.scatter.prototype.draw;
-                Chart.helpers.extend(Chart.controllers.scatter.prototype, {
-                    draw: function () {
-                        var chart = this.chart;
-                        var yHighlight = chart.config.options.yHighlight;
-
-                        if (yHighlight != null) {
-                            var ctx = chart.chart.ctx;
-                            var xaxis = chart.scales['x-axis-1'];
-                            var yaxis = chart.scales['y-axis-1'];
-
-                            ctx.save();
-                            yHighlight.forEach(range => {
-                                var yRangeBeginPixel = yaxis.getPixelForValue(range.begin);
-                                var yRangeEndPixel = yaxis.getPixelForValue(range.end);
-
-                                if (range.begin >= yaxis.end || range.end <= yaxis.begin) {
-                                    return;
-                                }
-
-                                yRangeEndPixel = Math.max(yaxis.top + 1, yRangeEndPixel);
-                                yRangeBeginPixel = Math.min(yaxis.bottom - 1, yRangeBeginPixel);
-
-                                if (yRangeBeginPixel < yRangeEndPixel) {
-                                    return;
-                                }
-
-                                ctx.fillStyle = range.color;
-                                ctx.fillRect(
-                                    xaxis.left + 1,
-                                    yRangeEndPixel,
-                                    xaxis.right - xaxis.left,
-                                    yRangeBeginPixel - yRangeEndPixel,
-                                );
-                            });
-                            ctx.restore();
-                        }
-                        originalDraw.apply(this, arguments);
+                // Mỗi hạng là một dải nhạt cùng màu với tên hạng đó, kẻ vạch ở mốc lên hạng
+                Chart.plugins.register({
+                    beforeDatasetsDraw: function (chart) {
+                        if (chart.canvas !== $canvas.get(0)) return;
+                        var ctx = chart.ctx, area = chart.chartArea, y = chart.scales['y-axis-1'];
+                        ctx.save();
+                        levels.forEach(function (level) {
+                            var top = Math.max(area.top, y.getPixelForValue(level[1]));
+                            var bottom = Math.min(area.bottom, y.getPixelForValue(level[0]));
+                            if (top >= bottom) return;
+                            ctx.globalAlpha = 0.13;
+                            ctx.fillStyle = token(level[2]);
+                            ctx.fillRect(area.left, top, area.right - area.left, bottom - top);
+                        });
+                        ctx.restore();
                     }
                 });
 
-                window.rating_chart = new Chart(ctx, {
+                var paint = function () {
+                    var set = rating_chart.data.datasets[0];
+                    var scales = rating_chart.options.scales;
+                    set.borderColor = set.pointBorderColor = set.pointHoverBackgroundColor = token('--app-text');
+                    set.pointBackgroundColor = token('--app-bg');
+                    [scales.xAxes[0], scales.yAxes[0]].forEach(function (axis) {
+                        axis.ticks.fontColor = token('--app-text-secondary');
+                    });
+                    scales.yAxes[0].gridLines.color = token('--app-border');
+                    rating_chart.update(0);
+                };
+
+                window.rating_chart = new Chart($canvas.get(0).getContext('2d'), {
                     type: 'scatter',
                     data: {
                         datasets: [{
-                            label: 'rating',
-                            backgroundColor: 'rgb(0, 0, 0, 0)',
-                            borderColor: '#A31515',
-                            pointBackgroundColor: '#FFF',
-                            pointHoverBackgroundColor: '#A31515',
+                            backgroundColor: 'transparent',
+                            borderWidth: 2,
+                            pointBorderWidth: 2,
+                            pointHoverBorderWidth: 2,
                             pointRadius: 5,
-                            pointHoverRadius: 5,
+                            pointHoverRadius: 6,
+                            pointHitRadius: 14,
                             showLine: true,
-                            data: rating_history,
+                            lineTension: 0,
+                            data: rating_history
                         }]
                     },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        elements: {
-                            line: {
-                                tension: 0,
-                            },
-                        },
-                        legend: {
-                            display: false,
-                        },
-                        layout: {
-                            padding: {
-                                right: 10,
-                            },
-                        },
+                        animation: {duration: 0},
+                        legend: {display: false},
+                        layout: {padding: {right: 10, top: 6}},
                         scales: {
                             xAxes: [{
                                 type: 'time',
                                 distribution: 'linear',
+                                offset: rating_history.length === 1,
+                                time: {
+                                    minUnit: 'day',
+                                    displayFormats: {day: 'D/M', week: 'D/M', month: 'M/YYYY', quarter: 'M/YYYY', year: 'YYYY'}
+                                },
+                                gridLines: {display: false},
+                                ticks: {maxTicksLimit: 8, maxRotation: 0, fontFamily: 'Mona Sans', fontSize: 13}
                             }],
                             yAxes: [{
-                                ticks: {
-                                    precision: 0,
-                                },
-                            }],
+                                gridLines: {drawBorder: false},
+                                ticks: {precision: 0, maxTicksLimit: 6, fontFamily: 'Mona Sans', fontSize: 13}
+                            }]
                         },
                         tooltips: {
                             enabled: false,
-                            custom: function (tooltipModel) {
-                                var $tooltip = $('#rating-tooltip');
-
-                                if (tooltipModel.opacity == 0) {
-                                    $tooltip.hide();
+                            custom: function (model) {
+                                if (model.opacity === 0) {
+                                    $tooltip.addClass('hidden');
                                     return;
                                 }
-
-                                var element = tooltipModel.dataPoints[0]
-                                var item = getItem(element.index);
-
+                                var point = model.dataPoints[0], item = rating_history[point.index];
                                 $tooltip.find('.contest').text(item.label);
                                 $tooltip.find('.date').text(item.date);
-                                $tooltip.find('.rate-box').attr('class', 'rate-box ' + item.class)
-                                        .find('span').css('height', item.height);
                                 $tooltip.find('.rating').text(item.rating).attr('class', 'rating ' + item.class);
                                 $tooltip.find('.rank').text(item.ranking);
-
-                                $tooltip.removeClass('above below');
-                                $tooltip.addClass(element.y < $tooltip.height() ? 'below' : 'above');
-
-                                var position = $canvas.offset();
-                                var container = $('#page_container').offset();
+                                $tooltip.removeClass('hidden');
+                                var width = $tooltip.outerWidth(), height = $tooltip.outerHeight();
                                 $tooltip.css({
-                                    left: position.left - container.left + element.x + $tooltip.width() / 2,
-                                    top: position.top - container.top + element.y - $tooltip.height() - 13,
-                                    fontFamily: tooltipModel._bodyFontFamily,
-                                    fontSize: tooltipModel._bodyFontSize,
-                                    fontStyle: tooltipModel._bodyFontStyle,
-                                }).show();
-                            },
-                        },
-                        yHighlight: [
-                            {
-                                begin: 0,
-                                end: 1000,
-                                color: 'rgb(153, 153, 153, 0.43)'
-                            },
-                            {
-                                begin: 1000,
-                                end: 1300,
-                                color: 'rgb(0, 169, 0, 0.4)'
-                            },
-                            {
-                                begin: 1300,
-                                end: 1600,
-                                color: 'rgb(0, 0, 255, 0.4)'
-                            },
-                            {
-                                begin: 1600,
-                                end: 1900,
-                                color: 'rgb(128, 0, 128, 0.37)'
-                            },
-                            {
-                                begin: 1900,
-                                end: 2400,
-                                color: 'rgb(255, 177, 0, 0.4)'
-                            },
-                            {
-                                begin: 2400,
-                                end: 3000,
-                                color: 'rgb(238, 0, 0, 0.4)'
-                            },
-                            {
-                                begin: 3000,
-                                end: 4000,
-                                color: 'rgb(160, 0, 0, 0.6)'
+                                    left: Math.max(0, Math.min(point.x - width / 2, $canvas.width() - width)),
+                                    top: point.y - height - 14 < 0 ? point.y + 14 : point.y - height - 14
+                                });
                             }
-                        ],
+                        }
                     }
                 });
+                paint();
+                document.addEventListener('themechange', paint);
 
-                $canvas.click(function (evt) {
-                    var elements = window.rating_chart.getElementsAtEvent(evt);
-                    if (elements.length > 0) {
-                        var item = getItem(elements[0]._index);
-                        window.location.href = item.link;
-                    }
-                });
-
-                $canvas.mousemove(function (evt) {
-                    var elements = window.rating_chart.getElementsAtEvent(evt);
-                    if (elements.length > 0) {
-                        $canvas.css('cursor', 'pointer');
-                    } else {
-                        $canvas.css('cursor', '');
-                    }
+                $canvas.on('click', function (evt) {
+                    var elements = rating_chart.getElementsAtEvent(evt);
+                    if (elements.length) window.location.href = rating_history[elements[0]._index].link;
+                }).on('mousemove', function (evt) {
+                    $canvas.css('cursor', rating_chart.getElementsAtEvent(evt).length ? 'pointer' : '');
                 });
             });
         </script>

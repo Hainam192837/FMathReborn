@@ -1,4 +1,8 @@
-{% extends "base.html" %}
-{% block body %}
-    <p>{{ _('You have successfully been registered. An email has been sent to the email address you provided to confirm your registration.') }}</p>
+{% extends "registration/auth-base.html" %}
+
+{% block auth_title %}{{ _('Check your inbox') }}{% endblock %}
+
+{% block auth_body %}
+    <p class="mt-3">{{ _('You have successfully been registered. An email has been sent to the email address you provided to confirm your registration.') }}</p>
+    <div class="mt-6 flex flex-wrap gap-2"><a href="{{ url('auth_login') }}" class="btn-primary">{{ _('Log in') }}</a></div>
 {% endblock %}

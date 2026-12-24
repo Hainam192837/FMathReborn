@@ -1,0 +1,17 @@
+{# Ô nhập dùng chung cho các trang tài khoản #}
+{% macro field(name, label, type='text', id=None, value='', errors=None, help=None, autocomplete=None, autofocus=False) %}
+    {% set id = id or name %}
+    <div>
+        <label for="{{ id }}" class="mb-1.5 block font-semibold">{{ label }}</label>
+        <input id="{{ id }}" name="{{ name }}" type="{{ type }}" value="{{ value or '' }}" required class="input-base"
+            {%- if autocomplete %} autocomplete="{{ autocomplete }}"{% endif %}
+            {%- if autofocus %} autofocus{% endif %}
+            {%- if errors %} aria-invalid="true" aria-describedby="{{ id }}-error"{% elif help %} aria-describedby="{{ id }}-help"{% endif %}>
+        {% if errors %}<p id="{{ id }}-error" class="field-error">{{ errors|join(' ') }}</p>{% endif %}
+        {% if help %}<div id="{{ id }}-help" class="helptext">{{ help }}</div>{% endif %}
+    </div>
+{% endmacro %}
+
+{% macro form_errors(errors) %}
+    {% if errors %}<p class="form-error" role="alert">{{ errors|join(' ') }}</p>{% endif %}
+{% endmacro %}

@@ -1,127 +1,67 @@
 {% extends "base.html" %}
 
-{% block title %}About Status Codes - TMATH{% endblock %}
+{% block content_title %}{{ _('Result codes') }}{% endblock %}
 
 {% block body %}
-<div class="page-shell">
-    <div id="page_container" class="overflow-x-clip">
-        <noscript>
-            <div id="noscript" class="panel mb-4 rounded-xl px-4 py-3 text-sm font-medium">Trang web này hoạt động tốt nhất với JavaScript được cho phép.</div>
-            <br>
-        </noscript>
-        <div id="content-body" class="flex-1">
-            <div class="prose max-w-none">
-                <div>
-                    <p>Trang hướng dẫn và liệt kê tất cả các mã trạng thái gặp phải trên TMATH. Chúng tôi sẽ liệt kê các mã trạng thái theo thứ tự ưu tiên tăng dần.</p>
-                    
-                    <h2>AC - Accepted</h2>
-                    <p>Chương trình đã chạy đúng với toàn bộ test của đề bài.</p>
+{% macro code(name, title, css) %}
+    <dt class="flex items-baseline gap-3 md:block">
+        <span class="status-badge {{ css }} min-w-13 justify-center">{{ name }}</span>
+        <span class="font-semibold md:mt-1.5 md:block">{{ title }}</span>
+    </dt>
+{% endmacro %}
+<div class="max-w-4xl">
+    <p class="max-w-[70ch] text-lg">Mỗi bài nộp nhận một mã. Khi các test cho kết quả khác nhau, bài lấy mã nặng nhất. Danh sách dưới đây xếp từ nhẹ đến nặng.</p>
 
-                    <h2>WA - Wrong Answer</h2>
-                    <p>Chương trình của bạn không bị lỗi khi chạy, nhưng kết quả nó tạo ra bị sai.</p>
-
-                    <h2>IR - Invalid Return</h2>
-                    <p>Chương trình trả về một giá trị khác 0, cũng giống RTE, nhưng nó thường xuất hiện ở các ngôn ngữ Python hoặc Java khi bạn xử lý ngoại lệ (exception).</p>
-
-                    <h2>RTE - Runtime Exception</h2>
-                    <p>Thường biết với cái tên Runtime Error. Chương trình sinh lỗi và trả về một giá trị khác 0 và lỗi này đa số chỉ xuất hiện khi bạn dùng ngôn ngữ như C hoặc C++.</p>
-
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th style="min-width: 17em">Feedback</th>
-                                <th>Description</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><code>segmentation fault</code>, <code>bus error</code></td>
-                                <td style="text-align: left">
-                                    Chương trình của bạn đã bị sập bởi SIGSEGV hoặc SIGBUS. Nói chung, điều này có nghĩa là bạn đã hết bộ nhớ, nhưng trong số những thứ khác, nó cũng có thể có nghĩa là bạn đang truy cập các mảng ngoài giới hạn.
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><code>floating point exception</code></td>
-                                <td style="text-align: left">
-                                    Chương trình của bạn đã thực hiện sai một phép toán số học, chẳng hạn như phép chia cho số không.
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><code>killed</code></td>
-                                <td style="text-align: left">
-                                    Chương trình của bạn đã bị giết bởi thời gian chạy vì một số lý do (mà chúng tôi không biết).
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><code>opening files is not allowed</code></td>
-                                <td style="text-align: left">
-                                    Trừ khi một vấn đề cụ thể cho biết bạn có thể làm được, bạn không thể mở tệp - làm như vậy bạn sẽ nhận được thông báo này.
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <code><a href="http://www.cplusplus.com/reference/new/bad_alloc/" target="_blank" rel="noopener noreferrer">std::bad_alloc</a></code>
-                                </td>
-                                <td style="text-align: left">
-                                    <code>new</code> không thể cấp phát thêm bộ nhớ. Tất cả các ngoại lệ C++ đều được ánh xạ tới phản hồi như thế này, mặc dù đây là ngoại lệ phổ biến nhất mà bạn có thể gặp phải.
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><code>failed initializing</code></td>
-                                <td style="text-align: left">
-                                    Chương trình của bạn sử dụng quá nhiều dữ liệu được xác định trong phạm vi toàn cầu để nó nằm gọn trong các ràng buộc bộ nhớ khi khởi động. Một ví dụ điển hình là đoạn code sau:
-                                    <div class="codehilite">
-                                        <pre><span></span><code><span class="kt">int</span> <span class="n">arr</span><span class="p">[</span><span class="mi">10000</span><span class="p">][</span><span class="mi">10000</span><span class="p">];</span></code></pre>
-                                    </div>
-                                    sử dụng với bài tập giới hạn bộ nhớ 64mb - chương trình sẽ yêu cầu 381mb, vượt quá giới hạn của bài toán.
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <h2>OLE - Output Limit Exceeded</h2>
-                        <p>Chương trình in ra quá nhiều thông in ra output (thường giới hạn là 256MB).</p>
-                    <h2>MLE - Memory Limit Exceeded</h2>
-                    <p>Chương trình dùng quá nhiều bộ nhớ. Đôi khi lỗi này sẽ gây ra RTE thay vì MLE.</p>
-                    <h2>TLE - Time Limit Exceeded</h2>
-                    <p>Chương trình chạy quá thời gian quy định.</p>
-                    <h2>IE - Internal Error</h2>
-                    <p>Lỗi hệ thống. Lỗi này có thể do bài tập chưa được cấu hình đúng, hoặc do lỗi ở máy chấm. Nếu bạn thấy lỗi này, bạn có thể thử nộp lại bài tập của mình, nếu vẫn không được thì bạn có thể liên hệ với admin hoặc người ra đề.</p>
-                </div>
-            </div>
+    <dl class="code-list mt-6">
+        <div>
+            {{ code('AC', 'Đúng', 'status-badge-ac') }}
+            <dd>Chương trình chạy đúng toàn bộ test của đề.</dd>
         </div>
-    </div>
+        <div>
+            {{ code('WA', 'Sai kết quả', 'status-badge-wa') }}
+            <dd>Chương trình chạy xong bình thường nhưng in ra đáp án sai. Xem lại thuật toán, trường hợp biên và cách in.</dd>
+        </div>
+        <div>
+            {{ code('IR', 'Kết thúc bất thường', 'status-badge-warn') }}
+            <dd>Chương trình trả về một giá trị khác 0. Hay gặp ở Python hoặc Java khi có ngoại lệ (exception) không được xử lý. Với C++, kiểm tra xem hàm <code>main</code> có <code>return 0</code> không.</dd>
+        </div>
+        <div>
+            {{ code('RTE', 'Lỗi khi chạy', 'status-badge-warn') }}
+            <dd>
+                <p>Chương trình bị dừng giữa chừng, thường gặp ở C và C++. Trang kết quả ghi kèm một trong các dòng sau:</p>
+                <table class="table-base mt-3 w-full">
+                    <thead><tr><th class="pl-0!">Dòng báo lỗi</th><th class="pr-0!">Nguyên nhân thường gặp</th></tr></thead>
+                    <tbody>
+                        <tr><td class="pl-0! align-top!"><code>segmentation fault</code><br><code>bus error</code></td><td class="pr-0!">Truy cập ngoài giới hạn mảng, đệ quy quá sâu hoặc hết bộ nhớ.</td></tr>
+                        <tr><td class="pl-0! align-top!"><code>floating point exception</code></td><td class="pr-0!">Phép toán không hợp lệ, thường là chia cho 0.</td></tr>
+                        <tr><td class="pl-0! align-top!"><code>killed</code></td><td class="pr-0!">Máy chấm phải dừng chương trình, không rõ lý do cụ thể.</td></tr>
+                        <tr><td class="pl-0! align-top!"><code>opening files is not allowed</code></td><td class="pr-0!">Chương trình mở file trong khi đề yêu cầu đọc bàn phím và in ra màn hình.</td></tr>
+                        <tr><td class="pl-0! align-top!"><code>std::bad_alloc</code></td><td class="pr-0!">Không xin thêm được bộ nhớ, ví dụ <code>vector</code> quá lớn.</td></tr>
+                        <tr><td class="pl-0! align-top!"><code>failed initializing</code></td><td class="pr-0!">Biến toàn cục lớn hơn giới hạn bộ nhớ của bài. Mảng <code>int a[10000][10000]</code> cần 381 MB, không chạy được với bài giới hạn 64 MB.</td></tr>
+                    </tbody>
+                </table>
+            </dd>
+        </div>
+        <div>
+            {{ code('OLE', 'In ra quá nhiều', 'status-badge-warn') }}
+            <dd>Chương trình in ra quá nhiều dữ liệu, thường là hơn 256 MB. Kiểm tra vòng lặp vô hạn có lệnh in.</dd>
+        </div>
+        <div>
+            {{ code('MLE', 'Quá bộ nhớ', 'status-badge-warn') }}
+            <dd>Chương trình dùng nhiều bộ nhớ hơn giới hạn của bài. Đôi khi lỗi này hiện thành RTE.</dd>
+        </div>
+        <div>
+            {{ code('TLE', 'Quá thời gian', 'status-badge-warn') }}
+            <dd>Chương trình chạy lâu hơn giới hạn của bài. Đếm lại số phép tính với giá trị N lớn nhất trong đề.</dd>
+        </div>
+        <div>
+            {{ code('CE', 'Lỗi biên dịch', 'status-badge-info') }}
+            <dd>Máy chấm không dịch được code. Trang kết quả có in nguyên văn thông báo của trình biên dịch.</dd>
+        </div>
+        <div>
+            {{ code('IE', 'Lỗi hệ thống', 'status-badge-info') }}
+            <dd>Bài tập chưa được cấu hình đúng hoặc máy chấm gặp sự cố, không phải lỗi của bạn. Thử nộp lại; nếu vẫn bị, báo cho quản trị viên hoặc người ra đề.</dd>
+        </div>
+    </dl>
 </div>
-
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        const copyableCells = document.querySelectorAll('.prose table td');
-        copyableCells.forEach((cell) => {
-            cell.classList.add('hover:cursor-pointer');
-            cell.addEventListener('click', (e) => {
-                const textToCopy = cell.innerText.trim();
-                const textArea = document.createElement('textarea');
-                textArea.value = textToCopy;
-                document.body.appendChild(textArea);
-                textArea.select();
-                document.execCommand('copy');
-                document.body.removeChild(textArea);
-
-                const tooltip = document.createElement('div');
-                tooltip.textContent = 'Copied!';
-                tooltip.classList.add('bg-indigo-600', 'text-white', 'absolute', 'px-2', 'py-1', 'rounded-md', 'text-xs', 'z-[999]', 'pointer-events-none', 'transition-opacity', 'duration-300');
-                document.body.appendChild(tooltip);
-
-                tooltip.style.left = e.pageX + 'px';
-                tooltip.style.top = (e.pageY - 30) + 'px';
-
-                setTimeout(() => { tooltip.style.opacity = '1'; }, 50);
-                setTimeout(() => {
-                    tooltip.style.opacity = '0';
-                    setTimeout(() => { document.body.removeChild(tooltip); }, 300);
-                }, 1500);
-            });
-        });
-    });
-</script>
 {% endblock %}

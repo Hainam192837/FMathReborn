@@ -24,45 +24,6 @@ from judge.utils.views import SingleObjectFormView, TitleMixin, generic_message
 from .base import ContestMixin
 
 
-class ContestEditorMessagesMixin:
-    def add_editor_errors(self, form, problem_formset):
-        errors = []
-
-        for error in form.non_field_errors():
-            errors.append(str(error))
-
-        for field_name, field_errors in form.errors.items():
-            if field_name == "__all__":
-                continue
-            label = form.fields[field_name].label
-            for error in field_errors:
-                errors.append(_("%(field)s: %(error)s") % {"field": label, "error": error})
-
-        for error in problem_formset.non_form_errors():
-            errors.append(_("Problem stack: %(error)s") % {"error": error})
-
-        for index, problem_errors in enumerate(problem_formset.errors, start=1):
-            for field_name, field_errors in problem_errors.items():
-                if field_name == "__all__":
-                    for error in field_errors:
-                        errors.append(_("Problem %(index)s: %(error)s") % {"index": index, "error": error})
-                    continue
-
-                label = problem_formset.form.base_fields[field_name].label
-                for error in field_errors:
-                    errors.append(
-                        _("Problem %(index)s, %(field)s: %(error)s")
-                        % {"index": index, "field": label, "error": error}
-                    )
-
-        seen = set()
-        for error in errors:
-            if error in seen:
-                continue
-            seen.add(error)
-            messages.error(self.request, error)
-
-
 class ContestDetail(ContestMixin, TitleMixin, CommentedDetailView):
     template_name = "contest/contest.html"
 
@@ -128,7 +89,7 @@ class ContestClone(ContestMixin, PermissionRequiredMixin, TitleMixin, SingleObje
         return HttpResponseRedirect(reverse("contest_update", args=(contest.key,)))
 
 
-class ContestCreate(ContestEditorMessagesMixin, LoginRequiredMixin, PermissionRequiredMixin, TitleMixin, CreateView):
+class ContestCreate(LoginRequiredMixin, PermissionRequiredMixin, TitleMixin, CreateView):
     title = _("Create Contest")
     template_name = "contest/create.html"
     form_class = ContestCreateForm
@@ -181,7 +142,6 @@ class ContestCreate(ContestEditorMessagesMixin, LoginRequiredMixin, PermissionRe
             prefix=self.problem_formset_prefix,
         )
         if not problem_formset.is_valid():
-            self.add_editor_errors(form, problem_formset)
             return self.render_to_response(self.get_context_data(form=form, problem_formset=problem_formset))
 
         with revisions.create_revision(atomic=True):
@@ -199,11 +159,10 @@ class ContestCreate(ContestEditorMessagesMixin, LoginRequiredMixin, PermissionRe
 
     def form_invalid(self, form):
         problem_formset = self.get_problem_formset()
-        self.add_editor_errors(form, problem_formset)
         return self.render_to_response(self.get_context_data(form=form, problem_formset=problem_formset))
 
 
-class ContestUpdate(ContestEditorMessagesMixin, LoginRequiredMixin, TitleMixin, UpdateView):
+class ContestUpdate(LoginRequiredMixin, TitleMixin, UpdateView):
     title = _("Update Contest")
     template_name = "contest/create.html"
     form_class = ContestCreateForm
@@ -249,7 +208,6 @@ class ContestUpdate(ContestEditorMessagesMixin, LoginRequiredMixin, TitleMixin, 
             prefix=self.problem_formset_prefix,
         )
         if not problem_formset.is_valid():
-            self.add_editor_errors(form, problem_formset)
             return self.render_to_response(self.get_context_data(form=form, problem_formset=problem_formset))
 
         with revisions.create_revision(atomic=True):
@@ -266,7 +224,6 @@ class ContestUpdate(ContestEditorMessagesMixin, LoginRequiredMixin, TitleMixin, 
 
     def form_invalid(self, form):
         problem_formset = self.get_problem_formset()
-        self.add_editor_errors(form, problem_formset)
         return self.render_to_response(self.get_context_data(form=form, problem_formset=problem_formset))
 
 

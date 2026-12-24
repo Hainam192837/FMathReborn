@@ -314,10 +314,11 @@ class TicketList(LoginRequiredMixin, ListView):
         context = super(TicketList, self).get_context_data(**kwargs)
 
         page = context["page_obj"]
-        context["title"] = _("Tickets - Page %(number)d of %(total)d") % {
-            "number": page.number,
-            "total": page.paginator.num_pages,
-        }
+        context["title"] = (
+            _("Tickets - Page %(number)d of %(total)d") % {"number": page.number, "total": page.paginator.num_pages}
+            if page.has_other_pages()
+            else _("Tickets")
+        )
         context["can_edit_all"] = self.can_edit_all
         context["filter_status"] = {
             "own": self.GET_with_session("own"),

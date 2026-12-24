@@ -202,7 +202,7 @@ class ContestDataView(LoginRequiredMixin, PermissionRequiredMixin, TitleMixin, F
         return get_object_or_404(Contest, key=self.kwargs["contest"])
 
     def get_title(self):
-        return "Contest data"
+        return _("Contest data")
 
     def get_data(self, upload):
         data = {}

@@ -1,44 +1,38 @@
-{% extends 'common-content.html' %}
+{% extends "base.html" %}
 
 {% block body %}
-  <form class="p-10 mx-auto" action="" method="post">
+<form action="" method="post" class="form-plain">
     {% csrf_token %}
     {{ formset.management_form }}
-    <table class="w-full">
-      <thead class="text-white bg-black">
-        <tr>
-          <th class="p-2">{{ _('Fullname') }}</th>
-          <th class="p-2">{{ _('Username') }}</th>
-          <th class="p-2">{{ _('Email') }}</th>
-          <th class="p-2">{{ _('Day expired') }}</th>
-          <th class="p-2">{{ _('Organization') }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for form in formset %}
-        <tr class="">
-          {{ form.mshv }}
-          <td class="p-2 text-center">
-            {{ form.fullname }}
-          </td>
-          <td class="p-2 text-center">
-            {{ form.username }}
-          </td>
-          <td class="p-2 text-center">
-            {{ form.email }}
-          </td>
-          <td class="p-2 text-center">
-            {{ form.day_expire }}
-          </td>
-          <td class="p-2 text-center">
-            {{ form.organization }}
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    <div class="mt-4">
-      <button type="submit" class="text-xl min-w-[20rem] cursor-pointer focus:ring focus:ring-blue-500 shadow-lg btn-default transition-all ease-in-out duration-500 hover:bg-position-[100%_0%] py-2 font-bold text-center text-white rounded-2xl">Save</button>
+    <p class="mb-5 max-w-prose">{{ _('Check the list and fix anything that is wrong. Accounts are created when you press the button below.') }}</p>
+    <div class="overflow-x-auto">
+        <table class="table-base w-full min-w-4xl">
+            <thead>
+                <tr>
+                    <th class="pl-0!">{{ _('Fullname') }}</th>
+                    <th>{{ _('Username') }}</th>
+                    <th>{{ _('Email') }}</th>
+                    <th>{{ _('Days until expiry') }}</th>
+                    <th class="pr-0!">{{ _('Organization') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for form in formset %}
+                    <tr>
+                        <td class="pl-0!">{{ form.mshv }}{{ form.fullname }}{% if form.fullname.errors %}<p class="field-error">{{ form.fullname.errors|join(' ') }}</p>{% endif %}</td>
+                        <td>{{ form.username }}{% if form.username.errors %}<p class="field-error">{{ form.username.errors|join(' ') }}</p>{% endif %}</td>
+                        <td>{{ form.email }}{% if form.email.errors %}<p class="field-error">{{ form.email.errors|join(' ') }}</p>{% endif %}</td>
+                        <td>{{ form.day_expire }}{% if form.day_expire.errors %}<p class="field-error">{{ form.day_expire.errors|join(' ') }}</p>{% endif %}</td>
+                        <td class="pr-0!">{{ form.organization }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
-  </form>
-{% endblock body %} 
+    <p class="form-error mt-6">{{ _('An existing account with the same username is deleted and replaced, together with its submissions.') }}</p>
+    <div class="form-actions">
+        <button type="submit" class="btn-primary">{{ _('Create accounts') }}</button>
+        <a href="{{ url('create_user_csv') }}" class="btn-ghost">{{ _('Choose another file') }}</a>
+    </div>
+</form>
+{% endblock %}

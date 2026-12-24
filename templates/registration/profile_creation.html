@@ -30,10 +30,10 @@
 {% block js_media %}{{ form.media.js }}{% endblock %}
 
 {% block body %}
-    <form action="" method="post" class="form-area">
+    <form action="" method="post" class="tmath form-plain flex max-w-xl flex-col gap-5">
         {% csrf_token %}
-        <table border="0" style="text-align:left">{{ form.as_table() }}</table>
-        <input type="submit" style="float:right;" value="{{ _('Continue >') }}">
+        {{ form.as_div() }}
+        <button type="submit" class="btn-primary self-start">{{ _('Continue') }}</button>
     </form>
 
     <div class="map-wrap">

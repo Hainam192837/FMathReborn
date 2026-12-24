@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+
+{% block body %}
+{% set note = self.auth_note()|trim %}
+<div class="auth {% if note %}auth--split{% endif %}">
+    <div class="auth__form">
+        <h1 class="page-title">{% block auth_title %}{{ title }}{% endblock %}</h1>
+        {% block auth_body %}{% endblock %}
+    </div>
+    {% if note %}
+    <div class="auth__board board dark">
+        <div class="auth__cells" aria-hidden="true">
+            {% for n in range(1, 21) %}<span class="cell {% if n < auth_stop %}cell-ac{% elif n == auth_stop %}cell-wa{% else %}cell-skip{% endif %}">{{ n }}</span>{% endfor %}
+        </div>
+        <p class="auth__note">{% block auth_note %}{% endblock %}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

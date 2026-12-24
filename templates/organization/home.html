@@ -16,127 +16,62 @@
     </script>
 {% endblock %}
 
-{% block description %}
-    <div class="flex flex-col gap-4">
-        <div class="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-6 text-white shadow-sm dark:border-slate-700">
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div class="min-w-0">
-                    <div class="mb-2 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-sky-200">
-                        <i class="fa-duotone fa-buildings"></i>
-                        <span>{{ _('Organization') }}</span>
-                    </div>
-                    <h1 class="text-3xl font-black tracking-tight sm:text-4xl">{{ organization.name }}</h1>
-                    {% if organization.short_name %}
-                        <p class="mt-2 text-sm font-semibold uppercase tracking-[0.3em] text-slate-300">{{ organization.short_name }}</p>
-                    {% endif %}
-                </div>
-                <div class="grid grid-cols-2 gap-3 sm:min-w-52">
-                    <div class="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur">
-                        <div class="text-xs uppercase tracking-[0.2em] text-slate-300">{{ _('Members') }}</div>
-                        <div class="mt-2 text-2xl font-bold">{{ organization.members.count() }}</div>
-                    </div>
-                    <div class="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur">
-                        <div class="text-xs uppercase tracking-[0.2em] text-slate-300">{{ _('Access') }}</div>
-                        <div class="mt-2 text-sm font-bold {{ 'text-emerald-300' if organization.is_open else 'text-amber-300' }}">
-                            {{ _('Open') if organization.is_open else _('Approval required') }}
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="grid gap-3 text-sm text-slate-200 md:grid-cols-3">
-                <div class="rounded-2xl border border-white/10 bg-black/10 p-4">
-                    <div class="font-semibold text-white">{{ _('Community space') }}</div>
-                    <p class="mt-2 text-slate-300">{{ _('Track standings, manage members, and centralize your team activity.') }}</p>
-                </div>
-                <div class="rounded-2xl border border-white/10 bg-black/10 p-4">
-                    <div class="font-semibold text-white">{{ _('Administration') }}</div>
-                    <p class="mt-2 text-slate-300">{{ _('Admins can review requests, update organization info, and manage membership.') }}</p>
-                </div>
-                <div class="rounded-2xl border border-white/10 bg-black/10 p-4">
-                    <div class="font-semibold text-white">{{ _('Visibility') }}</div>
-                    <p class="mt-2 text-slate-300">{{ _('Members appear on the organization leaderboard and can participate under one banner.') }}</p>
-                </div>
-            </div>
-        </div>
+{% block body %}
+<div class="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_19rem]">
+    <aside class="lg:order-2">
+        <div class="filter-panel">
+            <dl class="fact-list">
+                {% if organization.short_name %}
+                <div><dt>{{ _('Short name') }}</dt><dd>{{ organization.short_name }}</dd></div>
+                {% endif %}
+                <div><dt>{{ _('Members') }}</dt><dd>{{ organization.members.count() }}</dd></div>
+                <div><dt>{{ _('Joining') }}</dt><dd>{{ _('Open to everyone') if organization.is_open else _('Needs approval') }}</dd></div>
+            </dl>
 
-        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-zinc-900">
-            <div class="mb-4 flex items-center gap-3">
-                <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300">
-                    <i class="fa-duotone fa-circle-info text-lg"></i>
-                </div>
-                <div>
-                    <h2 class="text-xl font-bold text-slate-900 dark:text-white">{{ _('About this organization') }}</h2>
-                    <p class="text-sm text-slate-500 dark:text-slate-400">{{ _('Overview, goals, and internal guidelines for members.') }}</p>
-                </div>
-            </div>
-            <div class="prose max-w-none prose-slate dark:prose-invert">
-                {% cache 3600 'organization_html' organization.id MATH_ENGINE %}
-                    {{ organization.about|markdown('organization-about', MATH_ENGINE)|reference|str|safe }}
-                {% endcache %}
-            </div>
-        </div>
-    </div>
-{% endblock %}
-
-{% block info_float %}
-    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-zinc-900">
-        <div class="mb-4 flex items-center justify-between gap-3">
-            <div>
-                <div class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">{{ _('Manage') }}</div>
-                <h2 class="mt-1 text-xl font-bold text-slate-900 dark:text-white">{{ _('Actions') }}</h2>
-            </div>
-            <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-slate-200">
-                <i class="fa-duotone fa-pen-to-square"></i>
-            </div>
-        </div>
-        <div class="flex flex-col gap-3">
             {% if request.user.is_authenticated %}
                 {% if request.profile in organization %}
                     <form method="post" action="{{ url('leave_organization', organization.id, organization.slug) }}">
                         {% csrf_token %}
-                        <button type="submit" class="leave-organization w-full rounded-xl bg-rose-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-rose-700">
-                            {{ _('Leave organization') }}
-                        </button>
+                        <button type="submit" class="leave-organization btn-danger w-full">{{ _('Leave organization') }}</button>
                     </form>
                 {% elif organization.is_open %}
                     <form method="post" action="{{ url('join_organization', organization.id, organization.slug) }}">
                         {% csrf_token %}
-                        <button type="submit" class="w-full rounded-xl bg-sky-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-sky-700">
-                            {{ _('Join organization') }}
-                        </button>
+                        <button type="submit" class="btn-primary w-full">{{ _('Join organization') }}</button>
                     </form>
                 {% else %}
-                    <a href="{{ url('request_organization', organization.id, organization.slug) }}"
-                       class="inline-flex w-full items-center justify-center rounded-xl bg-sky-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-sky-700">
-                        {{ _('Request membership') }}
-                    </a>
+                    <a href="{{ url('request_organization', organization.id, organization.slug) }}" class="btn-primary">{{ _('Request membership') }}</a>
                 {% endif %}
             {% endif %}
 
-            {% if can_edit %}
-                <a class="inline-flex w-full items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-sky-300 hover:text-sky-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-slate-100 dark:hover:border-sky-700 dark:hover:text-sky-300"
-                   href="{{ url('edit_organization', organization.id, organization.slug) }}">{{ _('Edit organization') }}</a>
-
-                {% if not organization.is_open %}
-                    <a class="inline-flex w-full items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-sky-300 hover:text-sky-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-slate-100 dark:hover:border-sky-700 dark:hover:text-sky-300"
-                       href="{{ url('organization_requests_pending', organization.id, organization.slug) }}">{{ _('View requests') }}</a>
+            <ul class="link-list">
+                <li><a href="{{ organization.get_users_url() }}">{{ _('View members') }}</a></li>
+                {% if can_edit %}
+                    <li><a href="{{ url('edit_organization', organization.id, organization.slug) }}">{{ _('Edit organization') }}</a></li>
+                    {% if not organization.is_open %}
+                    <li><a href="{{ url('organization_requests_pending', organization.id, organization.slug) }}">{{ _('View requests') }}</a></li>
+                    {% endif %}
+                    {% if perms.judge.add_contest %}
+                    <li><a href="{{ url('contest_create') }}?organization={{ organization.id }}">{{ _('Create contest') }}</a></li>
+                    {% endif %}
                 {% endif %}
-
-                {% if perms.judge.add_contest %}
-                    <a class="inline-flex w-full items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-sky-300 hover:text-sky-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-slate-100 dark:hover:border-sky-700 dark:hover:text-sky-300"
-                       href="{{ url('contest_create') }}?organization={{ organization.id }}">{{ _('Create contest') }}</a>
+                {% if perms.judge.change_organization %}
+                    <li><a href="{{ url('admin:judge_organization_change', organization.id) }}">{{ _('Admin organization') }}</a></li>
                 {% endif %}
-            {% endif %}
-
-            {% if perms.judge.change_organization %}
-                <a class="inline-flex w-full items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-sky-300 hover:text-sky-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-slate-100 dark:hover:border-sky-700 dark:hover:text-sky-300"
-                   href="{{ url('admin:judge_organization_change', organization.id) }}">{{ _('Admin organization') }}</a>
-            {% endif %}
-
-            <a class="inline-flex w-full items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-sky-300 hover:text-sky-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-slate-100 dark:hover:border-sky-700 dark:hover:text-sky-300"
-               href="{{ organization.get_users_url() }}">{{ _('View members') }}</a>
+            </ul>
         </div>
-    </div>
-{% endblock %}
+    </aside>
 
-{% block description_end %}{% endblock %}
+    <div class="min-w-0">
+        {% if organization.about %}
+        <div class="custom-typography">
+            {% cache 3600 'organization_html' organization.id MATH_ENGINE %}
+                {{ organization.about|markdown('organization-about', MATH_ENGINE)|reference|str|safe }}
+            {% endcache %}
+        </div>
+        {% else %}
+        <p class="text-app-text-secondary dark:text-app-dark-text-secondary">{{ _('This organization has not written an introduction yet.') }}</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

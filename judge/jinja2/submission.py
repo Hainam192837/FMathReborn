@@ -2,6 +2,9 @@ from operator import attrgetter
 
 from judge.jinja2 import registry
 from judge.models import SubmissionSourceAccess
+from judge.utils.numbers import trimmed_float
+
+registry.filter("trimmed_float", trimmed_float)
 
 
 # TODO: maybe refactor this?

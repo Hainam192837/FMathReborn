@@ -66,7 +66,7 @@ def ac_rate(request):
     data = (
         Language.objects.annotate(total=Count("submission"), ac_rate=rate)
         .filter(total__gt=0)
-        .order_by("total")
+        .order_by("-ac_rate")
         .values_list("name", "ac_rate")
     )
     return JsonResponse(get_bar_chart(list(data)))

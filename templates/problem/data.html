@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "forms/fields.html" import errors %}
 
 {% block js_media %}
     <script type="text/javascript">
@@ -9,24 +10,8 @@
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
     <script type="text/javascript">
         $(function () {
-            function styleEnhancedSelect($select) {
-                var $container = $select.next('.select2');
-                if (!$container.length)
-                    return;
-                $container.addClass('!box-border !w-full !min-w-0 !max-w-full overflow-hidden text-left align-middle');
-                $container.find('.select2-selection').addClass('!box-border !min-h-[42px] !w-full !min-w-0 !max-w-full overflow-hidden !rounded-2xl !border !border-app-border !bg-app-panel-elevated/90 dark:!border-app-dark-border dark:!bg-app-dark-panel-elevated/90');
-                $container.find('.select2-selection__arrow').addClass('hidden');
-                $container.find('.select2-selection__rendered').addClass('!box-border !block !max-w-full truncate !px-4 !leading-10 text-app-text dark:text-app-dark-text');
-                $container.find('.select2-search__field').addClass('!box-border !w-full !max-w-full');
-            }
-
-            function stylePlainFields($scope) {
-                $scope.find('input[type="text"], input[type="number"], textarea, select:not(.select2-hidden-accessible)').addClass('!box-border w-full min-w-0 max-w-full rounded-2xl border border-app-border bg-app-panel-elevated/90 px-4 py-3 text-app-text outline-none transition focus:border-app-border-interactive focus:ring-4 focus:ring-sky-400/10 dark:border-app-dark-border dark:bg-app-dark-panel-elevated/90 dark:text-app-dark-text dark:focus:border-app-dark-border-interactive');
-                $scope.find('input[type="number"]').removeClass('min-w-0').addClass('min-w-[6rem]');
-                $scope.find('textarea').addClass('min-h-32 resize-y font-mono');
-                $scope.find('input[type="checkbox"]').addClass('h-4 w-4');
-                $scope.find('.bad-file').find('input, select').addClass('!border-red-500');
-                $scope.find('.bad-file').find('.select2-selection').addClass('!border-red-500');
+            function markBadFiles($scope) {
+                $scope.find('.bad-file').find('select, .select2-selection').addClass('is-invalid');
             }
 
             function autofill_if_exists($select, file) {
@@ -44,7 +29,7 @@
                     var $select, val = $(this).replaceWith($select = $('<select>').attr({
                         id: $(this).attr('id'),
                         name: $(this).attr('name')
-                    }).addClass('w-full')).val();
+                    })).val();
                     $select.select2({
                         data: window.valid_files,
                         allowClear: true,
@@ -59,9 +44,8 @@
                                 autofill_if_exists($tr.find('select[id$=input_file]'), val.replace(/out(?!.*?out)/, 'in'));
                         }
                     });
-                    styleEnhancedSelect($select);
                 });
-                stylePlainFields($tr);
+                markBadFiles($tr);
             });
 
             var order = 0;
@@ -93,7 +77,7 @@
             var $checker = $('#id_problem-data-checker');
             var $args = $('#id_problem-data-checker_args');
             var $custom_checker_file = $('#id_problem-data-custom_validator');
-            var $tr_custom_checker_file = $custom_checker_file.closest('.space-y-2');
+            var $tr_custom_checker_file = $custom_checker_file.closest('.form-field');
             var init = true;
 
             function setHidden($elem, hidden) {
@@ -136,8 +120,7 @@
                 function render() {
                     var active = $checkbox.is(':checked');
                     $button.text(active ? "{{ _('Will delete') }}" : "{{ _('Delete old file') }}");
-                    $button.toggleClass('border-red-400/25 bg-red-100 text-red-600 dark:border-red-400/25 dark:bg-red-400/10 dark:text-red-300', !active);
-                    $button.toggleClass('border-transparent bg-red-600 text-white dark:bg-red-500 dark:text-slate-950', active);
+                    $button.toggleClass('btn-danger', active).toggleClass('btn-ghost', !active);
                 }
 
                 $button.on('click', function (e) {
@@ -155,12 +138,12 @@
                 var $precision = $('<input>', {
                     type: 'number',
                     value: try_parse_json($args.val()).precision || 6,
-                    title: 'precision (decimal digits)',
+                    title: "{{ _('Decimal places') }}",
                     min: 0
                 }).change(function () {
                     if ($checker.val().startsWith('floats'))
                         $args.val(JSON.stringify({precision: parseInt($(this).val())}));
-                }).addClass('box-border h-[42px] w-24 min-w-24 rounded-2xl border border-app-border bg-app-panel-elevated/90 px-4 text-center text-app-text outline-none transition focus:border-app-border-interactive focus:ring-4 focus:ring-sky-400/10 dark:border-app-dark-border dark:bg-app-dark-panel-elevated/90 dark:text-app-dark-text dark:focus:border-app-dark-border-interactive').appendTo($precisionSlot);
+                }).addClass('w-24').appendTo($precisionSlot);
 
                 // auto fill for custom checker
                 $custom_checker_file.change(function () {
@@ -172,7 +155,7 @@
                             $file_name = $file_name.split('/').pop()
                             $file_ext = $file_name.split('.').pop()
                             if (!(['cpp', 'py'].includes($file_ext))) {
-                                alert("{{ _('Expected checker\'s extension must be in [cpp, py], found ') }}'" + $file_ext + "'");
+                                alert("{{ _('The checker must be a .cpp or .py file, not')|escapejs }} ." + $file_ext);
                             }
                             else {
                                 $lang = $file_ext.toUpperCase();
@@ -214,7 +197,7 @@
             (function toggle_custom() {
                 var $sample = $("<a/>",{
                     text: "{{_('Instruction')}}",
-                    class: "hidden text-sm font-semibold text-app-accent hover:text-app-accent-strong dark:text-app-dark-accent dark:hover:text-app-dark-accent-strong",
+                    class: "hidden text-link text-sm",
                     target: "_blank",
                     href: "/checker"
                 }).appendTo($('.checker-instruction-slot'));
@@ -229,12 +212,12 @@
             bindMinimalFileInput($custom_checker_file);
             bindClearToggle($('#{{ data_form.zipfile.html_name }}-clear'));
             bindClearToggle($('#{{ data_form.custom_validator.html_name }}-clear'));
-            stylePlainFields($('.testcase-form'));
+            markBadFiles($('.testcase-form'));
 
             $table.on('add-row', function (e, $tr) {
                 var $order = $tr.find('input').filter('[id$=order]').attr('type', 'hidden').val(++order);
-                $order.after($('<span>', {'class': 'order pr-1.5 font-bold'}).text($order.val()))
-                    .after($('<i>', {'class': 'fa fa-fw fa-lg fa-ellipsis-v text-app-text-muted dark:text-app-dark-text-muted'}));
+                $order.after($('<span>', {'class': 'order font-semibold'}).text($order.val()))
+                    .after($('<i>', {'class': 'fa-solid fa-grip-vertical mr-2 text-app-text-muted dark:text-app-dark-text-muted', 'aria-hidden': 'true'}));
 
                 var $opts = $tr.find('input').slice(2, 6);
                 var $files = $tr.find('select').slice(1, 3);
@@ -359,7 +342,7 @@
             
                 // Kiểm tra nếu không có file hợp lệ nào trong cả 2 nhóm
                 if (files_in_folder.length == 0 && files_with_suffix.length == 0) {
-                    alert("No valid files found. Ensure files are in 'in/' or 'inp/' directories, or have '.in' or '.inp' suffix.");
+                    alert("{{ _('No input files found. Put them in a folder named in or inp, or give them the ending .in or .inp.')|escapejs }}");
                     return false;
                 }
             
@@ -402,7 +385,7 @@
             var el = document.getElementById('test_cases')
             var sortable = new Sortable(el, {
                 animation: 150,
-                ghostClass: 'bg-blue-300',
+                ghostClass: 'is-dragging',
                 handle: '.handle',
                 onEnd: function(evt) {
                     var i = 1
@@ -419,12 +402,11 @@
             var $io_output_file = $('#id_problem-data-io_output_file');
             var $grader_args = $('#id_problem-data-grader_args');
 
-            var $tr_io_method = $io_method.closest('.space-y-2');
+            var $tr_io_method = $io_method.closest('.form-field');
             var $tr_io_input_file = $('.io-input-field');
             var $tr_io_output_file = $('.io-output-field');
 
             $('#id_problem-data-checker').select2({ width: '100%' });
-            styleEnhancedSelect($('#id_problem-data-checker'));
 
             function clean_io_method() {
                 var old_args = try_parse_json($grader_args.val());
@@ -501,248 +483,148 @@
     
 {% endblock %}
 
-{% block media %}{% endblock %}
-
-{% block content_title %}
-    <div class="space-y-2">
-        <p class="section-title">{{ _('Problem operations') }}</p>
-        <div class="flex flex-wrap items-end justify-between gap-3">
-            <div class="space-y-1">
-                <h1 class="section-heading">{{ _('Manage testcases') }}</h1>
-                <p class="max-w-3xl text-sm text-app-text-secondary dark:text-app-dark-text-secondary">
-                    {{ _('Configure archive settings, checker options, and testcase ordering for this problem.') }}
-                </p>
-            </div>
-            <div class="flex items-center gap-3">
-                <div class="metric-muted">{{ problem.code }}</div>
-                {% if data_form.instance.has_yml %}
-                    <a href="{{ url('problem_data_init', problem.code) }}" class="btn-ghost">
-                        <i class="fa fa-file-code text-xs"></i>
-                        {{ _('View YAML') }}
-                    </a>
-                {% endif %}
-                <a href="{{ url('problem_detail', problem.code) }}" class="btn-secondary">
-                    <i class="fa fa-arrow-left text-xs"></i>
-                    {{ _('Back to problem') }}
-                </a>
-            </div>
-        </div>
+{% macro file_picker(f, current, clear=False) %}
+    <div class="file-picker minimal-file-input" data-placeholder="{{ _('No file selected') }}" data-current-name="{{ f.value() or '' }}">
+        <label class="minimal-file-input-label btn-secondary" for="{{ f.id_for_label }}">{{ _('Choose file') }}</label>
+        <span class="minimal-file-input-name"></span>
+        <input type="file" name="{{ f.html_name }}" id="{{ f.id_for_label }}" class="sr-only">
     </div>
-{% endblock %}
+    {% if current %}
+        <div class="file-action-group mt-2 flex flex-wrap items-center gap-1">
+            <a href="{{ current.url }}" class="btn-ghost" target="_blank">{{ _('Download old file') }}</a>
+            <input type="checkbox" name="{{ f.html_name }}-clear" id="{{ f.html_name }}-clear" class="hidden">
+            <button type="button" class="file-clear-toggle btn-ghost">{{ _('Delete old file') }}</button>
+        </div>
+    {% endif %}
+{% endmacro %}
+
+{% block content_title %}{{ _('Test data for %(problem)s', problem=problem.name) }}{% endblock %}
 
 {% block body %}
-    {% if data_form.instance.feedback %}
-        <ul class="rounded-2xl border border-red-300 bg-red-50 px-4 py-4 text-red-700 dark:border-red-400/35 dark:bg-red-950/20 dark:text-red-200">
-            <li>{{ data_form.instance.feedback }}</li>
-        </ul>
-    {% endif %}
-    <form action="" method="POST" enctype="multipart/form-data" class="testcase-form space-y-6">
-        {% csrf_token %}
-        {{ cases_formset.management_form }}
-        <section class="panel-elevated overflow-hidden">
-            <div class="border-b border-app-border px-5 py-4 dark:border-app-dark-border md:px-6">
-                <p class="section-title">{{ _('Archive configuration') }}</p>
-                <h2 class="section-heading text-2xl!">{{ _('Dataset and checker settings') }}</h2>
+{% if data_form.instance.feedback %}
+    <p class="form-error mb-6" role="alert">{{ data_form.instance.feedback }}</p>
+{% endif %}
+<form action="" method="POST" enctype="multipart/form-data" class="testcase-form form-plain" novalidate>
+    {% csrf_token %}
+    {{ cases_formset.management_form }}
+
+    <section class="form-section">
+        <div>
+            <h2>{{ _('Test files') }}</h2>
+            <p class="form-help">{{ _('One .zip with every input and output file.') }}</p>
+        </div>
+        <div class="form-field max-w-xl">
+            {{ file_picker(data_form.zipfile, data_form.instance.zipfile) }}
+            {{ errors(data_form.zipfile) }}
+        </div>
+    </section>
+
+    <section class="form-section">
+        <h2>{{ _('How it is judged') }}</h2>
+        <div>
+            <div class="form-grid">
+                <div class="form-field">
+                    <div class="flex items-baseline justify-between gap-3">
+                        <label for="{{ data_form.checker.id_for_label }}">{{ data_form.checker.label }}</label>
+                        <span class="checker-instruction-slot"></span>
+                    </div>
+                    <div class="checker-field-row flex items-center gap-3">
+                        <div class="min-w-0 flex-1">{{ data_form.checker }}</div>
+                        <span class="checker-precision-slot hidden shrink-0"></span>
+                    </div>
+                    {{ errors(data_form.checker) }}
+                </div>
+                <div class="form-field">
+                    <label for="{{ data_form.io_method.id_for_label }}">{{ data_form.io_method.label }}</label>
+                    {{ data_form.io_method }}
+                    {{ errors(data_form.io_method) }}
+                </div>
+                <div class="form-field io-input-field hidden">
+                    <label for="{{ data_form.io_input_file.id_for_label }}">{{ data_form.io_input_file.label }}</label>
+                    <input type="text" name="{{ data_form.io_input_file.html_name }}" id="{{ data_form.io_input_file.id_for_label }}">
+                </div>
+                <div class="form-field io-output-field hidden">
+                    <label for="{{ data_form.io_output_file.id_for_label }}">{{ data_form.io_output_file.label }}</label>
+                    <input type="text" name="{{ data_form.io_output_file.html_name }}" id="{{ data_form.io_output_file.id_for_label }}">
+                </div>
+                <div class="form-field wide hidden">
+                    <label for="{{ data_form.custom_validator.id_for_label }}">{{ data_form.custom_validator.label }}</label>
+                    <div class="max-w-xl">{{ file_picker(data_form.custom_validator, data_form.instance.custom_validator) }}</div>
+                    {{ errors(data_form.custom_validator) }}
+                </div>
             </div>
-            <div class="p-5 md:p-6">
-                <div class="grid gap-5">
-                    <div class="space-y-3 rounded-[1.1rem] border border-app-border bg-app-panel-strong/70 p-4 dark:border-app-dark-border dark:bg-app-dark-panel-strong/40">
-                        <div class="space-y-1">
-                            <div class="section-title text-[0.72rem]!">{{ data_form.zipfile.label }}</div>
-                            <div class="text-sm text-app-text-secondary dark:text-app-dark-text-secondary">
-                                {{ _('Upload a testcase archive or replace the current dataset file.') }}
-                            </div>
-                        </div>
-                        <div class="flex flex-wrap items-baseline gap-2 text-sm text-app-text-secondary dark:text-app-dark-text-secondary">
-                            <span class="metric-muted text-[0.68rem]!">{{ _('Current file') }}</span>
-                            <span>{{ data_form.zipfile.value() or _('No archive uploaded yet') }}</span>
-                        </div>
-                        {% if data_form.instance.zipfile %}
-                            <div class="file-action-group flex flex-wrap items-center gap-3">
-                                <a href="{{ data_form.instance.zipfile.url }}" class="inline-flex min-h-9 items-center justify-center rounded-full bg-app-accent-soft px-4 text-xs font-bold text-app-accent dark:bg-app-dark-accent-soft dark:text-app-dark-accent" target="_blank">
-                                    {{ _('Download old file') }}
-                                </a>
-                                <input type="checkbox" name="{{ data_form.zipfile.html_name }}-clear" id="{{ data_form.zipfile.html_name }}-clear" class="hidden">
-                                <button type="button" class="file-clear-toggle inline-flex min-h-9 items-center justify-center rounded-full border border-red-400/25 bg-red-100 px-4 text-xs font-bold text-red-600 transition dark:border-red-400/25 dark:bg-red-400/10 dark:text-red-300">{{ _('Delete old file') }}</button>
-                            </div>
+            <div class="hidden">
+                {{ data_form.grader_args }}
+                {{ data_form.checker_args }}
+            </div>
+            {{ errors(data_form.grader_args) }}{{ errors(data_form.checker_args) }}
+        </div>
+    </section>
+
+    <section class="form-section form-section--full">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2>{{ _('Tests') }}</h2>
+            <div id="column-visible" class="flex flex-wrap items-center gap-4" data-problem="{{ problem.code }}">
+                <label><input type="checkbox" data-suffix="checker"><span>{{ _('Checker for each test') }}</span></label>
+                <a id="auto-fill" class="btn-secondary" href="#">{{ _('Fill in from the file names') }}</a>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="table-base min-w-5xl" id="case-table">
+                <thead>
+                    <tr>
+                        <th class="pl-0!"><span class="sr-only">{{ _('Order') }}</span></th>
+                        <th>{{ _('Type') }}</th>
+                        <th class="w-1/4">{{ _('Input file') }}</th>
+                        <th class="w-1/4">{{ _('Output file') }}</th>
+                        <th>{{ _('Points') }}</th>
+                        <th class="text-center!">{{ _('Pretest?') }}</th>
+                        <th class="hidden checker">{{ _('Checker') }}</th>
+                        <th><span class="sr-only">{{ _('Download') }}</span></th>
+                        {% if cases_formset.can_delete %}
+                            <th class="pr-0!"><label class="justify-end">{{ _('Delete?') }} <input type="checkbox" name="delete_all" id="delete_all"></label></th>
                         {% endif %}
-                        <div class="space-y-2">
-                            <label class="section-title text-[0.72rem]!">{{ _('Change archive') }}</label>
-                            <div class="minimal-file-input flex min-h-[3.35rem] w-full items-stretch overflow-hidden rounded-2xl border border-slate-400/20 bg-slate-800" data-placeholder="{{ _('No file selected') }}" data-current-name="{{ data_form.zipfile.value() or '' }}">
-                                <label class="minimal-file-input-label inline-flex shrink-0 cursor-pointer items-center justify-center self-stretch border-r border-slate-400/15 bg-slate-600 px-5 text-[0.95rem] font-bold leading-none text-slate-200" for="{{ data_form.zipfile.id_for_label }}">{{ _('Choose file') }}</label>
-                                <span class="minimal-file-input-name flex min-w-0 flex-1 items-center truncate px-5 text-[0.95rem] font-semibold leading-none text-slate-100"></span>
-                                <input type="file" name="{{ data_form.zipfile.html_name }}" id="{{ data_form.zipfile.id_for_label }}" class="sr-only">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="space-y-4 rounded-[1.1rem] border border-app-border bg-app-panel-elevated/95 p-4 dark:border-app-dark-border dark:bg-app-dark-panel-elevated/95">
-                        <div class="grid gap-4 lg:grid-cols-2">
-                            <div class="space-y-2">
-                                <div class="relative flex min-h-5 items-center gap-3 pr-24">
-                                    <label class="section-title text-[0.72rem]! mb-0">{{ data_form.checker.label }}</label>
-                                    <span class="checker-instruction-slot absolute right-0 top-1/2 inline-flex -translate-y-1/2 items-center"></span>
-                                </div>
-                                <div class="checker-field-row flex items-center gap-3">
-                                    <div class="min-w-0 flex-1">
-                                        {{ data_form.checker }}
-                                    </div>
-                                    <span class="checker-precision-slot hidden shrink-0"></span>
-                                </div>
-                            </div>
-
-                            <div class="space-y-2">
-                                <div class="flex min-h-5 items-center gap-3">
-                                    <label class="section-title text-[0.72rem]! mb-0">{{ data_form.io_method.label }}</label>
-                                </div>
-                                {{ data_form.io_method }}
-                            </div>
-
-                            <div class="io-input-field hidden space-y-2">
-                                <label class="section-title text-[0.72rem]!">{{ data_form.io_input_file.label }}</label>
-                                <input type="text" name="{{ data_form.io_input_file.html_name }}" id="{{ data_form.io_input_file.id_for_label }}">
-                            </div>
-
-                            <div class="io-output-field hidden space-y-2">
-                                <label class="section-title text-[0.72rem]!">{{ data_form.io_output_file.label }}</label>
-                                <input type="text" name="{{ data_form.io_output_file.html_name }}" id="{{ data_form.io_output_file.id_for_label }}">
-                            </div>
-                        </div>
-
-                        <div class="hidden space-y-2">
-                            <label class="section-title text-[0.72rem]!">{{ data_form.custom_validator.label }}</label>
-                            {% if data_form.instance.custom_validator %}
-                                <div class="file-action-group flex flex-wrap items-center gap-3">
-                                    <a href="{{ data_form.instance.custom_validator.url }}" class="inline-flex min-h-9 items-center justify-center rounded-full bg-app-accent-soft px-4 text-xs font-bold text-app-accent dark:bg-app-dark-accent-soft dark:text-app-dark-accent" target="_blank">
-                                        {{ _('Download old file') }}
-                                    </a>
-                                    <input type="checkbox" name="{{ data_form.custom_validator.html_name }}-clear" id="{{ data_form.custom_validator.html_name }}-clear" class="hidden">
-                                    <button type="button" class="file-clear-toggle inline-flex min-h-9 items-center justify-center rounded-full border border-red-400/25 bg-red-100 px-4 text-xs font-bold text-red-600 transition dark:border-red-400/25 dark:bg-red-400/10 dark:text-red-300">{{ _('Delete old file') }}</button>
-                                </div>
-                            {% endif %}
-                            <div class="minimal-file-input flex min-h-[3.35rem] w-full items-stretch overflow-hidden rounded-2xl border border-slate-400/20 bg-slate-800" data-placeholder="{{ _('No file selected') }}" data-current-name="{{ data_form.custom_validator.value() or '' }}">
-                                <label class="minimal-file-input-label inline-flex shrink-0 cursor-pointer items-center justify-center self-stretch border-r border-slate-400/15 bg-slate-600 px-5 text-[0.95rem] font-bold leading-none text-slate-200" for="{{ data_form.custom_validator.id_for_label }}">{{ _('Choose file') }}</label>
-                                <span class="minimal-file-input-name flex min-w-0 flex-1 items-center truncate px-5 text-[0.95rem] font-semibold leading-none text-slate-100"></span>
-                                <input type="file" name="{{ data_form.custom_validator.html_name }}" id="{{ data_form.custom_validator.id_for_label }}" class="sr-only">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="hidden">
-                    {{ data_form.grader_args }}
-                    {{ data_form.checker_args }}
-                </div>
-
-            </div>
-        </section>
-
-        <section class="panel-elevated overflow-hidden">
-            <div class="border-b border-app-border px-5 py-4 dark:border-app-dark-border md:px-6">
-                <div class="flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                        <p class="section-title">{{ _('Testcase table') }}</p>
-                        <h2 class="section-heading text-2xl!">{{ _('Cases and ordering') }}</h2>
-                    </div>
-                    <div id="column-visible" class="flex flex-wrap items-center gap-4" data-problem="{{ problem.code }}">
-                        <span class="metric-muted">{{ _('Show columns') }}</span>
-                        <label class="inline-flex items-center gap-2 text-sm text-app-text dark:text-app-dark-text">
-                            <input type="checkbox" class="checkbox-base" data-suffix="checker">
-                            <span>{{ _('Checker') }}</span>
-                        </label>
-                        <a id="auto-fill" class="btn-ghost" href="#">
-                            <i class="fa fa-wand-magic-sparkles text-xs"></i>
-                            {{ _('Auto fill') }}
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="space-y-5 p-5 md:p-6">
-                <div class="overflow-x-auto">
-                    <table class="table-base min-w-336 border-separate [border-spacing:1rem_0.85rem]" id="case-table">
-                        <thead>
-                            <tr>
-                                <th class="w-20"></th>
-                                <th class="min-w-44">{{ _('Type') }}</th>
-                                <th class="min-w-[18rem]">{{ _('Input file') }}</th>
-                                <th class="min-w-[18rem]">{{ _('Output file') }}</th>
-                                <th class="min-w-34">{{ _('Points') }}</th>
-                                <th class="w-28">{{ _('Pretest?') }}</th>
-                                <th class="w-32">{{ _('Download') }}</th>
-                                <th class="hidden checker">{{ _('Checker')}}</th>
-                                <th class="w-40">
-                                    <div class="flex items-center justify-center gap-3">
-                                        <span>{{ _('Delete?') }}</span>
-                                        <input class="checkbox-base" type="checkbox" name="delete_all" id="delete_all" />
-                                    </div>
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody id="test_cases">
-                            {% for form in all_case_forms %}
-                                {% if form.non_field_errors() %}
-                                    <tr>
-                                        <td colspan="{{ 9 + cases_formset.can_delete }}">{{ form.non_field_errors() }}</td>
-                                    </tr>
-                                {% endif %}
-                                {% if form.prefix and '__prefix__' in form.prefix %}
-                                    </tbody>
-                                    <tbody class="hidden extra-row-body">
-                                {% endif %}
-                                <tr data-type="{{ form['type'].value() }}">
-                                    <td class="handle whitespace-nowrap px-3 py-2 align-middle">
-                                        {{ form.id }}{{ form.order.errors }}{{ form.order }}
-                                    </td>
-                                    <td class="type-column px-4 py-2 align-middle">
-                                        {{ form.type.errors }}
-                                        {{ form.type }}
-                                    </td>
-                                    <td class="min-w-[18rem] whitespace-nowrap px-4 py-2 align-middle{% if not (form.empty_permitted or form['type'].value() != 'C' or
-                                                  form['input_file'].value() in valid_files) %} bad-file{% endif %}">
-                                        {{ form.input_file.errors }}{{ form.input_file }}
-                                    </td>
-                                    <td class="min-w-[18rem] whitespace-nowrap px-4 py-2 align-middle{% if not (form.empty_permitted or form['type'].value() != 'C' or
-                                                  form['output_file'].value() in valid_files) %} bad-file{% endif %}">
-                                        {{ form.output_file.errors }}{{ form.output_file }}
-                                    </td>
-                                    <td class="min-w-34 whitespace-nowrap px-4 py-2 align-middle">
-                                        {{ form.points.errors }}
-                                        {{ form.points }}
-                                    </td>
-                                    <td class="whitespace-nowrap px-4 py-2 align-middle text-center">{{ form.is_pretest.errors }}{{ form.is_pretest }}</td>
-                                    <td class="checker whitespace-nowrap px-4 py-2 align-middle text-center">
-                                        {{ form.checker.errors }}{{ form.checker }}{{ form.checker_args.errors }}{{ form.checker_args }}
-                                    </td>
-                                    <td class="whitespace-nowrap px-4 py-2 align-middle text-center">
-                                        <div class="down-testcase text-center">
-                                            {% if not(form.prefix and '__prefix__' in form.prefix) %}
-                                            {% if (form.empty_permitted or form['type'].value() != 'C' or
-                                                      form['input_file'].value() in valid_files) %}
-                                                <a href="javascript:void(0)" class="download-testcase font-semibold text-app-accent hover:text-app-accent-strong dark:text-app-dark-accent dark:hover:text-app-dark-accent-strong" data-order="{{ form.order.value() }}">{{ _('Download') }}</a>
-                                            {% endif %}
-                                            {% endif %}
-                                        </div>
-                                    </td>
-                                    {% if cases_formset.can_delete %}
-                                        <td class="whitespace-nowrap px-4 py-2 align-middle text-center">{{ form.DELETE }}</td>
+                    </tr>
+                </thead>
+                <tbody id="test_cases">
+                    {% for form in all_case_forms %}
+                        {% if form.non_field_errors() %}
+                            <tr><td colspan="{{ 8 + cases_formset.can_delete }}"><p class="field-error">{{ form.non_field_errors()|join(' ') }}</p></td></tr>
+                        {% endif %}
+                        {% if form.prefix and '__prefix__' in form.prefix %}
+                            </tbody>
+                            <tbody class="hidden extra-row-body">
+                        {% endif %}
+                        <tr data-type="{{ form['type'].value() }}">
+                            <td class="handle pl-0! whitespace-nowrap">{{ form.id }}{{ form.order }}{{ errors(form.order) }}</td>
+                            <td class="type-column min-w-36">{{ form.type }}{{ errors(form.type) }}</td>
+                            <td class="{% if not (form.empty_permitted or form['type'].value() != 'C' or form['input_file'].value() in valid_files) %}bad-file{% endif %}">{{ form.input_file }}{{ errors(form.input_file) }}</td>
+                            <td class="{% if not (form.empty_permitted or form['type'].value() != 'C' or form['output_file'].value() in valid_files) %}bad-file{% endif %}">{{ form.output_file }}{{ errors(form.output_file) }}</td>
+                            <td class="min-w-24">{{ form.points }}{{ errors(form.points) }}</td>
+                            <td class="text-center">{{ form.is_pretest }}{{ errors(form.is_pretest) }}</td>
+                            <td class="checker min-w-40">{{ form.checker }}{{ errors(form.checker) }}{{ form.checker_args }}{{ errors(form.checker_args) }}</td>
+                            <td>
+                                <div class="down-testcase">
+                                    {% if not (form.prefix and '__prefix__' in form.prefix) and (form.empty_permitted or form['type'].value() != 'C' or form['input_file'].value() in valid_files) %}
+                                        <a href="javascript:void(0)" class="download-testcase text-link whitespace-nowrap" data-order="{{ form.order.value() }}">{{ _('Download') }}</a>
                                     {% endif %}
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+                                </div>
+                            </td>
+                            {% if cases_formset.can_delete %}<td class="pr-0! text-right">{{ form.DELETE }}</td>{% endif %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div><a id="add-case-row" class="btn-secondary" href="javascript:void(0)">{{ _('Add new case') }}</a></div>
+    </section>
 
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <a id="add-case-row" class="btn-secondary" href="javascript:void(0)">
-                        <i class="fa fa-plus text-xs"></i>
-                        {{ _('Add new case') }}
-                    </a>
-                    <input type="submit" value="{{ _('Save testcase setup') }}" class="btn-primary cursor-pointer">
-                </div>
-            </div>
-        </section>
-        <script>
+    <div class="form-actions">
+        <button type="submit" class="btn-primary">{{ _('Save test data') }}</button>
+        <a href="{{ url('problem_detail', problem.code) }}" class="btn-ghost">{{ _('Back to problem') }}</a>
+        {% if data_form.instance.has_yml %}<a href="{{ url('problem_data_init', problem.code) }}" class="btn-ghost">{{ _('View YAML') }}</a>{% endif %}
+    </div>
+    <script>
             function download_testcase() {
                 if (window.full_path == '') {
                     alert("{{ _('Please upload the test data first!') }}");
@@ -759,5 +641,5 @@
             // many download buttons
             $('.download-testcase').on('click', download_testcase);
         </script>
-    </form>
+</form>
 {% endblock %}

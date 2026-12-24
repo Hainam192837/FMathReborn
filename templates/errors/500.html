@@ -1,6 +1,5 @@
 {% extends "errors/base.html" %}
 
 {% set error_code = 500 %}
-{% set error_label = _('Internal server error') %}
-{% set error_title = _('An unexpected server error occurred') %}
-{% set error_message = _('FMATH encountered an internal error while loading this page. Please try again in a moment.') %}
+{% set error_title = _('The site hit an error') %}
+{% set error_message = _('This page failed to load. Try again in a moment; if it keeps failing, tell an administrator what you were doing.') %}

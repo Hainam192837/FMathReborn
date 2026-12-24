@@ -8,32 +8,27 @@
     {% include "comments/media-css.html" %}
 {% endblock %}
 
-{% block header %}
-{% endblock %}
-
 {% block body %}
-<div class="flex gap-4 mt-10">
-  <div class="flex flex-col items-center w-1/4 gap-4 my-10 text-xl">
-    <div class="">
-      <span class="font-bold">Author: </span>
-      {{ link_user(solution.author) }}
+<div class="max-w-4xl">
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3 text-app-text-secondary dark:text-app-dark-text-secondary">
+        <p>{{ _('Written by') }} {{ link_user(solution.author) }}</p>
+        <div id="vote" class="flex items-center gap-1 font-semibold">
+            <a href="javascript:solution_upvote({{ solution.id }})" class="vote-btn vote-btn-up upvote-link {% if vote == 1 %}is-on{% endif %}" aria-label="{{ _('Upvote') }}"><i class="fa-solid fa-chevron-up"></i></a>
+            <span class="score min-w-5 text-center">{{ solution.score }}</span>
+            <a href="javascript:solution_downvote({{ solution.id }})" class="vote-btn vote-btn-down downvote-link {% if vote == -1 %}is-on{% endif %}" aria-label="{{ _('Downvote') }}"><i class="fa-solid fa-chevron-down"></i></a>
+        </div>
     </div>
-    <div class="flex flex-col items-center gap-4 text-5xl" id=vote>
-      <a href="javascript:solution_upvote({{ solution.id }})" class="{% if vote == 1 %}text-green-50{%else%}text-green-500{% endif %} upvote-link"><i class="-rotate-90 fa-duotone fa-play"></i></a>
-      <span class="score">{{ solution.score }}</span>
-      <a href="javascript:solution_downvote({{ solution.id }})" class="{% if vote == -1 %}text-red-50{%else%}text-red-500{% endif %} downvote-link"><i class="rotate-90 fa-duotone fa-play"></i></a>
-    </div>
-  </div>
-  <div class="flex-1 border rounded-md content-description">
-      {% if not has_solved_problem and not request.user.is_superuser %}
-          <div class="p-2 mb-2 text-lg font-bold text-red-500">{{ _('Remember to use this editorial <b>only</b> when stuck, and <b>not to copy-paste code from it</b>. Please be respectful to the problem author and editorialist. <br> <b>Submitting an official solution before solving the problem yourself is a bannable offence.</b>') }}</div>
-      {% endif %}
-      <div class="p-4 text-xl prose max-w-none">
+
+    {% if not has_solved_problem and not request.user.is_superuser %}
+        <p class="form-note mt-4 mb-0! max-w-[78ch] font-normal!">{{ _('Remember to use this editorial <b>only</b> when stuck, and <b>not to copy-paste code from it</b>. Please be respectful to the problem author and editorialist. <br> <b>Submitting an official solution before solving the problem yourself is a bannable offence.</b>') }}</p>
+    {% endif %}
+
+    <article class="custom-typography mt-6">
         {{ solution.description|markdown('problem-full', MATH_ENGINE)|reference|str|safe }}
-      </div>
-  </div>
+    </article>
+
+    {% include "comments/list.html" %}
 </div>
-{% include "comments/list.html" %}
 {% endblock %}
 
 {% block bodyend %}
@@ -50,13 +45,13 @@
             id: id
           },
           success: function (data, textStatus, jqXHR) {
-            var score = $('.score');
+            var score = $('#vote .score');
             score.text(parseInt(score.text()) + delta);
             if (typeof on_success !== 'undefined')
               on_success();
           },
           error: function (data, textStatus, jqXHR) {
-            alert('Could not vote: ' + data.responseText);
+            alert("{{ _('Could not vote:')|escapejs }} " + data.responseText);
           }
         });
       }
@@ -70,28 +65,16 @@
       window.solution_upvote = function (id) {
         ajax_vote('{{ url('solution_upvote') }}', id, 1, function () {
           var $votes = get_$votes();
-          if ($votes.downvote.hasClass('text-red-50')) {
-            $votes.downvote.removeClass('text-red-50');
-            $votes.downvote.addClass('text-red-500');
-          }
-          else {
-            $votes.upvote.addClass('text-green-50');
-            $votes.upvote.removeClass('text-green-500');
-          }
+          if ($votes.downvote.hasClass('is-on')) $votes.downvote.removeClass('is-on');
+          else $votes.upvote.addClass('is-on');
         });
       };
 
       window.solution_downvote = function (id) {
         ajax_vote('{{ url('solution_downvote') }}', id, -1, function () {
-          var $votes = get_$votes(id);
-          if ($votes.upvote.hasClass('text-green-50')) {
-            $votes.upvote.removeClass('text-green-50');
-            $votes.upvote.addClass('text-green-500');
-          }
-          else {
-            $votes.downvote.removeClass('text-red-500');
-            $votes.downvote.addClass('text-red-50');
-          }
+          var $votes = get_$votes();
+          if ($votes.upvote.hasClass('is-on')) $votes.upvote.removeClass('is-on');
+          else $votes.downvote.addClass('is-on');
         });
       };
     </script>

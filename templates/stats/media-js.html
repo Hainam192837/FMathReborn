@@ -1,78 +1,69 @@
-<script type="text/javascript" src="{{ static('libs/chart.js/Chart.js') }}"></script>
 <script type="text/javascript">
-    function draw_pie_chart(data, $chart) {
-        var ctx = $chart.find('canvas')[0].getContext('2d');
-        var chart = new Chart(ctx, {
-            type: 'pie',
-            data: data,
-            options: {
-                maintainAspectRatio: false,
-                responsive: false,
-                animation: false,
-                legend: {
-                    position: 'right',
-                    labels: {
-                        fontColor: 'black',
-                        boxWidth: 20,
-                    },
-                },
-            },
-        });
-    }
+    (function () {
+        var locale = document.documentElement.lang || 'vi';
+        var format = function (value) {
+            return value.toLocaleString(locale, {maximumFractionDigits: 1});
+        };
+        // Thứ tự và tên các nhóm kết quả trong thanh xếp chồng
+        var results = [
+            ['AC', "{{ _('Accepted')|escapejs }}", 'ac'],
+            ['WA', "{{ _('Wrong answer')|escapejs }}", 'wa'],
+            ['TLE', "{{ _('Time limit exceeded')|escapejs }}", 'tle'],
+            ['ERR', "{{ _('Runtime or memory error')|escapejs }}", 'err'],
+            ['CE', "{{ _('Compile error')|escapejs }}", 'ce']
+        ];
 
-    function draw_bar_chart(data, $chart) {
-        var ctx = $chart.find('canvas')[0].getContext('2d');
-        ctx.canvas.height = 20 * data.labels.length + 100;
-        var chart = new Chart(ctx, {
-            type: 'horizontalBar',
-            data: data,
-            options: {
-                maintainAspectRatio: false,
-                legend: {
-                    display: false,
-                },
-                tooltips: {
-                    callbacks: {
-                        label: function(tooltipItem, data) {
-                            return (Math.round(tooltipItem.value * 100) / 100) + '%';
-                        },
-                    },
-                },
-                scales: {
-                    xAxes: [{
-                        ticks: {
-                            min: 0,
-                        },
-                    }],
-                },
-            },
-        });
-    }
+        function empty($box) {
+            $box.append($('<p class="text-app-text-secondary dark:text-app-dark-text-secondary">').text("{{ _('No submissions yet.')|escapejs }}"));
+        }
 
-    function draw_stacked_bar_chart(data, $chart) {
-        var ctx = $chart.find('canvas')[0].getContext('2d');
-        ctx.canvas.height = 20 * data.labels.length + 100;
-        var chart = new Chart(ctx, {
-            type: 'horizontalBar',
-            data: data,
-            options: {
-                maintainAspectRatio: false,
-                tooltips: {
-                    mode: 'index',
-                    intersect: false,
-                },
-                scales: {
-                    xAxes: [{
-                        stacked: true,
-                        ticks: {
-                            min: 0,
-                        },
-                    }],
-                    yAxes: [{
-                        stacked: true,
-                    }],
-                },
-            },
-        });
-    }
+        function row($box, name, value) {
+            var $track = $('<span class="stat-bar__track">');
+            $('<div class="stat-bar">')
+                .append($('<span class="stat-bar__name">').text(name), $track, $('<span class="stat-bar__count">').text(value))
+                .appendTo($box);
+            return $track;
+        }
+
+        window.draw_bars = function (data, $box, options) {
+            options = options || {};
+            var values = data.labels.length ? data.datasets[0].data : [];
+            var max = options.max || Math.max.apply(null, values.concat(0));
+            if (!max || !values.length) return empty($box);
+            data.labels.forEach(function (name, i) {
+                if (!values[i] && options.skipZero) return;
+                row($box, name, format(values[i]) + (options.unit || ''))
+                    .append($('<span>').css('width', 100 * values[i] / max + '%'));
+            });
+        };
+
+        window.draw_result_bars = function (data, $box) {
+            var totals = data.labels.map(function (_, i) {
+                return data.datasets.reduce(function (sum, set) { return sum + set.data[i]; }, 0);
+            });
+            var max = Math.max.apply(null, totals.concat(0));
+            if (!max) return empty($box);
+            var used = results.map(function (kind) {
+                return {name: kind[1], css: kind[2], set: data.datasets.find(function (set) { return set.label === kind[0]; })};
+            }).filter(function (kind) {
+                return kind.set && kind.set.data.some(Boolean);
+            });
+            var $legend = $('<ul class="stat-legend">').appendTo($box);
+            used.forEach(function (kind) {
+                $('<li>').append($('<span class="stat-key stat-' + kind.css + '">'), document.createTextNode(kind.name)).appendTo($legend);
+            });
+            data.labels.forEach(function (name, i) {
+                var $track = row($box, name, format(totals[i])).addClass('stat-bar__track--stack').css('width', 100 * totals[i] / max + '%');
+                used.forEach(function (kind) {
+                    var count = kind.set.data[i];
+                    if (!count) return;
+                    $('<span class="stat-' + kind.css + '">')
+                        .css('flex-grow', count)
+                        .attr('title', kind.name + ': ' + format(count))
+                        .text(count / max > 0.045 ? format(count) : '')
+                        .appendTo($track);
+                });
+            });
+        };
+    })();
 </script>

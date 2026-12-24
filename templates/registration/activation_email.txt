@@ -1,9 +1,9 @@
-Please activate your {{ site.name }} account in {{ expiration_days }} days.
+{{ _('Thanks for signing up on %(site)s. Your account is ready, log in and try a problem.', site=SITE_NAME) }}
+https://{{ site.domain }}/accounts/login/
 
-Please click on the following link to activate your account:
-    http://{{ site.domain }}/accounts/activate/{{ activation_key }}/
+{{ _('If you cannot log in, activate the account by opening this address within %(days)s days:', days=expiration_days) }}
+https://{{ site.domain }}/accounts/activate/{{ activation_key }}/
+{% if SITE_ADMIN_EMAIL %}
 
-Alternatively, you can reply to this message to activate your account.
-Your reply must keep the following text intact for this to work:
-
-{{ activation_key }}
+{{ _('Need help? Write to %(email)s.', email=SITE_ADMIN_EMAIL) }}
+{% endif %}

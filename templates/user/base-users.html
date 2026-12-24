@@ -17,15 +17,15 @@
                 },
                 minimumInputLength: 1,
                 templateResult: function (data, container) {
-                    return $('<span>', {'class': 'flex space-x-2'})
+                    return $('<span>', {'class': 'flex items-center gap-2'})
                         .append($('<img>', {
                             'loading': 'lazy',
-                            'class': 'user-search-image', src: data.gravatar_url,
+                            'class': 'user-search-image rounded-full', src: data.gravatar_url,
                             width: 24, height: 24
                         }))
                         .append($('<span>', {'class': data.display_rank + ' flex-1 user-search-name'}).text(data.text))
                         .append($('<a>', {href: '/user/' + data.text, 'class': 'user-redirect'})
-                            .append($('<i>', {'class': 'fa-duotone fa-mail-forward'}))
+                            .append($('<i>', {'class': 'fa-solid fa-arrow-up-right-from-square text-xs'}))
                             .mouseover(function () {
                                 in_user_redirect = true;
                             }).mouseout(function () {
@@ -40,10 +40,10 @@
             $(window).on('hashchange', function () {
                 var hash = window.location.hash;
                 if (hash.startsWith('#!')) {
-                    var $user = $('#user-' + hash.substring(2)).addClass('!bg-yellow-200');
-                    if ($user) {
-                        $(document).scrollTop($user.position().top + 300);
-                        if ($last !== null) $last.removeClass('!bg-yellow-200');
+                    var $user = $('#user-' + hash.substring(2)).addClass('is-highlighted');
+                    if ($user.length) {
+                        $user[0].scrollIntoView({block: 'center'});
+                        if ($last !== null) $last.removeClass('is-highlighted');
                         $last = $user;
                     }
                 }
@@ -54,33 +54,13 @@
 
 {% block media %}
     {% block users_media %}{% endblock %}
-    <style>
-        .user-pagination {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-        }
-
-        .dark #user-users-table-highlight,
-        .dark #user-users-table-highlight * {
-            color: inherit;
-        }
-    </style>
 {% endblock %}
 
 {% block body %}
     {% block before_body %}{% endblock before_body %}
-    {% if page_obj and page_obj.has_other_pages() %}
-        <div class="flex flex-col space-y-2 md:justify-between md:items-center md:flex-row">
-            {% include "list-pages.html" %}
-        </div>
-    {% endif %}
-
-    <div class="flex flex-col">
-        {% block before_users_table %}{% endblock %}
-        <div class="panel w-full my-4 overflow-x-auto scrollbar p-3 md:p-4">
-            {% block users_table %}{% endblock %}
-        </div>
+    {% block before_users_table %}{% endblock %}
+    <div class="overflow-x-auto">
+        {% block users_table %}{% endblock %}
     </div>
     {% if page_obj and page_obj.has_other_pages() %}
         <div class="bottom-pagination-bar">{% include "list-pages.html" %}</div>

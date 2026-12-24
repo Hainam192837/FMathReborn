@@ -1,55 +1,38 @@
 {% extends "stats/base.html" %}
-{% block media %}
-    <style>
-        .chart {
-            margin: 10px 0;
-        }
-    </style>
-{% endblock %}
 
 {% block chart_body %}
-    <h3>{{ _('Submission Statistics') }}</h3>
-    <div id="status-counts" class="chart">
-        <canvas width="400" height="300"></canvas>
-    </div>
-
-    <h3>{{ _('Submissions by Language') }}</h3>
-    <div id="lang-all" class="chart">
-        <canvas width="400" height="300"></canvas>
-    </div>
-
-    <h3>{{ _('AC Submissions by Language') }}</h3>
-    <div id="lang-ac" class="chart">
-        <canvas width="400" height="300"></canvas>
-    </div>
-
-    <h3>{{ _('Language AC Rate') }}</h3>
-    <div id="ac-rate" class="chart">
-        <canvas></canvas>
-    </div>
+<div class="grid max-w-5xl gap-12">
+    <section>
+        <h2 class="section-heading">{{ _('Results of all submissions') }}</h2>
+        <div id="status-counts" class="stat-bars mt-4"></div>
+    </section>
+    <section>
+        <h2 class="section-heading">{{ _('Submissions by language') }}</h2>
+        <div id="lang-all" class="stat-bars mt-4"></div>
+    </section>
+    <section>
+        <h2 class="section-heading">{{ _('Accepted submissions by language') }}</h2>
+        <div id="lang-ac" class="stat-bars mt-4"></div>
+    </section>
+    <section>
+        <h2 class="section-heading">{{ _('Share of accepted submissions by language') }}</h2>
+        <div id="ac-rate" class="stat-bars mt-4"></div>
+    </section>
+</div>
 {% endblock %}
 
 {% block bodyend %}
     <script type="text/javascript">
         $(function () {
-            Chart.defaults.global.scaleFontFamily =
-                Chart.defaults.global.tooltipFontFamily =
-                    Chart.defaults.global.tooltipTitleFontFamily =
-                        $('body').css('font-family');
-
-            function pie_chart(url, $chart) {
+            function chart(url, box, options) {
                 $.getJSON(url, function (data) {
-                    draw_pie_chart(data, $chart);
+                    draw_bars(data, $(box), options);
                 });
             }
-
-            pie_chart('{{ url('language_stats_data_all') }}', $('#lang-all'));
-            pie_chart('{{ url('language_stats_data_ac') }}', $('#lang-ac'));
-            pie_chart('{{ url('stats_data_status') }}', $('#status-counts'));
-
-            $.getJSON('{{ url('language_stats_data_ac_rate') }}', function (data) {
-                draw_bar_chart(data, $('#ac-rate'));
-            });
+            chart('{{ url('stats_data_status') }}', '#status-counts', {skipZero: true});
+            chart('{{ url('language_stats_data_all') }}', '#lang-all', {skipZero: true});
+            chart('{{ url('language_stats_data_ac') }}', '#lang-ac', {skipZero: true});
+            chart('{{ url('language_stats_data_ac_rate') }}', '#ac-rate', {max: 100, unit: '%'});
         });
     </script>
 {% endblock %}

@@ -1,65 +1,36 @@
-{% extends 'common-content.html' %}
-
-{% block content_js_media %}
-<script>
-  $(document).ready(function() {
-    $('select[name="organization"]').select2({
-      placeholder: "{{ _('Select organization') }}",
-    });
-  })
-</script>
-{% endblock content_js_media %}
+{% extends "base.html" %}
+{% from "forms/fields.html" import field, form_errors %}
 
 {% block body %}
-<form action="" method="post" class="grid grid-cols-1 gap-6 m-10" enctype="multipart/form-data">
-  {% csrf_token %}
-  <label for="{{ form.organization.id_for_label }}" class="block">
-    {% if form.organization.errors %}
-      <ul class="block text-red-500">
-        {% for error in form.organization.errors %}
-          <li>{{ error }}</li>
-        {% endfor %}
-      </ul>
-    {% endif %}
-    <span class="text-gray-900">
-      {{ form.organization.label }}
-    </span>
-    <div class="mt-1">
-      {{ form.organization }}
+<form action="" method="post" enctype="multipart/form-data" class="form-plain">
+    {% csrf_token %}
+    {{ form_errors(form) }}
+
+    <section class="form-section">
+        <h2>{{ _('File') }}</h2>
+        <div class="form-grid">
+            {{ field(form.organization, text=_('Organization')) }}
+            {{ field(form.csv_file, text=_('CSV file')) }}
+        </div>
+    </section>
+
+    <section class="form-section">
+        <h2>{{ _('How to make the file') }}</h2>
+        <ol class="flex list-decimal flex-col gap-6 pl-5">
+            <li>
+                <p>{{ _('Make a sheet with these columns. The names in the first row must match exactly: MSHV, fullname, email. A day_expire column is optional and sets how many days the account lasts.') }}</p>
+                <img src="{{ static('icons/csv1.png') }}" alt="{{ _('Sheet with the columns MSHV, fullname and email') }}" loading="lazy" class="mt-3 rounded-lg border border-app-border dark:border-app-dark-border">
+            </li>
+            <li>
+                <p>{{ _('Download the sheet as a .csv file.') }}</p>
+                <img src="{{ static('icons/csv2.png') }}" alt="{{ _('File menu, Download, Comma-separated values') }}" loading="lazy" class="mt-3 rounded-lg border border-app-border dark:border-app-dark-border">
+            </li>
+        </ol>
+    </section>
+
+    <div class="form-actions">
+        <button type="submit" class="btn-primary">{{ _('Check the list') }}</button>
+        <a href="{{ url('many_user') }}" class="btn-ghost">{{ _('Create from a range instead') }}</a>
     </div>
-  </label>
-  <label class="relative block" for="{{ form.csv_file.id_for_label }}">
-    {% if form.csv_file.errors %}
-      <ul class="block text-red-500">
-        {% for error in form.csv_file.errors %}
-          <li>{{ error }}</li>
-        {% endfor %}
-      </ul>
-    {% endif %}
-    <span class="text-gray-900">
-      {{ form.csv_file.label }}
-    </span>
-    <input type="file" class="block w-full mt-1" name="csv_file">
-  </label>
-  <div class="">
-    <input type="submit" value="Submit" class="text-2xl min-w-[20rem] cursor-pointer focus:ring focus:ring-blue-500 shadow-lg btn-default transition-all ease-in-out duration-500 hover:bg-position-[100%_0%] py-2 font-bold text-center text-white rounded-2xl">
-  </div>
 </form>
-<div class="">
-  <div class="text-3xl font-bold">
-    Hướng dẫn tạo file csv
-  </div>  
-  <div class="">
-    <div class="text-xl">
-      Bước 1: Tạo file Google Sheet với cấu trúc như sau (tiêu đề của 3 cột đầu cần đúng chính xác):      
-    </div>
-    <img src="{{ static('csv1.png') }}" alt="">
-  </div>
-  <div class="">
-    <div class="text-xl">
-      Bước 2: Tải xuống về định dạng (.csv)
-    </div>
-    <img src="{{ static('csv2.png') }}" alt="">
-  </div>
-</div>
-{% endblock body %}
+{% endblock %}

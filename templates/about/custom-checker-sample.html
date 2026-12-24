@@ -1,36 +1,12 @@
 {% extends "base.html" %}
 {% block body %}
-    <style>
-        article {
-            padding: 2.5em 3.5em;
-            font-size: 1.1em;
-        }
-        .code2 {
-            color: #333333;
-            background-color: #f7f7f7;
-            font-family: Consolas;
-            line-height: 1.45;
-        }
-        .code2 {
-            padding: 1em;
-        }
-        li {
-            padding: 0.2em;
-        }
-    </style>
-    <script>
-
-    </script>
-
-    <article id="py">
-        <h2>1. Custom checker (PY)</h2>
-        <hr>
+    <article id="py" class="custom-typography">
+        <h2>Checker viết bằng Python</h2>
         <p>
-            Đây là checker mặc định của website, cho phép người dùng cập nhật được nhiều thông tin nhất (chi tiết xem ở  bên dưới). Chúng ta cần hoàn thành hàm check dưới đây:
+            Đây là checker mặc định của website, cho phép người dùng cập nhật được nhiều thông tin nhất (chi tiết ở bên dưới). Chúng ta cần hoàn thành hàm check dưới đây:
         </p>
 
-        <pre class="code2">
-def check(process_output, judge_output, **kwargs):
+        <pre>def check(process_output, judge_output, **kwargs):
     # return True/False</pre>
         
         <p>
@@ -46,17 +22,16 @@ def check(process_output, judge_output, **kwargs):
             <li><code>submission_language:</code> ngôn ngữ của bài nộp</li>
             <li><code>execution_time:</code> thời gian chạy</li>
         </ul>
-        <h2>Return: </h2>
+        <h3>Giá trị trả về</h3>
         <ol>
             <li>Cách 1: Trả về True/False</li>
-            <li>Cách 2: Trả về một object <code>CheckerResult</code> có thể được gọi như sau <pre class="code2">CheckerResult(case_passed_bool, points_awarded, feedback='')</pre></li>
+            <li>Cách 2: Trả về một object <code>CheckerResult</code> có thể được gọi như sau <pre>CheckerResult(case_passed_bool, points_awarded, feedback='')</pre></li>
         </ol>
 
-        <h2>Ví dụ: </h2>
+        <h3>Ví dụ</h3>
         <p>Dưới đây là ví dụ cho bài toán: Input gồm 1 số nguyên n. In ra 2 số nguyên a, b sao cho a + b = n.
         </p>
-        <pre class="code2">
-from dmoj.result import CheckerResult
+        <pre>from dmoj.result import CheckerResult
 
 
 def wa(feedback):
@@ -84,34 +59,29 @@ def check(process_output, judge_output, judge_input, **kwargs):
         return True
     return wa('a + b != n')</pre>
     </article>
-    <article id="cpp">
-        <h2>2. Custom validator (CPP)</h2>
-        <hr>
+    <article id="cpp" class="custom-typography mt-12">
+        <h2>Checker viết bằng C++</h2>
         <p>
         Để sử dụng chức năng này, cần viết một chương trình C++ pass vào 3 arguments theo thứ tự <code>input_file</code>, <code>output_file</code>, <code>ans_file</code> tương ứng với các file input, output, đáp án.
         </p>
         <p>
             Để test chương trình trên máy tính, có thể dùng lệnh như sau (Windows):
-            <pre class="code2">
-main.exe [input_file] [output_file] [ans_file]</pre> 
-            hoặc thay bằng <code>./main</code> trên Linux/MacOS.
         </p>
-        <h2>Return: </h2>
-        <p>
-            Chương trình trả về giá trị:
+        <pre>main.exe [input_file] [output_file] [ans_file]</pre>
+        <p>Trên Linux và macOS, thay <code>main.exe</code> bằng <code>./main</code>.</p>
+        <h3>Giá trị trả về</h3>
+        <p>Chương trình trả về giá trị:</p>
             <ul>
                 <li> 0 nếu AC (100% điểm)</li>
                 <li> 1 nếu WA (0 điểm)</li>
-                <li> 2 nếu điểm thành phần. Khi đó cần in ra stderr một số thực trong đoạn [0, 1] thể hiện cho tỷ lệ điểm. Nếu điểm < 1 thì hiển thị WA, điểm = 1 thì hiển thị AC.  </li> 
+                <li> 2 nếu điểm thành phần. Khi đó cần in ra stderr một số thực trong đoạn [0, 1] thể hiện cho tỷ lệ điểm. Nếu điểm &lt; 1 thì hiển thị WA, điểm = 1 thì hiển thị AC.  </li> 
             </ul>
-            Những thông tin được viết ra stdout (bằng cout) sẽ được in ra màn hình cho người nộp bài(feedback)
-        </p>
+        <p>Những gì viết ra stdout (bằng cout) sẽ hiện cho người nộp bài (feedback).</p>
 
-        <h2>Ví dụ: </h2>
+        <h3>Ví dụ</h3>
         <p>Chương trình sau dùng để chấm bài toán: Cho n là một số nguyên dương. In ra hai số tự nhiên a, b sao cho a + b = n. </p>
         <p>Nếu in ra a + b = n và a, b >= 0 thì được 100% số điểm, nếu a + b = n nhưng một trong 2 số a, b âm thì được 50% số điểm. </p>
-        <pre class="code2">
-#include &lt;bits/stdc++.h&gt;
+        <pre>#include &lt;bits/stdc++.h&gt;
 using namespace std;
 
 int main(int argc, char** argv) {
@@ -128,11 +98,11 @@ int main(int argc, char** argv) {
     if (a + b == c + d) {
         cout &lt;&lt; a &lt;&lt; &quot; + &quot; &lt;&lt; b &lt;&lt; &quot; = &quot; &lt;&lt; c &lt;&lt; &quot; + &quot; &lt;&lt; d &lt;&lt; endl;
             
-        if (a >= 0 && b >= 0) {
+        if (a &gt;= 0 &amp;&amp; b &gt;= 0) {
             return 0; // AC
         }
         else {
-            cerr << 0.5;
+            cerr &lt;&lt; 0.5;
             return 2; // PARTIAL
         }
     }     

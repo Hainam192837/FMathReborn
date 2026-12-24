@@ -191,4 +191,5 @@ def join(first, second, *rest):
 
 @registry.filter(name="ansi2html")
 def ansi2html(s):
-    return mark_safe(Ansi2HTMLConverter(inline=True).convert(s, full=False))
+    # Class names instead of fixed colours: main.css gives them a readable colour in each theme.
+    return mark_safe(Ansi2HTMLConverter(inline=False).convert(s, full=False))

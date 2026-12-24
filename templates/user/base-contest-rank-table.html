@@ -1,56 +1,35 @@
-{% macro render_result_cell(user) %}
-    <td class="w-10 min-w-10 max-w-10 border-l border-slate-200/90 bg-white/95 px-0.5 py-1 text-center align-middle dark:border-slate-700/80 dark:bg-slate-950/95">
-        <span class="flex flex-col items-center gap-1">
-            <span class="text-[0.95rem] font-extrabold leading-none text-slate-900 dark:text-white" title="{{ user.performance_points|floatformat(2) }}">
-                {{ user.performance_points|floatformat(0) }}
-            </span>
-        </span>
-    </td>
-{% endmacro %}
-
-<div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white/90 shadow-sm dark:border-slate-800 dark:bg-slate-950/85">
-    <table id="users-table" class="w-full min-w-max border-separate border-spacing-0 text-left text-sm">
+<div class="rank-table-wrap">
+    <table id="users-table" class="rank-table">
         <thead>
-            <tr class="text-[0.68rem] uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
-                <th class="sticky left-0 z-30 size-px border-b border-slate-200 bg-slate-50/95 px-1 py-2 text-center font-bold dark:border-slate-800 dark:bg-slate-900/95">{{ rank_header or _("Rank") }}</th>
+            <tr>
+                <th class="rank-table__rank">{{ rank_header or _("Rank") }}</th>
                 {% block after_rank_head %}{% endblock %}
-                <th class="hidden size-px border-b border-slate-200 bg-slate-50/95 px-2 py-2.5 font-bold dark:border-slate-800 dark:bg-slate-900/95 username-column">{{ _('Username') }}</th>
-                <th class="size-px border-b border-slate-200 bg-slate-50/95 px-3 py-2.5 font-bold dark:border-slate-800 dark:bg-slate-900/95 username">{{ _('Fullname') }}</th>
+                <th class="username-column hidden">{{ _('Username') }}</th>
+                <th class="username">{{ _('Fullname') }}</th>
                 {% block before_point_head %}{% endblock %}
-                <th class="sticky right-0 z-30 size-px border-b border-slate-200 bg-slate-50/95 px-0.5 py-2 text-center font-bold dark:border-slate-800 dark:bg-slate-900/95">
-                    {% if sort_links %}<a href="{{ sort_links.performance_points }}" class="inline-flex items-center gap-1 text-slate-700 hover:text-blue-600 dark:text-slate-200 dark:hover:text-blue-300">{% endif %}
-                        {{ _('Points') }}
-                        {% if sort_links %}{{ sort_order.performance_points }}</a>{% endif %}
+                <th class="rank-table__total">
+                    {% if sort_links %}<a href="{{ sort_links.performance_points }}">{% endif %}
+                        {{- _('Points') }}
+                    {%- if sort_links %}{{ sort_order.performance_points }}</a>{% endif %}
                 </th>
                 {% block after_point_head %}{% endblock %}
             </tr>
         </thead>
-
-        <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+        <tbody>
             {% for rank, user in users %}
-            <tr id="user-{{ user.user.username }}"
-                class="group transition hover:bg-blue-50/50 dark:hover:bg-slate-900/60 {% block row_extra scoped %}{% endblock %}">
-                <td class="sticky left-0 z-20 size-px border-r border-slate-200 bg-white/95 px-1 py-1.5 text-center align-middle text-sm font-semibold text-slate-700 dark:border-slate-800 dark:bg-slate-950/95 dark:text-slate-200">{{ rank }}</td>
+            <tr id="user-{{ user.user.username }}" class="{% block row_extra scoped %}{% endblock %}">
+                <td class="rank-table__rank">{{ rank }}</td>
                 {% block after_rank scoped %}{% endblock %}
-                <td class="hidden size-px border-r border-slate-200 bg-white/95 px-2 py-1.5 align-middle dark:border-slate-800 dark:bg-slate-950/95 username-column">
-                    {{ link_user(user.user, noname=True) }}
-                </td>
-                <td class="size-px border-r border-slate-200 bg-white/95 px-3 py-1.5 align-middle dark:border-slate-800 dark:bg-slate-950/95">
+                <td class="username-column hidden">{{ link_user(user.user, noname=True) }}</td>
+                <td class="username">
                     <div class="flex items-center gap-2 user-name">
-                        <div class="group relative min-w-0 flex-1">
-                            <div class="user-name-link truncate text-sm font-semibold">
-                                {{ link_user(user.user) }}
-                            </div>
-                            {% block user_name_meta scoped %}{% endblock %}
-                        </div>
-                        <div class="flex shrink-0 items-center justify-end user-actions">
-                            {% block user_data scoped %}{% endblock %}
-                        </div>
+                        <div class="user-name-link min-w-0 flex-1 truncate" {% block user_name_title scoped %}{% endblock %}>{{ link_user(user.user) }}</div>
+                        <div class="user-actions flex shrink-0 items-center">{% block user_data scoped %}{% endblock %}</div>
                     </div>
                 </td>
                 {% block before_point scoped %}{% endblock %}
                 {% block point scoped %}
-                    {{ render_result_cell(user) }}
+                    <td class="ranking-result-cell"><span class="ranking-result-link" title="{{ user.performance_points|floatformat(2) }}">{{ user.performance_points|floatformat(0) }}</span></td>
                 {% endblock %}
                 {% block after_point scoped %}{% endblock %}
             </tr>
@@ -99,10 +78,7 @@
 
             if (bestCell) {
                 bestCell.classList.add('first-accept');
-                var scorePill = bestCell.querySelector('[data-score-pill]');
-                if (scorePill) {
-                    scorePill.classList.add('first-accept-pill');
-                }
+                bestCell.title = '{{ _("First to solve")|escapejs }}';
             }
         });
     })();

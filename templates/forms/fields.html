@@ -1,0 +1,39 @@
+{# Các mảnh dùng chung cho form dài: nhãn, ô nhập, giải thích, lỗi. Đặt trong khối có class "form-plain". #}
+{% macro label(f, text=None) -%}
+    <label for="{{ f.id_for_label }}">{{ text or f.label }}{% if f.field.required %} <span class="required-mark" title="{{ _('Required') }}">*</span>{% endif %}</label>
+{%- endmacro %}
+
+{% macro errors(f) -%}
+    {% if f.errors %}<p class="field-error" role="alert">{{ f.errors|join(' ') }}</p>{% endif %}
+{%- endmacro %}
+
+{# Một ô: caller() thay cho widget mặc định nếu cần #}
+{% macro field(f, text=None, help=None, wide=False, css='') %}
+    <div class="form-field {% if wide %}wide{% endif %} {{ css }}">
+        {{ label(f, text) }}
+        {{ f }}
+        {% if help or f.help_text %}<p class="form-help">{{ help or f.help_text }}</p>{% endif %}
+        {{ errors(f) }}
+    </div>
+{% endmacro %}
+
+{% macro check(f, text=None, help=None, wide=False) %}
+    <div class="form-field {% if wide %}wide{% endif %}">
+        <label class="form-check">
+            {{ f }}
+            <span>
+                <span class="block font-semibold">{{ text or f.label }}</span>
+                {% if help or f.help_text %}<span class="form-help">{{ help or f.help_text }}</span>{% endif %}
+            </span>
+        </label>
+        {{ errors(f) }}
+    </div>
+{% endmacro %}
+
+{% macro form_errors(form) %}
+    {% if form.errors %}
+        <div class="form-error mb-6" role="alert">
+            {% if form.non_field_errors() %}{{ form.non_field_errors()|join(' ') }}{% else %}{{ _('Nothing was saved yet. Fix the fields marked in red below.') }}{% endif %}
+        </div>
+    {% endif %}
+{% endmacro %}

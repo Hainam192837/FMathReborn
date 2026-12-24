@@ -1,30 +1,108 @@
-body[class*="tmath"] .ace-github .ace_keyword {
-  font-weight: normal !important;
-  color: #fa8d3e;
+/* Trình soạn code. Giao diện "github" mặc định được tô lại theo hai mặt viết của site,
+   ai tự chọn giao diện khác trong hồ sơ thì vẫn giữ giao diện đó. */
+body .ace_editor {
+  border-radius: 8px;
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  /* Giữ nguyên từng ký tự: ++, != và <= không bị nối lại thành ký hiệu khác */
+  font-feature-settings: "liga" 0, "calt" 0;
+  font-variant-ligatures: none;
 }
 
-body[class*="tmath"] .ace-github .ace_constant.ace_language {
-  font-weight: normal !important;
-  color: rgb(169, 130, 207);
+body .ace-github.ace_editor {
+  background: var(--app-panel);
+  border: 1px solid var(--app-border-strong);
+  color: var(--code-text);
 }
 
-body[class*="tmath"] .ace-github .ace_paren {
-  font-weight: normal !important;
-  color: rgb(118, 138, 253);
+body .ace-github.ace_editor.ace_focus {
+  border-color: var(--app-accent);
 }
 
-body[class*="tmath"] .ace-github .ace_type {
-  color: #fa8d3e;
+body .ace-github .ace_gutter {
+  background: var(--app-panel-elevated);
+  color: var(--app-text-muted);
 }
 
-body[class*="tmath"] .ace-github .ace_function {
-  color: #f2ae49;
+body .ace-github .ace_cursor {
+  color: var(--app-accent);
 }
 
-body[class*="tmath"] .ace-github .ace_string {
-  color: #86b300;
+body .ace-github .ace_marker-layer .ace_active-line,
+body .ace-github.ace_focus .ace_marker-layer .ace_active-line,
+body .ace-github .ace_gutter-active-line {
+  background: var(--app-accent-soft);
 }
 
-body[class*="tmath"] .ace-github .ace_constant .ace_other {
-  color: #86b300;
+body .ace-github .ace_marker-layer .ace_selection,
+body .ace-github.ace_multiselect .ace_selection.ace_start {
+  background: color-mix(in srgb, var(--app-accent) 26%, transparent);
+  box-shadow: none;
+}
+
+body .ace-github .ace_marker-layer .ace_bracket {
+  border: 1px solid var(--app-accent);
+}
+
+body .ace-github .ace_marker-layer .ace_selected-word {
+  background: var(--app-panel-strong);
+  border: 0;
+}
+
+body .ace-github .ace_print-margin,
+body .ace-github .ace_indent-guide {
+  background: none;
+}
+
+body .ace-github .ace_invisible {
+  color: var(--app-border-strong);
+}
+
+body .ace-github .ace_keyword,
+body .ace-github .ace_storage {
+  color: var(--code-keyword);
+  font-weight: 600;
+}
+
+body .ace-github .ace_keyword.ace_operator,
+body .ace-github .ace_paren,
+body .ace-github .ace_identifier,
+body .ace-github .ace_variable {
+  color: var(--code-text);
+  font-weight: 400;
+}
+
+body .ace-github .ace_constant.ace_numeric,
+body .ace-github .ace_constant.ace_other {
+  color: var(--code-number);
+}
+
+body .ace-github .ace_constant.ace_language,
+body .ace-github .ace_constant.ace_buildin,
+body .ace-github .ace_storage.ace_type,
+body .ace-github .ace_support.ace_type,
+body .ace-github .ace_support.ace_class,
+body .ace-github .ace_type {
+  color: var(--code-type);
+  font-weight: 400;
+}
+
+body .ace-github .ace_support.ace_function,
+body .ace-github .ace_function {
+  color: var(--code-function);
+}
+
+body .ace-github .ace_string,
+body .ace-github .ace_string.ace_regexp {
+  color: var(--code-string);
+}
+
+body .ace-github .ace_comment {
+  color: var(--code-comment);
+  font-style: normal;
+}
+
+body .ace-github .ace_keyword.ace_control.ace_directive,
+body .ace-github .ace_keyword.ace_directive {
+  color: var(--code-number);
+  font-weight: 400;
 }

@@ -1,7 +1,4 @@
-{% if not title %}
-    {% include "contest/tag-title.html" %}
-    <br><br>
-    <hr>
-{% endif %}
-
-{{ tag.description|markdown('contest_tag') }}
+<div class="{% if not title %}p-6{% endif %}">
+    {% if not title %}{% include "contest/tag-title.html" %}{% endif %}
+    <div class="prose mt-3">{{ tag.description|markdown('contest_tag') }}</div>
+</div>

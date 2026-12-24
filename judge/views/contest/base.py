@@ -7,6 +7,7 @@ from django.utils.functional import cached_property
 from django.utils.translation import gettext as _
 
 from judge.models import Contest, ContestParticipation
+from judge.pdf_problems import HAS_PDF
 from judge.utils.opengraph import generate_opengraph
 from judge.utils.views import generic_message
 
@@ -93,6 +94,7 @@ class ContestMixin(object):
         context["meta_description"] = self.object.summary or metadata[0]
         context["og_image"] = self.object.og_image or metadata[1]
         context["has_moss_api_key"] = settings.MOSS_API_KEY is not None
+        context["has_pdf_render"] = HAS_PDF
         context["logo_override_image"] = self.object.logo_override_image
         if not context["logo_override_image"] and self.object.organizations.count() == 1:
             context["logo_override_image"] = self.object.organizations.first().logo_override_image

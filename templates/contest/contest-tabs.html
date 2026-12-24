@@ -1,5 +1,37 @@
 {% extends "tabs-base.html" %}
 
+{% macro contest_form(action, label, class) %}
+    <form action="{{ action }}" method="post">
+        {% csrf_token %}
+        <button type="submit" class="{{ class }}">{{ label }}</button>
+    </form>
+{% endmacro %}
+
+{% block tab_actions %}
+    {% if request.user.is_authenticated %}
+        {% if (contest.can_join or is_editor or is_tester) and contest.is_joinable_by(request.user) %}
+            {% set in_contest = contest.is_in_contest(request.user) %}
+            {% set join_url = url('contest_join', contest.key) %}
+            {% set leave_url = url('contest_leave', contest.key) %}
+            {% if contest.ended %}
+                {% if in_contest %}
+                    {{ contest_form(leave_url, _('Leave contest'), 'btn-danger leaving-forever') }}
+                {% else %}
+                    {{ contest_form(join_url, _('Practice'), 'btn-primary') }}
+                {% endif %}
+            {% elif in_contest %}
+                {{ contest_form(leave_url, _('Stop spectating') if request.participation.spectate else _('Leave contest'), 'btn-danger') }}
+            {% elif is_editor or is_tester or live_participation.ended %}
+                {{ contest_form(join_url, _('Spectate contest'), 'btn-primary') }}
+            {% else %}
+                {{ contest_form(join_url, _('Join contest'), 'btn-primary' if has_joined else 'btn-primary first-join') }}
+            {% endif %}
+        {% endif %}
+    {% elif contest.can_join and contest.is_joinable_by(request.user) %}
+        <a class="btn-primary" href="{{ url('auth_login') }}?next={{ LOGIN_RETURN_PATH|urlencode }}">{{ _('Log in to participate') }}</a>
+    {% endif %}
+{% endblock %}
+
 {% block tabs %}
     {{ make_tab('detail', 'fa-info-circle', url('contest_view', contest.key), _('Info')) }}
 
@@ -26,67 +58,9 @@
             {{ make_tab('moss', 'fa-gavel', url('contest_moss', contest.key), _('MOSS')) }}
         {% endif %}
         {{ make_tab('edit', 'fa-edit', url('contest_update', contest.key), _('Edit')) }}
-        {{ make_tab('pdf', 'fa-file-pdf', url('contest_pdf', contest.key), _('PDF')) }}
+        {% if has_pdf_render %}{{ make_tab('pdf', 'fa-file-pdf', url('contest_pdf', contest.key), _('PDF')) }}{% endif %}
     {% endif %}
     {% if perms.judge.clone_contest %}
         {{ make_tab('clone', 'fa-copy', url('contest_clone', contest.key), _('Clone')) }}
     {% endif %}
-
-    <li class="">
-    {% if request.user.is_authenticated %}
-        {% if (contest.can_join or is_editor or is_tester) and contest.is_joinable_by(request.user) %}
-            {% set in_contest = contest.is_in_contest(request.user) %}
-            {% if contest.ended %}
-                {# Allow users to leave the virtual contest #}
-                {% if in_contest %}
-                    <form action="{{ url('contest_leave', contest.key) }}" method="post"
-                          class="h-full">
-                        {% csrf_token %}
-                        <input type="submit" class="btn-danger h-full cursor-pointer leaving-forever" value="{{ _('Leave contest') }}">
-                    </form>
-                {% else %}
-                    {# Allow users to virtual join #}
-                    <form action="{{ url('contest_join', contest.key) }}" method="post"
-                          class="h-full">
-                        {% csrf_token %}
-                        <input type="submit" class="btn-primary h-full cursor-pointer" value="{{ _('Virtual join') }}">
-                    </form>
-                {% endif %}
-            {% else %}
-                {# Allow users to leave the contest #}
-                {% if in_contest %}
-                    <form action="{{ url('contest_leave', contest.key) }}" method="post"
-                          class="h-full">
-                        {% csrf_token %}
-                        <input type="submit" class="btn-danger h-full cursor-pointer" value="
-                            {%- if request.participation.spectate %}
-                                {{- _('Stop spectating') -}}
-                            {% else %}
-                                {{- _('Leave contest') -}}
-                            {% endif %}">
-                    </form>
-                {% elif is_editor or is_tester or live_participation.ended %}
-                    <form action="{{ url('contest_join', contest.key) }}" method="post"
-                          class="h-full">
-                        {% csrf_token %}
-                        <input type="submit" class="btn-primary h-full cursor-pointer" value="{{ _('Spectate contest') }}">
-                    </form>
-                {% else %}
-                    <form action="{{ url('contest_join', contest.key) }}" method="post"
-                          class="h-full">
-                        {% csrf_token %}
-                        <input type="submit" class="btn-primary h-full cursor-pointer {% if not has_joined %}first-join{% endif %}"
-                               value="{{ _('Join contest') }}">
-                    </form>
-                {% endif %}
-            {% endif %}
-        {% endif %}
-    {% elif contest.can_join and contest.is_joinable_by(request.user) %}
-        <form action="{{ url('auth_login') }}" method="get"
-              class="h-full">
-            <input type="hidden" name="next" value="{{ LOGIN_RETURN_PATH|urlencode }}">
-            <input type="submit" class="btn-primary h-full cursor-pointer" value="{{ _('Log in to participate') }}">
-        </form>
-    {% endif %}
-    </li>
 {% endblock %}

@@ -1,3 +1,4 @@
+from django.utils.formats import number_format
 from django.utils.html import avoid_wrapping
 
 from . import registry
@@ -28,7 +29,9 @@ def _format_size(bytes, callback):
 
 @registry.filter
 def kbdetailformat(bytes):
-    return avoid_wrapping(_format_size(bytes * 1024, lambda x, y: ["%d %sB", "%.2f %sB"][bool(x)] % (y, x)))
+    return avoid_wrapping(
+        _format_size(bytes * 1024, lambda x, y: "%s %sB" % (number_format(y, 1 if x else 0), x))
+    )
 
 
 @registry.filter

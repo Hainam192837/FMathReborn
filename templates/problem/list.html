@@ -7,35 +7,6 @@
         }
         </style>
     </noscript>
-    {% if not request.in_contest %}
-        <style>
-            #problem-table th {
-                padding: 0;
-            }
-
-            a.hot-problem-link:hover > .hot-problem-count {
-                visibility: visible;
-            }
-
-            span.hot-problem-count {
-                color: #555;
-                font-size: 0.75em;
-                vertical-align: super;
-                visibility: hidden;
-                padding-left: 0.25em;
-                position: relative;
-            }
-
-            ul.problem-list {
-                padding: 0 !important;
-            
-		}
-       	    .type-tag{
-		font-size: 0.8rem;
-		color: #888 !important;	    
-		} 
-	</style>
-    {% endif %}
 {% endblock %}
 
 {% block js_media %}
@@ -115,63 +86,47 @@
 
 {% block title_row %}
     {% set tab = 'list' %}
-    {% set title = 'Problems' %}
+    {% set title = _('Problems') %}
     {% include "problem/problem-list-tabs.html" %}
 {% endblock %}
 
 {% block body %}
-    {% if page_obj.has_other_pages() %}
-        <div class="top-pagination-bar">{% include "list-pages.html" %}</div>
-    {% endif %}
-
-    <div class="flex flex-col lg:flex-row-reverse">
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_19rem]">
         {% block before_table %}{% endblock %}
-        <div class="mb-8 lg:w-1/4">
+        <aside class="flex flex-col gap-8 lg:order-2">
             {% include "problem/search-form.html" %}
             {% if hot_problems %}
-                <div class="filter-panel mt-4">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-lg font-semibold text-app-text dark:text-app-dark-text">{{ _('Hot problems') }}</h3>
-                        <span class="status-badge status-badge-warn"><i class="fa fa-fire"></i></span>
-                    </div>
-                    <div class="sidebox-content">
-                        <ul class="problem-list">{% for problem in hot_problems %}
-                            <li><a href="{{ url('problem_detail', problem.code) }}" class="hot-problem-link nav-link w-full! justify-start! px-0! py-1!">
-                                {{ problem.name }}
-                            </a></li>
-                        {% endfor %}</ul>
-                    </div>
-                </div>
+                <section class="hidden lg:block">
+                    <h2 class="font-semibold">{{ _('Hot problems') }}</h2>
+                    <ul class="mt-2">{% for problem in hot_problems %}
+                        <li class="border-t border-app-border dark:border-app-dark-border">
+                            <a href="{{ url('problem_detail', problem.code) }}" class="block py-2 hover:text-app-accent dark:hover:text-app-dark-accent">{{ problem.name }}</a>
+                        </li>
+                    {% endfor %}</ul>
+                </section>
             {% endif %}
-        </div>
-        <div id="content-left" class="flex-1 overflow-x-auto lg:pr-10 ">
-            <div class="panel overflow-hidden">
-            <table class="table-base w-full">
+        </aside>
+        <div id="content-left" class="min-w-0">
+            <table class="table-base w-full" id="problem-table">
                 <thead>
                 <tr>
                     {% if request.user.is_authenticated %}
-                        <th class="w-10 text-center">
-                            <a href="{{ sort_links.solved }}"><i class="fa fa-check"></i>{{ sort_order.solved }}
-                            </a>
+                        <th class="w-10 pl-0! text-center!">
+                            <a href="{{ sort_links.solved }}" aria-label="{{ _('Solved') }}"><i class="fa fa-check"></i>{{ sort_order.solved }}</a>
                         </th>
                     {% endif %}
-                    <th class="px-3 w-14">
-                        <a href="{{ sort_links.code }}">{{ _('Code') }}{{ sort_order.code }}</a>
-                    </th>
-                    <th class="px-3 problem">
+                    <th class="problem {% if not request.user.is_authenticated %}pl-0!{% endif %}">
                         <a href="{{ sort_links.name }}">{{ _('Problem') }}{{ sort_order.name }}</a>
                     </th>
-                    <th class="hidden w-40 px-3 lg:table-cell">
-                        <a href="{{ sort_links.group }}">{{ _('Category') }}{{ sort_order.group }}</a>
-                    </th>
-                    <th class="w-20 px-3">
+                    <th class="hidden md:table-cell">{{ _('Topic') }}</th>
+                    <th class="w-20 text-right! max-sm:pr-0!">
                         <a href="{{ sort_links.points }}">{{ _('Points') }}{{ sort_order.points }}</a>
                     </th>
-                    <th class="w-20 px-3">
+                    <th class="hidden w-24 text-right! sm:table-cell">
                         <a href="{{ sort_links.ac_rate }}">{{ _('AC %%') }}{{ sort_order.ac_rate }}</a>
                     </th>
-                    <th class="w-20 px-3 lg:w-32">
-                        <a href="{{ sort_links.user_count }}">{{ _('Users') }}{{ sort_order.user_count }}</a>
+                    <th class="hidden w-24 pr-0! text-right! sm:table-cell">
+                        <a href="{{ sort_links.user_count }}">{{ _('Solved by') }}{{ sort_order.user_count }}</a>
                     </th>
                 </tr>
                 </thead>
@@ -180,49 +135,42 @@
                     <tr>
                         {% if request.user.is_authenticated %}
                             {% if problem.id in completed_problem_ids %}
-                                <td solved="1" class="text-center">
-                                    <a href="{{ url('user_submissions', problem.code, request.user.username) }}">
-                                        <i class="solved-problem-color fa-duotone fa-check-circle"></i>
+                                <td solved="1" class="pl-0! text-center">
+                                    <a href="{{ url('user_submissions', problem.code, request.user.username) }}" aria-label="{{ _('Solved') }}" title="{{ _('Solved') }}">
+                                        <i class="solved-problem-color fa-solid fa-square-check text-lg"></i>
                                     </a>
                                 </td>
                             {% elif problem.id in attempted_problems %}
-                                <td solved="0" class="text-center">
-                                    <a href="{{ url('user_submissions', problem.code, request.user.username) }}">
-                                        <i class="attempted-problem-color fa-duotone fa-minus-circle"></i>
+                                <td solved="0" class="pl-0! text-center">
+                                    <a href="{{ url('user_submissions', problem.code, request.user.username) }}" aria-label="{{ _('Unfinished') }}" title="{{ _('Unfinished') }}">
+                                        <i class="attempted-problem-color fa-solid fa-square-minus text-lg"></i>
                                     </a>
                                 </td>
                             {% else %}
-                                <td solved="-1" class="text-center">
-                                    <i class="unsolved-problem-color fa-duotone fa-minus-circle"></i>
+                                <td solved="-1" class="pl-0! text-center">
+                                    <i class="unsolved-problem-color fa-regular fa-square text-lg"></i>
                                 </td>
                             {% endif %}
                         {% endif %}
-                        <td class="px-3 py-3 font-mono font-bold uppercase">
-                            <a href="{{ url('problem_detail', problem.code) }}" class="code-accent">{{ problem.code }}</a>
+                        <td class="problem {% if not request.user.is_authenticated %}pl-0!{% endif %}">
+                            <a href="{{ url('problem_detail', problem.code) }}" class="font-semibold hover:text-app-accent dark:hover:text-app-dark-accent">{{ problem.name }}</a>
+                            <div class="text-sm text-app-text-muted dark:text-app-dark-text-muted">{{ problem.code }}</div>
                         </td>
-                        <td class="px-3 py-3 font-bold">
-                            <a href="{{ url('problem_detail', problem.code) }}" class="line-clamp-1 text-app-text dark:text-app-dark-text transition hover:text-app-accent dark:hover:text-app-dark-accent">{{ problem.name }}</a>
-                        </td>
-                        <td class="hidden px-3 py-3 lg:table-cell">
-                            {% if problem.group %}
-                            <div class="line-clamp-1 text-app-text-secondary dark:text-app-dark-text-secondary" title="{{ problem.group.full_name }}"> {{ problem.group.full_name }}</div> 
-                            {% endif %}
-                        </td>
-                        <td class="metric px-3 py-3">{{ problem.points|floatformat }}{% if problem.partial %}p{% endif %}</td>
-                        <td class="metric px-3 py-3">{{ problem.ac_rate|floatformat(1) }}%</td>
-                        <td class="metric px-3 py-3">
-                            <a class="code-accent" href="{{ url('ranked_submissions', problem.code) }}">
-                                {{ problem.user_count }}
-                            </a>
+                        <td class="hidden text-app-text-secondary! dark:text-app-dark-text-secondary! md:table-cell">{{ problem.types_list|join(', ') }}</td>
+                        <td class="text-right font-semibold max-sm:pr-0!">{{ problem.points|floatformat }}</td>
+                        <td class="hidden text-right sm:table-cell">{% if problem.user_count or problem.ac_rate %}{{ problem.ac_rate|floatformat(1) }}%{% else %}&ndash;{% endif %}</td>
+                        <td class="hidden pr-0! text-right sm:table-cell">
+                            <a class="hover:text-app-accent hover:underline dark:hover:text-app-dark-accent" href="{{ url('ranked_submissions', problem.code) }}">{{ problem.user_count }}</a>
                         </td>
                     </tr>
+                {% else %}
+                    <tr><td colspan="6" class="px-0! py-8! text-app-text-secondary! dark:text-app-dark-text-secondary!">{{ _('No problem matches these filters. Clear a filter or try another keyword.') }}</td></tr>
                 {% endfor %}
                 </tbody>
             </table>
-            </div>
+            {% if page_obj.has_other_pages() %}
+                <div class="bottom-pagination-bar">{% include "list-pages.html" %}</div>
+            {% endif %}
         </div>
     </div>
-   {% if page_obj.has_other_pages() %}
-       <div class="bottom-pagination-bar">{% include "list-pages.html" %}</div>
-   {% endif %}
 {% endblock %}

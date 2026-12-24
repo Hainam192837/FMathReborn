@@ -1,4 +1,8 @@
-{% extends "base.html" %}
-{% block body %}
-    <p>{{ _('Your account has been successfully activated.') }}</p>
+{% extends "registration/auth-base.html" %}
+
+{% block auth_title %}{{ _('Your account is ready') }}{% endblock %}
+
+{% block auth_body %}
+    <p class="mt-3">{{ _('Your account has been successfully activated.') }}</p>
+    <div class="mt-6 flex flex-wrap gap-2"><a href="{{ url('auth_login') }}" class="btn-primary">{{ _('Log in') }}</a></div>
 {% endblock %}

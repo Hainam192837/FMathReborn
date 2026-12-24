@@ -28,3 +28,18 @@ msgctxt "time format without day"
 msgid "%h:%m:%s"
 msgstr "%h:%m:%s"
 
+msgid "%(cnt)d submission in the last year"
+msgid_plural "%(cnt)d submissions in the last year"
+msgstr[0] "%(cnt)d bài nộp trong năm qua"
+
+msgid "%(cnt)d submission in %(year)d"
+msgid_plural "%(cnt)d submissions in %(year)d"
+msgstr[0] "%(cnt)d bài nộp năm %(year)d"
+
+msgid "%(cnt)d submission on %(date)s"
+msgid_plural "%(cnt)d submissions on %(date)s"
+msgstr[0] "%(cnt)d bài nộp ngày %(date)s"
+
+msgid "Assignee"
+msgid_plural "Assignees"
+msgstr[0] "Người phụ trách"

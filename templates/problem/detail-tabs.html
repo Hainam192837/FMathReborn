@@ -1,7 +1,7 @@
 {% extends "tabs-base.html" %}
 
 {% block tabs %}
-    {{ make_tab('detail', 'fa-info-circle', url('problem_detail', problem.code), _('Detail')) }}
+    {{ make_tab('detail', 'fa-info-circle', url('problem_detail', problem.code), _('Statement')) }}
     {{ make_tab('submit', 'fa-paper-plane', url('problem_submit', problem.code), _('Submit')) }}
     {{ make_tab('submission', 'fa-list', url('chronological_submissions', problem.code), _('Submissions')) }}
     {{ make_tab('leaderboard', 'fa-ranking-star', url('ranked_submissions', problem.code), _('Leaderboard')) }}
@@ -11,20 +11,14 @@
 {% endblock %}
 
 {% block tab_title %}
-<div class="flex flex-col flex-1 lg:space-x-4 lg:items-center lg:flex-row lg:max-w-[50%]">
-  <div class="flex space-x-4">
-      {% if request.user.is_authenticated %}
-          {% if problem.id in completed_problem_ids %}
-              <a class="text-3xl" href="{{ url('user_submissions', problem.code, request.user.username) }}">
-                  <i class="text-green-500 fa-duotone fa-check-circle"></i>
-              </a>
-          {% elif problem.id in attempted_problems %}
-              <a class="text-3xl" href="{{ url('user_submissions', problem.code, request.user.username) }}">
-                  <i class="text-yellow-500 fa-duotone fa-minus-circle"></i>
-              </a>
-          {% endif %}
-      {% endif %}
-      <h1 class="line-clamp-1 text-3xl font-bold text-app-text dark:text-app-dark-text">{{ title }}</h1>
-  </div>
-</div>
+<h1 class="page-title">
+    {{ title }}
+    {%- if request.user.is_authenticated %}
+        {%- if problem.id in completed_problem_ids %}
+            <a href="{{ url('user_submissions', problem.code, request.user.username) }}" class="ml-2 align-middle text-xl" title="{{ _('Solved') }}" aria-label="{{ _('Solved') }}"><i class="solved-problem-color fa-solid fa-square-check"></i></a>
+        {%- elif problem.id in attempted_problems %}
+            <a href="{{ url('user_submissions', problem.code, request.user.username) }}" class="ml-2 align-middle text-xl" title="{{ _('Unfinished') }}" aria-label="{{ _('Unfinished') }}"><i class="attempted-problem-color fa-solid fa-square-minus"></i></a>
+        {%- endif %}
+    {%- endif %}
+</h1>
 {% endblock %}

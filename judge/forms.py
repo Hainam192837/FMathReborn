@@ -9,7 +9,7 @@ from dal import autocomplete
 from django import forms
 from django.conf import settings
 from django.contrib.auth.forms import AuthenticationForm
-from django.core.exceptions import ValidationError
+from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.core.validators import RegexValidator
 from django.db.models import Q
 from django.forms import (
@@ -474,16 +474,6 @@ class ContestCreateForm(ModelForm):
         self.profile = kwargs.pop("profile", None)
         self.organization = kwargs.pop("organization", None)
         super().__init__(*args, **kwargs)
-        base_input_class = (
-            "min-h-[2.9rem] w-full rounded-2xl border border-app-border/80 bg-app-panel px-4 py-3 text-sm "
-            "text-app-text transition focus:border-app-accent focus:outline-none focus:ring-4 "
-            "focus:ring-app-accent/15 dark:border-app-dark-border/80 dark:bg-app-dark-panel "
-            "dark:text-app-dark-text dark:focus:border-app-dark-accent dark:focus:ring-app-dark-accent/20"
-        )
-
-        self.fields["start_time"].widget.attrs["class"] = base_input_class
-        self.fields["end_time"].widget.attrs["class"] = base_input_class
-
         if not self.is_bound:
             now = timezone.now().replace(second=0, microsecond=0)
             self.initial.setdefault("start_time", now + timedelta(hours=1))
@@ -514,6 +504,9 @@ class ContestProblemFrontendForm(ModelForm):
         widgets = {
             "problem": HeavySelect2Widget(data_view="problem_select2"),
         }
+        error_messages = {
+            NON_FIELD_ERRORS: {"unique_together": _("This problem is already in the contest.")},
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -526,8 +519,24 @@ class ContestProblemFrontendForm(ModelForm):
         if self.instance.pk is None and self.initial.get("order") is None:
             self.initial["order"] = 0
 
+    def has_changed(self):
+        # The page numbers every row by itself, so an order alone does not make a row filled in.
+        if self.instance.pk is None:
+            return any(name != "order" for name in self.changed_data)
+        return super().has_changed()
+
 
 class ContestProblemFrontendFormSet(forms.BaseInlineFormSet):
+    def _construct_form(self, i, **kwargs):
+        form = super()._construct_form(i, **kwargs)
+        if i >= self.initial_form_count():
+            # Rows left empty are ignored instead of blocking the save.
+            form.empty_permitted = True
+        return form
+
+    def get_unique_error_message(self, unique_check):
+        return _("The same problem is listed more than once.")
+
     def clean(self):
         super().clean()
         if any(self.errors):
@@ -587,6 +596,11 @@ class ProblemUpdateForm(ModelForm):
             "authors": autocomplete.ModelSelect2Multiple(url="problem_author_select2_ajax"),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # The column is nullable, and a new site has no class to choose from.
+        self.fields["classes"].required = False
+
 
 class ProblemCreateForm(ProblemUpdateForm):
     def clean_code(self):
@@ -639,6 +653,7 @@ class ProblemEditorialForm(ModelForm):
         fields = ["is_public", "publish_on", "authors", "is_full_markup", "content"]
         widgets = {
             "authors": autocomplete.ModelSelect2Multiple(url="problem_author_select2_ajax"),
+            "publish_on": forms.DateTimeInput(attrs={"type": "datetime-local", "step": "1"}),
             "content": MartorWidget(attrs={"data-markdownfy-url": reverse_lazy("solution_preview")}),
         }
 

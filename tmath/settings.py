@@ -202,9 +202,12 @@ MIDDLEWARE = (
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "judge.middleware.RateLimitMiddleware",
+    "judge.middleware.FreshPageAfterPostMiddleware",
+    # Must stay above SessionMiddleware: a page is stored per visitor only if the session has already added
+    # "Vary: Cookie" to it. Below it, a private file could be served to the next visitor from the cache.
+    "django.middleware.cache.UpdateCacheMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
-    "django.middleware.cache.UpdateCacheMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.cache.FetchFromCacheMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -232,6 +235,8 @@ IMPERSONATE_REQUIRE_SUPERUSER = True
 IMPERSONATE_DISABLE_LOGGING = True
 
 ACCOUNT_ACTIVATION_DAYS = 7
+# Sign-up and password reset wait for the mail server; without a limit a silent one holds the page for minutes
+EMAIL_TIMEOUT = 10
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -341,7 +346,9 @@ CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [("127.0.0.1", 6379)],
+            # A WebSocket waits for news with a blocking read of 5 seconds. redis-py 8 gives up on any read after the
+            # same 5 seconds by default, which closed every WebSocket that had been quiet for that long.
+            "hosts": [{"host": "127.0.0.1", "port": 6379, "socket_timeout": None}],
         },
     },
 }

@@ -90,7 +90,7 @@
             </div>
             {% endif %}
             {% if contest.is_rated %}
-                <span class="p-1 font-semibold text-white bg-red-500 rounded-md">
+                <span class="p-1 font-semibold text-white dark:text-app-dark-text-inverse bg-red-500 rounded-md">
                     <i class="fa-duotone fa-chart-column"></i> {{ _('rated') }}
                 </span>
             {% endif %}
@@ -138,13 +138,13 @@
         {% if request.profile in contest.authors.all() or request.profile in contest.curators.all() or request.profile in contest.testers.all() %}
             <form action="{{ url('contest_join', contest.key) }}" method="post">
                 {% csrf_token %}
-                <input type="submit" class="px-4 py-2 font-bold text-white bg-blue-500 rounded-md cursor-pointer hover:bg-blue-600"
+                <input type="submit" class="px-4 py-2 font-bold text-white dark:text-app-dark-text-inverse bg-app-accent dark:bg-app-dark-accent rounded-md cursor-pointer hover:bg-app-accent-strong dark:hover:bg-app-dark-accent-strong"
                         value="{{ _('Spectate') }}">
             </form>
         {% else %}
             <form action="{{ url('contest_join', contest.key) }}" method="post">
                 {% csrf_token %}
-                <input type="submit" class="px-4 py-2 font-bold text-white bg-blue-500 rounded-md cursor-pointer hover:bg-blue-600 join-warning"
+                <input type="submit" class="px-4 py-2 font-bold text-white dark:text-app-dark-text-inverse bg-app-accent dark:bg-app-dark-accent rounded-md cursor-pointer hover:bg-app-accent-strong dark:hover:bg-app-dark-accent-strong join-warning"
                         value="{{ _('Join') }}">
             </form>
         {% endif %}
@@ -167,7 +167,7 @@
                 </select>
             </label>
             <div class="flex flex-col items-center justify-end w-1/6">
-                <button class="w-full p-2 text-white font-bold bg-blue-500 rounded-xl" type="submit">{{_('Search')}}</button>
+                <button class="w-full p-2 text-white dark:text-app-dark-text-inverse font-bold bg-app-accent dark:bg-app-dark-accent rounded-xl" type="submit">{{_('Search')}}</button>
             </div>
         </form>
         {% if active_participations %}
@@ -215,7 +215,7 @@
         {% endif %}
 
         {% if current_contests %}
-            <div class="flex items-stretch mt-8 mb-4 text-2xl font-bold text-gray-700 uppercase">
+            <div class="flex items-stretch mt-8 mb-4 text-2xl font-bold text-gray-700">
                 <span class="pr-5"> {{ _('Ongoing Contests') }} </span>
                 <div class="flex-1">
                     <span class="inline-block w-full h-2 my-3 bg-gray-200 rounded-full"></span>
@@ -257,7 +257,7 @@
             <br>
         {% endif %}
 
-        <div class="flex items-center mt-8 mb-4 text-2xl font-bold text-gray-700 uppercase">
+        <div class="flex items-center mt-8 mb-4 text-2xl font-bold text-gray-700">
             <span class="pr-5"> {{ _('Upcoming Contests') }} </span>
             <div class="flex flex-col flex-1">
                 <span class="inline-block w-full h-2 bg-gray-200 rounded-full "></span>
@@ -296,7 +296,7 @@
         <br>
 
         {% if past_contests %}
-            <div id="past-contests" class="flex items-stretch mt-8 mb-4 text-2xl font-bold text-gray-700 uppercase">
+            <div id="past-contests" class="flex items-stretch mt-8 mb-4 text-2xl font-bold text-gray-700">
                 <span class="pr-5"> {{ _('Past Contests') }} </span>
                 <div class="flex-1">
                     <span class="inline-block w-full h-2 my-3 bg-gray-200 rounded-full"></span>
@@ -334,7 +334,7 @@
                         {% if not request.in_contest %}
                             <td  class="text-center"><form action="{{ url('contest_join', contest.key) }}" method="post" class="">
                                     {% csrf_token %}
-                                    <input type="submit" class="p-2 font-semibold text-white bg-blue-500 rounded-md cursor-pointer hover:bg-blue-600"
+                                    <input type="submit" class="p-2 font-semibold text-white dark:text-app-dark-text-inverse bg-app-accent dark:bg-app-dark-accent rounded-md cursor-pointer hover:bg-app-accent-strong dark:hover:bg-app-dark-accent-strong"
                                            value="{{ _('Virtual join') }}">
                             </form></td>
                         {% endif %}

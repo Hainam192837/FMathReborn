@@ -921,7 +921,7 @@ class ProblemEditorialEdit(LoginRequiredMixin, ProblemMixin, TitleMixin, SingleO
         return context
 
     def form_valid(self, form):
-        editorial = form.instance
+        editorial = form.save(commit=False)
         if not self.request.user.has_perm("judge.problem_full_markup"):
             editorial.is_full_markup = False
 
@@ -940,7 +940,7 @@ class PublicSolutionCreateView(TitleMixin, LoginRequiredMixin, CreateView):
         return super().post(request, *args, **kwargs)
 
     def get_title(self):
-        return "Create solution for %s" % (self.problem.name)
+        return _("Write a solution for %s") % self.problem.name
 
     def dispatch(self, request, *args, **kwargs):
         code = self.kwargs.get("problem", None)
@@ -975,7 +975,7 @@ class PublicSolutionListView(TitleMixin, DiggPaginatorMixin, ListView):
     paginate_by = 50
 
     def get_title(self):
-        return "Solution for %s" % (self.problem.name)
+        return _("Solutions for %s") % self.problem.name
 
     def dispatch(self, request, *args, **kwargs):
         code = self.kwargs.get("problem", None)

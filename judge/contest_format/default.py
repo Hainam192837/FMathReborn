@@ -9,6 +9,7 @@ from django.utils.translation import gettext_lazy
 
 from judge.contest_format.base import BaseContestFormat
 from judge.contest_format.registry import register_contest_format
+from judge.utils.numbers import trimmed_float
 from judge.utils.timedelta import nice_repr
 
 
@@ -90,7 +91,7 @@ class DefaultContestFormat(BaseContestFormat):
                 </a>
             </td>""",
             url=reverse("contest_all_user_submissions", args=[self.contest.key, participation.user.user.username]),
-            points=floatformat(participation.score, -self.contest.points_precision),
+            points=trimmed_float(participation.score, self.contest.points_precision),
             cumtime=nice_repr(timedelta(seconds=participation.cumtime), "noday"),
         )
 

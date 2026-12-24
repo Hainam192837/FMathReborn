@@ -31,7 +31,7 @@
             <script type="text/javascript">
                 window.rejudge_submission = function (id, e) {
                     if ((typeof e !== 'undefined' && e.ctrlKey) ||
-                        confirm('Are you sure you want to rejudge?')) {
+                        confirm('{{ _("Judge this submission again?")|escapejs }}')) {
                         $.ajax({
                             url: '{{ url('submission_rejudge') }}',
                             type: "POST",
@@ -44,7 +44,6 @@
             </script>
         {% endif %}
 
-        <script src="{{ static('libs/chart.js/Chart.js') }}"></script>
     {% endcompress %}
         
     <script type="text/javascript">
@@ -73,45 +72,20 @@
             }).css({'visibility': 'visible'});
         });
 
-        // Draw the statistics graph.
-        var chart = null;
+        // Số bài nộp theo từng loại kết quả.
         function stats_graph(raw_data) {
-            var colors = {{ results_colors_json }};
-
-            var ctx = $('#status-graph').find('canvas')[0].getContext('2d');
-            var font = $('body').css('font-family');
-            if (chart !== null) {
-                chart.destroy();
-            }
-            chart = new Chart(ctx, {
-                type: 'pie',
-                data: {
-                    datasets: [{
-                        data: raw_data.categories.map(function(entry) {
-                            return entry.count;
-                        }),
-                        backgroundColor: raw_data.categories.map(function(entry) {
-                            return colors[entry.code];
-                        }),
-                    }],
-                    labels: raw_data.categories.map(function(entry) {
-                        return entry.name;
-                    }),
-                },
-                options: {
-                    animation: false,
-                    scaleFontFamily: font,
-                    tooltips: {
-                        titleFontFamily: font,
-                        bodyFontFamily: font,
-                    },
-                    legend: {
-                        display: false,
-                    },
-                },
+            var list = $('#status-graph').empty();
+            var most = Math.max.apply(null, raw_data.categories.map(function (entry) { return entry.count; }).concat(1));
+            raw_data.categories.forEach(function (entry) {
+                var share = raw_data.total ? Math.round(entry.count * 100 / raw_data.total) : 0;
+                $('<li>', {'class': 'result-bar result-bar-' + entry.code.toLowerCase(), title: share + '%'})
+                    .append($('<span>', {'class': 'result-bar__name'}).text(entry.name))
+                    .append($('<span>', {'class': 'result-bar__track'}).append(entry.count ? $('<span>').css('width', (entry.count * 100 / most) + '%') : null))
+                    .append($('<span>', {'class': 'result-bar__count'}).text(entry.count))
+                    .appendTo(list);
             });
-
             $('#total-submission-count').text(raw_data.total);
+            $('#statistics-table').prop('hidden', !raw_data.total);
         }
 
         $(function () {
@@ -148,11 +122,10 @@
                     if (id < first)
                         return;
                     first = id;
-                    row = $('<tr>', {id: id, 'class': 'transition-all submission-row-pending'}).prependTo(table);
-                    if (table.find('>tr').length >= {{ paginator.per_page }})
-                        table.find('>tr:last-child').slideUp('slow', function () {
-                            $(this).remove();
-                        });
+                    table.find('.no-submissions').remove();
+                    row = $('<tr>', {id: id, 'class': 'submission-row-pending'}).prependTo(table.children('tbody'));
+                    if (table.find('>tbody>tr').length > {{ paginator.per_page }})
+                        table.find('>tbody>tr:last-child').remove();
                 }
                 if (force || !doing_ajax) {
                     if (!force) doing_ajax = true;
@@ -186,19 +159,26 @@
             var last_stat_update = Date.now();
             var stats_update_interval = {{ stats_update_interval|default(0) * 1000 }};
 
+            var stats_timer = null;
+
             function update_stats() {
-                if (Date.now() - last_stat_update < stats_update_interval)
-                    return;
-                $.ajax({
-                    url: '?results'
-                }).done(function (data) {
-                    last_stat_update = Date.now();
-                    stats_graph(data);
-                }).fail(function () {
-                    console.log('Failed to update statistics table!' + id);
-                }).always(function () {
-                    stats_outdated = false;
-                });
+                if (stats_timer) return;
+                // Số liệu được máy chủ nhớ 5 giây, nên chờ qua lúc đó rồi mới hỏi
+                var wait = statistics.prop('hidden') || !stats_update_interval ? 0
+                    : Math.max(last_stat_update + stats_update_interval - Date.now(), 5000);
+                stats_timer = setTimeout(function () {
+                    $.ajax({
+                        url: '?results'
+                    }).done(function (data) {
+                        last_stat_update = Date.now();
+                        stats_graph(data);
+                    }).fail(function () {
+                        console.log('Failed to update statistics table!');
+                    }).always(function () {
+                        stats_timer = null;
+                        stats_outdated = false;
+                    });
+                }, wait);
             }
 
             $(window).on('dmoj:window-visible', function () {
@@ -270,214 +250,86 @@
 {% endblock %}
 
 {% block media %}
-    {% if perms.judge.change_submission and perms.judge.rejudge_submission %}
-        <style>
-            td.sub-prop, col.sub-prop {
-                width: 22%
-            }
-
-            col.sub-info, td.sub-info {
-                width: 78%
-            }
-
-            #status, #language_code {
-                visibility: hidden;
-            }
-        </style>
-    {% endif %}
-
     <style>
-        #status-graph {
-            padding: 1rem 0;
+        #status, #language_code {
+            visibility: hidden;
         }
 
-        #status-graph canvas {
-            display: block;
-            margin: 0 auto;
+        #submissions-table > tbody > tr {
+            transition: opacity 220ms ease;
         }
 
-        #submissions-table {
-            border-collapse: separate;
-            border-spacing: 0 0.45rem;
-        }
-
-        #submissions-table > tbody > tr > td,
-        #submissions-table > tr > td {
-            vertical-align: middle;
-            transition: opacity 220ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease,
-                background-color 180ms ease;
-        }
-
-        #submissions-table > tbody > tr,
-        #submissions-table > tr {
-            transition: transform 180ms ease, filter 180ms ease;
-        }
-
-        #submissions-table > tbody > tr:hover,
-        #submissions-table > tr:hover {
-            transform: translateY(-2px);
-            filter: saturate(1.03);
-        }
-
-        #submissions-table > tbody > tr > td,
-        #submissions-table > tr > td {
-            box-shadow: 0 10px 24px -26px rgba(15, 23, 42, 0.28);
-        }
-
-        #submissions-table > tbody > tr:hover > td,
-        #submissions-table > tr:hover > td {
-            box-shadow: 0 16px 30px -26px rgba(15, 23, 42, 0.38);
-        }
-
-        #submissions-table > tbody > tr:hover > td:nth-child(2),
-        #submissions-table > tr:hover > td:nth-child(2) {
-            background: color-mix(in srgb, var(--app-panel-elevated) 94%, white 6%);
-        }
-
-        #submissions-table > tbody > tr:hover > td:first-child,
-        #submissions-table > tr:hover > td:first-child {
-            filter: brightness(0.99);
-        }
-
-        #submissions-table > tbody > tr:hover > td:last-child,
-        #submissions-table > tr:hover > td:last-child {
-            color: var(--app-text);
-        }
-
-        .dark #submissions-table > tbody > tr:hover > td:nth-child(2),
-        .dark #submissions-table > tr:hover > td:nth-child(2) {
-            background: color-mix(in srgb, var(--app-dark-panel-elevated) 96%, white 4%);
-        }
-
-        #submissions-table > tbody > tr.submission-row-pending > td,
-        #submissions-table > tr.submission-row-pending > td {
+        #submissions-table > tbody > tr.submission-row-pending:not(.submission-row-visible) {
             opacity: 0;
-            transform: translateY(-10px);
-        }
-
-        #submissions-table > tbody > tr.submission-row-pending.submission-row-visible > td,
-        #submissions-table > tr.submission-row-pending.submission-row-visible > td {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .submission-shell .select2-container {
-            width: 100% !important;
-        }
-
-        .submission-shell .select2-container--default .select2-selection--multiple {
-            min-height: 44px;
-            border-radius: 1rem;
-            border: 1px solid var(--app-border);
-            background: color-mix(in srgb, var(--app-panel-elevated) 92%, transparent);
-            padding: 0.35rem 0.75rem;
-        }
-
-        .dark .submission-shell .select2-container--default .select2-selection--multiple {
-            border-color: var(--app-dark-border);
-            background: color-mix(in srgb, var(--app-dark-panel-elevated) 92%, transparent);
         }
     </style>
 {% endblock %}
 
 {% block body %}
-    {% if page_obj.has_other_pages() %}
-        <div class="top-pagination-bar">{% include "list-pages.html" %}</div>
-    {% endif %}
-
-    <div class="submission-shell flex flex-col gap-8 lg:flex-row-reverse lg:items-start">
-        <div class="flex flex-col gap-6 lg:sticky lg:top-24 lg:basis-[20rem]">
-            <div class="filter-panel">
-                <div class="flex items-center">
-                    <div class="flex-1">
-                        <div class="section-title">{{ _('Filters') }}</div>
-                        <div class="mt-1 text-xl font-bold text-app-text dark:text-app-dark-text">{{ _('Filter submissions') }}</div>
-                    </div>
-                    <div class="">
-                        <i class="search icon"></i>
-                    </div>
-                </div>
-                <form name="form" class="flex flex-col gap-3" action="" method="get">
-                    <label class="block mb-2" for="status">
-                        <span class="section-title text-[0.72rem]!">
-                            {{ _('Status') }}
-                        </span>
-                        <select class="w-full" id="status" name="status" multiple>
-                            <option value=""></option>
-                            {% for id, name in all_statuses %}
-                                <option value="{{ id }}" {% if selected_statuses and id in selected_statuses %}selected{% endif %}>{{ name }}</option>
-                            {% endfor %}
-                        </select>
-                    </label>
-                    <label class="block mb-2" for="language_code">
-                        <span class="section-title text-[0.72rem]!">
-                            {{ _('Language') }}
-                        </span>
-                        <select class="w-full" id="language_code" name="language_code" multiple>
-                            <option value=""></option>
-                            {% for code, name in all_languages %}
-                                <option value="{{ code }}" {% if selected_languages and code in selected_languages %}selected{% endif %}>{{ name }}</option>
-                            {% endfor %}
-                        </select>
-                    </label>
-                    <button class="btn-primary w-full">{{ _('Go') }}</button>
-                </form>
-            </div>
-
-            <div class="filter-panel" id="statistics-table">
-                <div class="flex items-center">
-                    <div class="flex-1">
-                        <div class="section-title">{{ _('Overview') }}</div>
-                        <div class="mt-1 text-xl font-bold text-app-text dark:text-app-dark-text">{{ _('Statistics') }}</div>
-                    </div>
-                    <div class="">
-                        <i class="pie chart icon"></i>
-                    </div>
+    <div class="grid grid-cols-[minmax(0,1fr)] items-start gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_19rem]">
+        <aside class="flex flex-col gap-8 lg:sticky lg:top-20 lg:order-2">
+            <form name="form" class="filter-panel" action="" method="get">
+                <div>
+                    <label for="status" class="mb-1.5 block font-semibold">{{ _('Result') }}</label>
+                    <select class="w-full" id="status" name="status" multiple>
+                        <option value=""></option>
+                        {% for id, name in all_statuses %}
+                            <option value="{{ id }}" {% if selected_statuses and id in selected_statuses %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
                 </div>
                 <div>
-                    <div id="status-graph">
-                        <canvas width="230" height="170"></canvas>
-                    </div>
-                    <div class="metric mb-2 text-center">
-                        {{ _('Total:') }} <span id="total-submission-count"></span>
-                    </div>
+                    <label for="language_code" class="mb-1.5 block font-semibold">{{ _('Language') }}</label>
+                    <select class="w-full" id="language_code" name="language_code" multiple>
+                        <option value=""></option>
+                        {% for code, name in all_languages %}
+                            <option value="{{ code }}" {% if selected_languages and code in selected_languages %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
                 </div>
-            </div>
-        </div>
+                <button class="btn-primary mt-1 w-full">{{ _('Filter') }}</button>
+            </form>
 
-        <div class="min-w-0 flex-1">
-            <div class="ws-closed sticky top-16 z-10 mb-4 hidden rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-200">
-                <a href="javascript:void(0)" class="inline-flex items-center gap-2">
-                    <i class="fa-duotone fa-plug-circle-xmark"></i>
-                    <span>{{ _('You were disconnected. Refresh to show latest updates.') }}</span>
-                </a>
-            </div>
-
-            <div class="panel-elevated overflow-hidden p-3 sm:p-4">
-                <div class="mb-2 flex items-center justify-between gap-3 px-2">
-                    <div>
-                        <div class="section-title">{{ _('Queue') }}</div>
-                        <div class="mt-1 text-xl font-bold text-app-text dark:text-app-dark-text">{{ _('Recent submissions') }}</div>
-                    </div>
-                    <div class="text-right">
-                        <div class="metric">{{ submissions|length }}</div>
-                        <div class="metric-muted">{{ _('shown') }}</div>
-                    </div>
+            <section id="statistics-table" class="hidden lg:block" hidden>
+                <div class="flex items-baseline justify-between gap-3">
+                    <h2 class="font-semibold">{{ _('Results so far') }}</h2>
+                    <span class="text-app-text-secondary dark:text-app-dark-text-secondary"><span id="total-submission-count"></span> {{ _('submissions') }}</span>
                 </div>
-                <table id="submissions-table" class="w-full">
-                    {% set profile_id = request.profile.id if request.user.is_authenticated else 0 %}
-                    {% for submission in submissions %}
-                        <tr class="transition-all" id="{{ submission.id }}">
-                            {% include "submission/row.html" %}
-                        </tr>
-                    {% endfor %}
-                </table>
+                <ul id="status-graph" class="mt-3 flex flex-col gap-2"></ul>
+            </section>
+        </aside>
+
+        <div class="min-w-0">
+            <div class="ws-closed mb-4 hidden rounded-xl bg-app-danger-soft px-4 py-3 font-medium text-app-danger dark:bg-app-dark-danger-soft dark:text-app-dark-danger">
+                <a href="javascript:void(0)">{{ _('You were disconnected. Refresh to show latest updates.') }}</a>
             </div>
+            <table id="submissions-table" class="table-base w-full">
+                <thead>
+                    <tr>
+                        <th class="pl-0!">{{ _('Result') }}</th>
+                        <th>{% if show_problem %}{{ _('Problem') }}{% else %}{{ _('Member') }}{% endif %}</th>
+                        <th class="hidden md:table-cell">{{ _('Language') }}</th>
+                        <th class="hidden text-right! sm:table-cell">{{ _('Time') }}</th>
+                        <th class="hidden text-right! sm:table-cell {% if not (perms.judge.edit_all_problem or editable_problem_ids) %}pr-0!{% endif %}">{{ _('Memory') }}</th>
+                        {% if perms.judge.edit_all_problem or editable_problem_ids %}<th></th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                {% set profile_id = request.profile.id if request.user.is_authenticated else 0 %}
+                {% for submission in submissions %}
+                    <tr id="{{ submission.id }}">
+                        {% include "submission/row.html" %}
+                    </tr>
+                {% else %}
+                    <tr class="no-submissions"><td colspan="6" class="px-0! py-8! text-app-text-secondary! dark:text-app-dark-text-secondary!">{{ _('No submissions here yet.') }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% if page_obj.has_other_pages() %}
+                <div class="bottom-pagination-bar">{% include "list-pages.html" %}</div>
+            {% endif %}
         </div>
     </div>
-    {% if page_obj.has_other_pages() %}
-        <div class="bottom-pagination-bar">{% include "list-pages.html" %}</div>
-    {% endif %}
 {% endblock %}
 
 {% block bodyend %}

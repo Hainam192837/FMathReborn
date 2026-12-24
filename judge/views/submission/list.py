@@ -44,7 +44,9 @@ def single_submission(request):
 
 @method_decorator(never_cache, name="dispatch")
 class AllSubmissions(InfinitePaginationMixin, SubmissionsListBase):
-    stats_update_interval = 3600
+    # Seconds between two refreshes of the counts on an open page, and how long the counts are cached.
+    stats_update_interval = 15
+    stats_cache_seconds = 5
 
     @property
     def use_infinite_pagination(self):
@@ -70,5 +72,6 @@ class AllSubmissions(InfinitePaginationMixin, SubmissionsListBase):
         if result:
             return result
         result = super(AllSubmissions, self)._get_result_data(Submission.objects.all())
-        cache.set(key, result, self.stats_update_interval)
+        if result["total"]:
+            cache.set(key, result, self.stats_cache_seconds)
         return result

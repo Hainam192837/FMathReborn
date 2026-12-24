@@ -1285,7 +1285,7 @@ class ContestProblem(models.Model):
 
     @cached_property
     def temporary_name(self):
-        return f"Problem {self.contest.get_label_for_problem(self.order)}"
+        return gettext("Problem %s") % self.contest.get_label_for_problem(self.order)
 
     def get_absolute_url(self):
         return reverse(

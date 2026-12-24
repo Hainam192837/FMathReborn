@@ -573,7 +573,9 @@ class UserList(QueryStringSortMixin, DiggPaginatorMixin, TitleMixin, SafeListVie
             key=attrgetter("performance_points", "problem_count"),
             rank=self.paginate_by * (context["page_obj"].number - 1),
         )
-        context["gold"], context["silver"], context["bronze"] = self.get_queryset()[:3]
+        top_three = list(self.get_queryset()[:3])
+        top_three += [None] * (3 - len(top_three))
+        context["gold"], context["silver"], context["bronze"] = top_three
         context["first_page_href"] = "."
         context.update(self.get_sort_context())
         context.update(self.get_sort_paginate_context())
@@ -631,7 +633,7 @@ class UserLogoutView(TitleMixin, BaseLogoutView):
 class CreateManyUser(TitleMixin, FormView):
     form_class = CreateManyUserForm
     template_name: str = "user/manyuserform.html"
-    title = "Create many user"
+    title = gettext_lazy("Create accounts in bulk")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -648,7 +650,7 @@ class CreateManyUser(TitleMixin, FormView):
         start = form.cleaned_data["start_id"]
         end = form.cleaned_data["end_id"]
         org_id = form.cleaned_data["organization"]
-        org: Organization = Organization.objects.get(id=org_id)
+        org = Organization.objects.filter(id=org_id).first() if org_id else None
         response = HttpResponse(content_type="text/csv")
         response["Content-Disposition"] = 'attachment; filename="%s_list_user.csv"' % prefix
         writer = csv.writer(response)
@@ -680,15 +682,6 @@ class CreateCSVUserForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["organization"].choices = Organization.objects.all().values_list("id", "name")
-        self.fields["organization"].widget.attrs["class"] = """
-                    block
-                    w-full
-                    mt-1
-                    rounded-md
-                    border-gray-300
-                    shadow-sm
-                    focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50
-                  """
         # self.fields['csv_file'].widget = FileInput()
 
     def clean_csv_file(self):
@@ -701,7 +694,7 @@ class CreateCSVUserForm(forms.Form):
 class CreateCSVUser(TitleMixin, FormView):
     form_class = CreateCSVUserForm
     template_name: str = "user/csvuserform.html"
-    title = "Create many user from csv"
+    title = gettext_lazy("Create accounts from a CSV file")
     success_url = reverse_lazy("create_user_confirm")
 
     def get_context_data(self, **kwargs):
@@ -755,7 +748,7 @@ class ConfirmCSVUserForm(forms.Form):
 class ConfirmCSVUser(TitleMixin, FormView):
     template_name: str = "user/confirm_csv_user.html"
     # model = None
-    title = "Confirm create many user from csv"
+    title = gettext_lazy("Check the new accounts")
     form_class = ConfirmCSVUserForm
     success_url = reverse_lazy("success_csv_user")
 
@@ -781,7 +774,7 @@ class ConfirmCSVUser(TitleMixin, FormView):
 
     def get(self, request, *args, **kwargs):
         if not request.session.get("create_csv_user", None):
-            return HttpResponseRedirect(reverse_lazy("create_csv_user"))
+            return HttpResponseRedirect(reverse_lazy("create_user_csv"))
         formset = self.get_formset()
         return self.render_to_response(self.get_context_data(formset=formset))
 
@@ -838,7 +831,7 @@ class ConfirmCSVUser(TitleMixin, FormView):
 
 class SuccessCSVUser(TitleMixin, TemplateView):
     template_name: str = "user/success_csv_user.html"
-    title = "Success create many user from csv"
+    title = gettext_lazy("Accounts created")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -853,7 +846,7 @@ class SuccessCSVUser(TitleMixin, TemplateView):
     def download_data(self):
         list = self.request.session.get("update_list", [])
         if not list:
-            return Http404()
+            raise Http404()
         response = HttpResponse(content_type="text/csv")
         response["Content-Disposition"] = 'attachment; filename="list_user.csv"'
         writer = csv.writer(response)
@@ -865,14 +858,14 @@ class SuccessCSVUser(TitleMixin, TemplateView):
 
 class ListModule(TitleMixin, ListView):
     template_name: str = "user/list_module.html"
-    title = "Advanced modules"
+    title = gettext_lazy("Advanced modules")
     context_object_name = "modules"
     model = None
     paginate_by = 50
 
     MODULES = [
-        {"link": reverse_lazy("many_user"), "name": "Create many user"},
-        {"link": reverse_lazy("create_user_csv"), "name": "Create many user from csv"},
+        {"link": reverse_lazy("many_user"), "name": gettext_lazy("Create accounts in bulk")},
+        {"link": reverse_lazy("create_user_csv"), "name": gettext_lazy("Create accounts from a CSV file")},
     ]
 
     def get_queryset(self):

@@ -1,13 +1,15 @@
 # coding=utf-8
+import logging
 import re
 
 from django import forms
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import get_default_password_validators
+from django.contrib.sites.shortcuts import get_current_site
 from django.forms import ChoiceField
 from django.shortcuts import render
-from django.urls import reverse_lazy
+from django.urls import reverse
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from registration.backends.default.views import ActivationView as OldActivationView
@@ -19,6 +21,8 @@ from judge.widgets import Select2Widget
 
 # from sortedm2m.forms import SortedMultipleChoiceField
 
+
+logger = logging.getLogger("judge.mail")
 
 bad_mail_regex = list(map(re.compile, settings.BAD_MAIL_PROVIDER_REGEX))
 
@@ -56,10 +60,12 @@ class CustomRegistrationForm(RegistrationForm):
 class RegistrationView(OldRegistrationView):
     title = _("Registration")
     form_class = CustomRegistrationForm
+    # register() sends it last: a broken mail server must not leave an account half made
+    SEND_ACTIVATION_EMAIL = False
     template_name = "registration/registration_form.html"
 
     def get_success_url(self, user=None):
-        return reverse_lazy("auth_login")
+        return reverse("auth_login") + "?registered=1"
 
     def get_context_data(self, **kwargs):
         if "title" not in kwargs:
@@ -82,6 +88,12 @@ class RegistrationView(OldRegistrationView):
         profile.timezone = cleaned_data["timezone"]
         profile.name = cleaned_data["name"]
         profile.save()
+
+        try:
+            registration = self.registration_profile.objects.get(user=user)
+            registration.send_activation_email(get_current_site(self.request), self.request)
+        except OSError:  # includes every smtplib error
+            logger.exception("Could not send the welcome email to %s", user.username)
 
         return user
 

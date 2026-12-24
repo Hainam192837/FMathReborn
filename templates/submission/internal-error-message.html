@@ -1,18 +1,16 @@
-<div class="text-2xl font-bold text-red-600">
-    {% if request.user == submission.user.user %}
-        {% trans trimmed %}
-            An internal error occurred while grading, and the {{ SITE_NAME }} administrators have been notified.<br>
-            In the meantime, try resubmitting in a few seconds.
-        {% endtrans %}
-    {% else %}
-        {{ _('An internal error occurred while grading.') }}
+<section>
+    <h2 class="verdict case-WA">{{ _('The judge ran into an error') }}</h2>
+    <p class="mt-2 max-w-[62ch] text-[1.05rem]">
+        {% if request.user == submission.user.user %}
+            {% trans trimmed %}
+                Your code is not at fault and the {{ SITE_NAME }} administrators have been notified. Submit again in a few seconds.
+            {% endtrans %}
+        {% else %}
+            {{ _('This is a problem on the judging server, not in the submitted code.') }}
+        {% endif %}
+    </p>
+    {% if submission.error and request.user.is_authenticated and (request.profile.id in submission.problem.editor_ids or perms.judge.edit_all_problem) %}
+        <h3 class="mt-8 font-semibold">{{ _('Error information') }}</h3>
+        <pre class="code-block mt-3"><code>{{ submission.error|highlight('pytb') }}</code></pre>
     {% endif %}
-</div>
-
-{% if submission.error and request.user.is_authenticated %}
-    {% if request.profile.id in submission.problem.editor_ids or perms.judge.edit_all_problem %}
-        <hr style="float:left;width:30%"><br>
-        <div class="text-xl font-bold">{{ _('Error information') }}</div>
-        <pre><code>{{ submission.error|highlight('pytb') }}</code></pre>
-    {% endif %}
-{% endif %}
+</section>

@@ -1,4 +1,8 @@
-{% extends "base.html" %}
-{% block body %}
-    <p>{{ _('Registration is currently closed. Please contact an administrator.') }}</p>
+{% extends "registration/auth-base.html" %}
+
+{% block auth_title %}{{ _('Registration is closed') }}{% endblock %}
+
+{% block auth_body %}
+    <p class="mt-3">{{ _('Registration is currently closed. Please contact an administrator.') }}</p>
+    <div class="mt-6 flex flex-wrap gap-2"><a href="{{ url('home') }}" class="btn-primary">{{ _('Back to home') }}</a></div>
 {% endblock %}

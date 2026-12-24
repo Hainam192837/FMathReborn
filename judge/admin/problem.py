@@ -30,6 +30,8 @@ class ProblemForm(ModelForm):
         self.fields["curators"].widget.can_add_related = False
         self.fields["testers"].widget.can_add_related = False
         self.fields["banned_users"].widget.can_add_related = False
+        if "classes" in self.fields:
+            self.fields["classes"].required = False
         self.fields["change_message"].widget.attrs.update(
             {
                 "placeholder": gettext("Describe the changes you made (optional)"),

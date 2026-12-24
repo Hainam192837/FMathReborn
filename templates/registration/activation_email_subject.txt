@@ -1,1 +1,1 @@
-Activate your {{ SITE_NAME }} account
+{{ _('Your %(site)s account is ready', site=SITE_NAME) }}

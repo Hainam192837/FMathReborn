@@ -19,7 +19,7 @@ from judge.models import (
 )
 from judge.utils.cachedict import CacheDict
 from judge.utils.diggpaginator import DiggPaginator
-from judge.utils.problems import user_completed_ids
+from judge.utils.problems import get_topic_map, user_attempted_ids, user_completed_ids
 from judge.utils.tickets import filter_visible_tickets
 from judge.utils.views import SafeListView, TitleMixin
 
@@ -112,6 +112,14 @@ class PostList(SafeListView):
             )
         else:
             context["own_open_tickets"] = []
+
+        if self.template_name == "home.html":
+            context["topic_map"] = get_topic_map()
+            context["completed_problem_ids"] = context["attempted_problem_ids"] = ()
+            if self.request.user.is_authenticated:
+                public_ids = set(Problem.get_public_problems().values_list("id", flat=True))
+                context["completed_problem_ids"] = user_completed_ids(self.request.profile) & public_ids
+                context["attempted_problem_ids"] = user_attempted_ids(self.request.profile)
 
         # Superusers better be staffs, not the spell-casting kind either.
         if self.request.user.is_staff:

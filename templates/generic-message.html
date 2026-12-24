@@ -1,5 +1,9 @@
 {% extends "base.html" %}
 
 {% block body %}
-    <div class="py-6 text-3xl font-bold dark:text-white">{{ message }}</div>
+    <p class="max-w-[62ch] text-lg">{{ message }}</p>
+    <div class="mt-7 flex flex-wrap gap-2">
+        <a href="{{ url('home') }}" class="btn-primary">{{ _('Back to home') }}</a>
+        <button type="button" class="btn-secondary" onclick="history.back()">{{ _('Go back') }}</button>
+    </div>
 {% endblock %}

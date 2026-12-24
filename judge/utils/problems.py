@@ -10,7 +10,14 @@ from django.utils.translation import gettext_noop
 
 from judge.models import Problem, Submission
 
-__all__ = ["contest_completed_ids", "get_result_data", "user_completed_ids", "user_editable_ids", "user_tester_ids"]
+__all__ = [
+    "contest_completed_ids",
+    "get_result_data",
+    "get_topic_map",
+    "user_completed_ids",
+    "user_editable_ids",
+    "user_tester_ids",
+]
 
 
 def user_tester_ids(profile):
@@ -63,6 +70,29 @@ def contest_attempted_ids(participation):
     return result
 
 
+def get_topic_map(limit=60):
+    """Bài công khai xếp theo dạng, trong mỗi dạng từ dễ đến khó, để vẽ bản đồ bài tập ở trang chủ."""
+    topics = {}
+    rows = (
+        Problem.types.through.objects.filter(problem__is_public=True, problem__is_organization_private=False)
+        .order_by("problem__points", "problem__code")
+        .values_list(
+            "problemtype_id",
+            "problemtype__full_name",
+            "problem_id",
+            "problem__code",
+            "problem__name",
+            "problem__points",
+        )
+    )
+    for type_id, type_name, problem_id, code, name, points in rows:
+        topic = topics.setdefault(type_id, {"id": type_id, "name": type_name, "count": 0, "problems": []})
+        topic["count"] += 1
+        if topic["count"] <= limit:
+            topic["problems"].append({"id": problem_id, "code": code, "name": name, "points": points})
+    return sorted(topics.values(), key=lambda topic: (-topic["count"], topic["name"]))
+
+
 def user_attempted_ids(profile):
     key = "user_attempted:%s" % profile.id
     result = cache.get(key)
@@ -91,7 +121,7 @@ def _get_result_data(results):
             {"code": "TLE", "name": gettext_noop("Timeout"), "count": results["TLE"]},
             {
                 "code": "ERR",
-                "name": gettext_noop("Error"),
+                "name": gettext_noop("Other errors"),
                 "count": results["MLE"]
                 + results["OLE"]
                 + results["IR"]

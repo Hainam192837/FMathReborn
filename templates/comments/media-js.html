@@ -46,14 +46,14 @@
                 var reply_id = 'reply-' + parent;
                 if ($comment_reply.find('#' + reply_id).length == 0) {
                     var $reply_form = $('#new-comment').clone(true).prop('id', reply_id);
-                    $header_reply.find('.right.menu').prepend('<a class="close" href="javascript:void(0)" aria-label="{{ _("Close reply form") }}"><i class="fa-duotone fa-xmark"></i></a>');
+                    $header_reply.find('.right.menu').prepend('<a class="close icon-btn" href="javascript:void(0)" aria-label="{{ _("Close reply form") }}"><i class="fa-solid fa-xmark"></i></a>');
                     $reply_form.find('input#id_parent').val(parent);
-                    $reply_form.find('button#submit>.content').html("{{ _('Add new reply')}}")
+                    $reply_form.find('button#submit>.content').text("{{ _('Post reply')|escapejs }}");
                     $reply_form.appendTo($comment_reply);
                     register_dmmd_preview($('#' + reply_id + ' #id_body-preview'));
                 }
                 $comment_reply.removeAttr('hidden').removeClass('hidden');
-                $header_reply.removeClass('hidden');
+                $header_reply.removeClass('hidden').addClass('flex');
                 $comment_reply.fadeIn();
                 $header_reply.fadeIn();
 
@@ -66,7 +66,7 @@
                 $header = $(this).closest('.header-comment');
                 $comment = $header.next();
                 $header.fadeOut(function () {
-                    $header.addClass('hidden');
+                    $header.addClass('hidden').removeClass('flex');
                 });
                 $comment.fadeOut(function () {
                     $comment.attr('hidden', true).addClass('hidden');
@@ -134,7 +134,7 @@
                             on_success();
                     },
                     error: function (data, textStatus, jqXHR) {
-                        alert('Could not vote: ' + data.responseText);
+                        alert('{{ _("Could not vote:")|escapejs }} ' + data.responseText);
                     }
                 });
             }
@@ -147,39 +147,29 @@
                 };
             };
 
-            function set_vote_state($vote, active, activeClasses, inactiveClasses) {
-                $vote.removeClass(activeClasses + ' ' + inactiveClasses);
-                $vote.addClass(active ? activeClasses : inactiveClasses);
+            // Bầu ngược lại một phiếu đã có thì chỉ huỷ phiếu đó.
+            function vote_done(id, up) {
+                var $votes = get_$votes(id);
+                var $same = up ? $votes.upvote : $votes.downvote;
+                var $other = up ? $votes.downvote : $votes.upvote;
+                if ($other.hasClass('is-on'))
+                    $other.removeClass('is-on');
+                else
+                    $same.addClass('is-on');
             }
 
             window.comment_upvote = function (id) {
-                ajax_vote('{{ url("comment_upvote") }}', id, 1, function () {
-                    var $votes = get_$votes(id);
-                    if ($votes.downvote.hasClass('text-rose-200')) {
-                        set_vote_state($votes.downvote, false, 'text-rose-200', 'text-rose-600 dark:text-rose-400');
-                    }
-                    else {
-                        set_vote_state($votes.upvote, true, 'text-emerald-200', 'text-emerald-600 dark:text-emerald-400');
-                    }
-                });
+                ajax_vote('{{ url("comment_upvote") }}', id, 1, function () { vote_done(id, true); });
             };
 
             window.comment_downvote = function (id) {
-                ajax_vote('{{ url("comment_downvote") }}', id, -1, function () {
-                    var $votes = get_$votes(id);
-                    if ($votes.upvote.hasClass('text-emerald-200')) {
-                        set_vote_state($votes.upvote, false, 'text-emerald-200', 'text-emerald-600 dark:text-emerald-400');
-                    }
-                    else {
-                        set_vote_state($votes.downvote, true, 'text-rose-200', 'text-rose-600 dark:text-rose-400');
-                    }
-                });
+                ajax_vote('{{ url("comment_downvote") }}', id, -1, function () { vote_done(id, false); });
             };
 
-            var $comments = $('.comments');
+            var $comments = $('.comments-root');
             $comments.find('a.hide-comment').click(function (e) {
                 e.preventDefault();
-                if (!(e.ctrlKey || e.metaKey || confirm('Are you sure you want to hide this comment?')))
+                if (!(e.ctrlKey || e.metaKey || confirm('{{ _("Hide this comment?")|escapejs }}')))
                     return;
 
                 var id = $(this).attr('data-id');
@@ -187,7 +177,7 @@
                     $('#comment-' + id).remove();
                     $('#comment-' + id + '-children').remove();
                 }).catch(function () {
-                    alert('Failed.');
+                    alert('{{ _("Could not hide the comment. Reload the page and try again.")|escapejs }}');
                 });
             });
 
@@ -213,7 +203,7 @@
                                 if (window.add_code_copy_buttons)
                                     window.add_code_copy_buttons($area);
                                 var $edits = $comment.find('.comment-edits').first();
-                                $edits.text('updated');
+                                $edits.text('{{ _("edited")|escapejs }}');
                             }).fail(function () {
                                 console.log('Failed to update comment:' + id);
                             });

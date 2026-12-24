@@ -62,17 +62,14 @@ def nice_repr(timedelta, display="long", sep=", "):
             )
     elif display == "localized-no-seconds":
         days += weeks * 7
+        parts = []
         if days:
-            if hours or minutes:
-                return (
-                    npgettext("time format no seconds with day", "%d day %h:%m", "%d days %h:%m", days)
-                    .replace("%d", str(days))
-                    .replace("%h", "%02d" % hours)
-                    .replace("%m", "%02d" % minutes)
-                )
-            return ngettext("%d day", "%d days", days) % days
-        else:
-            return pgettext("hours and minutes", "%h:%m").replace("%h", "%02d" % hours).replace("%m", "%02d" % minutes)
+            parts.append(ngettext("%d day", "%d days", days) % days)
+        if hours:
+            parts.append(ngettext("%d hour", "%d hours", hours) % hours)
+        if minutes or not parts:
+            parts.append(ngettext("%d minute", "%d minutes", minutes) % minutes)
+        return " ".join(parts)
     elif display == "concise":
         days += weeks * 7
         if days:

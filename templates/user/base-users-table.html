@@ -1,45 +1,39 @@
-<table id="users-table" class="table-base w-full text-left">
-<thead>
-<tr class="*:whitespace-nowrap *:text-left *:align-middle">
-    <th class="w-20 text-center! whitespace-nowrap">{{ rank_header or _("Rank") }}</th>
-    {% block after_rank_head %}{% endblock %}
-    <th class="whitespace-nowrap pl-16!">{{ _('Username') }}</th>
-    {% block before_point_head %}{% endblock %}
-
-    <th class="w-24">
-        {% if sort_links %}<a href="{{ sort_links.performance_points }}">{% endif %}
-        {{ _('Points') }}
-        {%- if sort_links %}{{ sort_order.performance_points }}</a>{% endif %}
-    </th>
-    {% block after_point_head %}{% endblock %}
-</tr>
-</thead>
-
-<tbody>
-{% for rank, user in users %}
-    <tr id="user-{{ user.user.username }}" class="{% block row_extra scoped %}{% endblock %}">
-        <td class="metric text-center">{{ rank }}</td>
-        {% block after_rank scoped %}{% endblock %}
-        <td>
-            <div class="flex items-center space-x-2">
-                <img loading="lazy" src="{{ gravatar(user.user, 200) }}" class="rounded-full h-11 w-11" alt="">
-                <div class="whitespace-nowrap">
-                    {{ link_user(user) }}
-                    <div class="text-sm font-medium text-app-text-muted dark:text-app-dark-text-muted">
-                        @{{ user.user.username }}
+<table id="users-table" class="table-base w-full">
+    <thead>
+        <tr>
+            <th class="w-px pl-0! text-right!">{{ rank_header or _("Place") }}</th>
+            <th class="pl-5!">{{ _('Member') }}</th>
+            {% block after_rank_head %}{% endblock %}
+            {% block before_point_head %}{% endblock %}
+            {% block after_point_head %}{% endblock %}
+            <th class="pr-0! text-right!">
+                {% if sort_links %}<a class="hover:underline" href="{{ sort_links.performance_points }}">{% endif %}
+                {{- _('Points') }}
+                {%- if sort_links %}{{ sort_order.performance_points }}</a>{% endif %}
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for rank, user in users %}
+        <tr id="user-{{ user.user.username }}" class="{% block row_extra scoped %}{% endblock %}">
+            <td class="pl-0! text-right text-lg font-bold">{{ rank }}</td>
+            <td class="w-full pl-5!">
+                <div class="flex min-w-0 items-center gap-3">
+                    <img loading="lazy" src="{{ gravatar(user.user, 80) }}" width="40" height="40" class="size-10 shrink-0 rounded-full" alt="">
+                    <div class="min-w-0 leading-snug wrap-anywhere">
+                        {{ link_user(user) }}
+                        {% if user.name %}<span class="block text-sm text-app-text-secondary dark:text-app-dark-text-secondary">@{{ user.user.username }}</span>{% endif %}
                     </div>
                 </div>
-            </div>
-            {% block user_data scoped %}{% endblock %}
-        </td>
-        {% block before_point scoped %}{% endblock %}
-        {% block point scoped %}
-            <td class="text-lg font-semibold" title="{{ user.performance_points|floatformat(2) }}">
-                {{ user.performance_points|floatformat(0) }}
+                {% block user_data scoped %}{% endblock %}
             </td>
-        {% endblock %}
-        {% block after_point scoped %}{% endblock %}
-    </tr>
-{% endfor %}
-</tbody>
+            {% block after_rank scoped %}{% endblock %}
+            {% block before_point scoped %}{% endblock %}
+            {% block after_point scoped %}{% endblock %}
+            {% block point scoped %}
+            <td class="pr-0! text-right text-lg font-bold" title="{{ user.performance_points|floatformat(2) }}">{{ user.performance_points|floatformat(0) }}</td>
+            {% endblock %}
+        </tr>
+    {% endfor %}
+    </tbody>
 </table>

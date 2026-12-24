@@ -75,7 +75,7 @@ class SubmissionTestCaseQuery(SubmissionStatus):
 class SubmissionSourceRaw(SubmissionSource):
     def get(self, request, *args, **kwargs):
         if not (self.request.user.is_authenticated and (self.request.user.is_superuser or self.request.user.is_staff)):
-            return Http404()
+            raise Http404()
         submission = self.get_object()
         return HttpResponse(submission.source.source, content_type="text/plain")
 

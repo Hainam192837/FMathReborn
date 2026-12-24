@@ -102,7 +102,7 @@
                     });
                     */
                     editor.getSession().setUseWrapMode(true);
-                    editor.setFontSize(14);
+                    editor.setFontSize(15);
                     editor.setPrintMarginColumn(100);
                     editor.focus();
                     /*
@@ -123,14 +123,14 @@
                 });
 
                 $(window).resize(function () {
-                    $('#ace_source').height(Math.max($(window).height() - 353, 100));
+                    $('#ace_source').height(Math.max($(window).height() - 400, 300));
                 }).resize();
 
                 $('.problem_submit').submit(function (event) {
                     if ($('#id_source').val().length > 65536) {
                         alert("{{ _('Your source code must contain at most 65536 characters.') }}");
                         event.preventDefault();
-                        $('.problem_submit').find(':submit').attr('disabled', false);
+                        setTimeout(function () { $('.problem_submit').find(':submit').prop('disabled', false); }, 0);
                     }
                 });
 
@@ -228,230 +228,6 @@
 
 {% block media %}
     {{ form.media.css }}
-    {% compress css %}
-        <style media="screen">
-            #id_language {
-                width: 100%;
-            }
-
-            #file_drag {
-                border: 2px dashed rgba(148, 163, 184, 0.65);
-                border-radius: 1rem;
-                color: rgb(100 116 139);
-                cursor: pointer;
-                display: block;
-                padding: 1.5rem;
-                text-align: center;
-                transition: background 0.25s, color 0.25s, border-color 0.25s, box-shadow 0.25s;
-                background: rgba(248, 250, 252, 0.95);
-            }
-
-            #file_drag:hover, #file_drag.hover {
-                background: rgb(239 246 255);
-                border-color: rgb(59 130 246);
-                box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
-            }
-
-            #result-version-info {
-                border-bottom: 1px solid rgb(148, 148, 148);
-                margin: 0px 1em;
-                color: #757575;
-                font-weight: 600;
-                padding: 0.2em 0;
-                text-align: right;
-            }
-
-            #language-select2 .select2-results__message {
-                white-space: nowrap
-            }
-
-            #language-select2.select2-dropdown--above {
-                display: flex;
-                flex-direction: column-reverse;
-            }
-
-            #language-select2 .select2-results__option {
-                color: #757575 !important;
-                background: white !important;
-            }
-
-            #language-select2 .select2-results__option--highlighted {
-                text-decoration: underline;
-            }
-
-            #language-select2 .select2-results__option[aria-selected=true] {
-                font-weight: bold;
-                color: black !important;
-            }
-
-            #language-select2 .select2-results__option {
-                padding: 4px 0px;
-            }
-
-            #language-select2 .select2-results__options {
-                overflow-y: visible !important;
-            }
-
-            #language-select2 .select2-results__option {
-                break-inside: avoid-column;
-            }
-
-            #language-select2 .select2-results {
-                -webkit-columns: 10 7em;
-                -moz-columns: 10 7em;
-                columns: 10 7em;
-                padding-left: 1.5em;
-                padding-top: 0.5em;
-            }
-            .helptext {
-                font-size: 13px;
-                color: #999;
-                border-width: 0 0 1px 0;
-            }
-            .helptext::before {
-                font-family: FontAwesome;
-                font-style: normal;
-                font-weight: normal;
-                line-height: 1;
-                content: "\f05a";
-                padding-right: 5px;
-                font-size: 14px;
-            }
-            .errorlist {
-                background: rgba(255, 0, 0, 0.3);
-                border: 3px dashed red;
-                border-right: none;
-                border-left: solid red;
-                padding: 0 1em 0.1em 2em;
-                margin: 0.3em 0 0.5em 0;
-            }
-            .errornote {
-                border: 3px dashed #ffc000;
-                border-left: solid #ffc000;
-                padding: 0.7em 2em;
-                margin: 0 0 8px;
-                font-size: 13px !important;
-                font-weight: 400;
-            }
-            .required th::after {
-                content: "*";
-                color: red;
-            }
-
-            .submit-shell {
-                display: flex;
-                flex-direction: column;
-                gap: 1rem;
-            }
-
-            .submit-card {
-                border: 1px solid rgba(148, 163, 184, 0.18);
-                border-radius: 1.25rem;
-                background: rgba(255, 255, 255, 0.96);
-                box-shadow: 0 16px 40px rgba(15, 23, 42, 0.06);
-            }
-
-            .submit-form-grid {
-                display: grid;
-                grid-template-columns: minmax(0, 1fr);
-                gap: 1rem;
-            }
-
-            .submit-field {
-                display: flex;
-                flex-direction: column;
-                gap: 0.45rem;
-            }
-
-            .submit-field > label,
-            .submit-field > span {
-                font-size: 0.9rem;
-                font-weight: 700;
-                color: rgb(30 41 59);
-            }
-
-            .submit-note {
-                border: 1px solid rgba(251, 191, 36, 0.35);
-                border-radius: 1rem;
-                padding: 0.9rem 1rem;
-                background: rgba(255, 251, 235, 0.95);
-                color: rgb(146 64 14);
-            }
-
-            .submit-danger {
-                border: 1px solid rgba(239, 68, 68, 0.18);
-                border-radius: 1rem;
-                padding: 0.9rem 1rem;
-                background: rgba(254, 242, 242, 0.95);
-                color: rgb(185 28 28);
-                font-weight: 600;
-            }
-
-            .submit-actions {
-                display: flex;
-                justify-content: flex-end;
-            }
-
-            .submit-primary {
-                width: 100%;
-                border: 0;
-                border-radius: 1rem;
-                padding: 0.95rem 1.25rem;
-                font-size: 1rem;
-                font-weight: 800;
-                color: white;
-                cursor: pointer;
-                background: linear-gradient(135deg, #2563eb, #1d4ed8);
-                box-shadow: 0 14px 28px rgba(37, 99, 235, 0.25);
-            }
-
-            .submit-primary:hover {
-                filter: brightness(1.05);
-            }
-
-            .dark .submit-card {
-                border-color: rgba(148, 163, 184, 0.12);
-                background: rgba(15, 23, 42, 0.92);
-                box-shadow: 0 20px 55px rgba(2, 6, 23, 0.32);
-            }
-
-            .dark .submit-field > label,
-            .dark .submit-field > span {
-                color: rgb(241 245 249);
-            }
-
-            .dark #file_drag {
-                background: rgba(15, 23, 42, 0.88);
-                color: rgb(148 163 184);
-                border-color: rgba(100, 116, 139, 0.7);
-            }
-
-            .dark #file_drag:hover,
-            .dark #file_drag.hover {
-                background: rgba(30, 41, 59, 0.95);
-                border-color: rgb(96 165 250);
-                box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.12);
-            }
-
-            .dark .submit-note {
-                background: rgba(120, 53, 15, 0.18);
-                border-color: rgba(251, 191, 36, 0.2);
-                color: rgb(253 230 138);
-            }
-
-            .dark .submit-danger {
-                background: rgba(127, 29, 29, 0.18);
-                border-color: rgba(248, 113, 113, 0.2);
-                color: rgb(252 165 165);
-            }
-
-            @media (min-width: 900px) {
-                .submit-form-grid {
-                    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-                }
-            }
-        </style>
-    {% endcompress %}
 {% endblock %}
 
 {% block title_row %}
@@ -460,70 +236,62 @@
 {% endblock %}
 
 {% block body %}
-    <div class="submit-shell">
-        {% if not no_judges and default_lang not in form.fields.language.queryset %}
-            <div class="submit-note">
-                {% trans trimmed default_language=default_lang.name %}
-                    <b>Warning!</b> Your default language, <b>{{ default_language }}</b>,
-                    is unavailable for this problem and has been deselected.
-                {% endtrans %}
+    {% if not no_judges and default_lang not in form.fields.language.queryset %}
+        <p class="form-note">
+            {% trans trimmed default_language=default_lang.name %}
+                This problem does not accept <b>{{ default_language }}</b>, your default language. Pick another one below.
+            {% endtrans %}
+        </p>
+    {% endif %}
+    {% block submit_notes %}{% endblock %}
+
+    <form action="" method="post" class="tmath problem_submit flex flex-col gap-4" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.non_field_errors() }}
+
+        <div class="flex flex-wrap items-end gap-4">
+            <div id="language-select" class="relative w-full sm:w-96">
+                {{ form.language.errors }}
+                <label for="id_language" class="mb-1.5 block font-semibold">{{ _('Language') }}</label>
+                <select id="id_language" name="language" class="w-full">
+                    {% for lang in form.fields.language.queryset %}
+                        <option value="{{ lang.id }}" data-id="{{ lang.id }}" data-name="{{ lang.name }}"
+                                data-info="{{ lang.info }}" data-ace="{{ lang.ace }}" data-fileonly="{{ lang.file_only }}"
+                                data-ext="{{ lang.extension }}" data-file-size="{{ lang.file_size_limit }}"
+                                data-judge-info="{{ runtime_versions(lang.runtime_versions()) }}"
+                                {% if lang.id == default_lang.id %}selected{% endif %}>{{ lang.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% if not form.judge.is_hidden %}
+                <div id="judge-select" class="relative w-full sm:w-60">
+                    <label for="{{ form.judge.id_for_label }}" class="mb-1.5 block font-semibold">{{ form.judge.label }}</label>
+                    {{ form.judge }}
+                </div>
+            {% else %}
+                {{ form.judge }}
+            {% endif %}
+        </div>
+
+        <div id="editor">
+            {{ form.source.errors }}
+            {{ form.source }}
+        </div>
+
+        <div id="file-submit" class="hidden">
+            <p class="mb-3">{{ _('You can only submit file for this language.')}}</p>
+            {{ form.submission_file.errors }}
+            <input id="file_upload" type="file" name="submission_file" class="sr-only" onchange="handleFileChange()">
+            <label for="file_upload" id="file_drag"></label>
+        </div>
+
+        {% if no_judges %}
+            <p class="form-error">{{ _('No judge is running right now, so nothing can be graded. Keep a copy of your code and try again later.') }}</p>
+        {% else %}
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <button type="submit" class="btn-primary px-8" {% block submit_attrs %}{% endblock %}>{{ _('Submit') }}</button>
+                <span class="hidden text-app-text-secondary dark:text-app-dark-text-secondary md:inline">{{ _('Press Ctrl+S to keep this code as your template for the language.') }}</span>
             </div>
         {% endif %}
-
-        <form action="" method="post" class="tmath problem_submit submit-card p-5 md:p-6" enctype="multipart/form-data">
-            {% csrf_token %}
-            {{ form.non_field_errors() }}
-
-            <div class="mb-5 flex flex-col gap-2 border-b border-app-border pb-4 dark:border-app-dark-border">
-                <div class="section-title text-app-accent dark:text-app-dark-accent">{{ _('Submission') }}</div>
-                <div class="text-lg font-semibold text-app-text dark:text-app-dark-text">{{ _('Send your solution') }}</div>
-            </div>
-
-            <div class="submit-form-grid">
-                <div id="language-select" class="submit-field">
-                    {{ form.language.errors }}
-                    <label for="id_language">{{ form.language.label }}</label>
-                    <select id="id_language" name="language">
-                        {% for lang in form.fields.language.queryset %}
-                            <option value="{{ lang.id }}" data-id="{{ lang.id }}" data-name="{{ lang.name }}"
-                                    data-info="{{ lang.info }}" data-ace="{{ lang.ace }}" data-fileonly="{{ lang.file_only }}"
-                                    data-ext="{{ lang.extension }}" data-file-size="{{ lang.file_size_limit }}"
-                                    data-judge-info="{{ runtime_versions(lang.runtime_versions()) }}"
-                                    {% if lang.id == default_lang.id %}selected{% endif %}>{{ lang.name }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                {% if not form.judge.is_hidden %}
-                    <label id="judge-select" class="submit-field" for="{{ form.judge.id_for_label }}">
-                        <span>{{ form.judge.label }}</span>
-                        {{ form.judge }}
-                    </label>
-                {% else %}
-                    {{ form.judge }}
-                {% endif %}
-            </div>
-
-            <div id="editor" class="field mt-5">
-                {{ form.source.errors }}
-                {{ form.source }}
-            </div>
-
-            <div id="file-submit" class="hidden field mt-5">
-                <div class="submit-note mb-4">
-                    {{ _('You can only submit file for this language.')}}
-                </div>
-                {{ form.submission_file.errors }}
-                <input id="file_upload" type="file" name="submission_file" style="display: none;" onchange="handleFileChange()">
-                <label for="file_upload" id="file_drag"></label>
-            </div>
-
-            {% if no_judges %}
-                <div class="submit-danger mt-5">{{ _('No judge is available for this problem.') }}</div>
-            {% else %}
-                <div class="submit-actions mt-5">
-                    <input type="submit" value="{{ _('Submit!') }}" class="submit-primary">
-                </div>
-            {% endif %}
-        </form>
-    </div>
+    </form>
 {% endblock %}

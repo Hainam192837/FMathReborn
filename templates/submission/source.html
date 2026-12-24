@@ -1,108 +1,22 @@
 {% extends "submission/info-base.html" %}
-{% block media %}
-    <style>
-        .source-view {
-            --source-line-height: 1.5;
-        }
-
-        .source-view .line-numbers {
-            font-family: "JetBrains Mono", monospace;
-            font-size: 0.95rem;
-            line-height: var(--source-line-height);
-        }
-
-        .source-view .line-number {
-            display: block;
-            position: relative;
-            margin: 0;
-            line-height: var(--source-line-height);
-        }
-
-        .highlighter {
-            position: absolute;
-            width: 9999px;
-            top: 0;
-            bottom: 0;
-            left: 0;
-            right: 0;
-        }
-
-        a:active .line .highlighter {
-            background: rgba(255, 212, 0, 0.48);
-        }
-        .source-wrap {
-            -webkit-user-select: none;
-            -khtml-user-select: none;
-            -moz-user-select: none;
-            -ms-user-select: none;
-            -o-user-select: none;
-            user-select: none;
-        }
-
-        .source-view pre {
-            margin: 0;
-            line-height: var(--source-line-height);
-            white-space: pre-wrap;
-            font-family: "JetBrains Mono", monospace;
-            font-size: 0.95rem;
-        }
-
-        .source-view code {
-            line-height: var(--source-line-height);
-            font-family: "JetBrains Mono", monospace;
-            font-size: 0.95rem;
-        }
-    </style>
-{% endblock %}
+{% set tab = 'source' %}
 
 {% block body %}
-    <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div class="panel-elevated source-view min-w-0 overflow-hidden p-4 sm:p-5">
-            <div class="mb-4 flex items-center justify-between gap-3">
-                <div>
-                    <div class="section-title">{{ _('Source') }}</div>
-                    <div class="mt-1 text-xl font-bold text-app-text dark:text-app-dark-text">{{ _('Submitted code') }}</div>
-                </div>
-            </div>
-            <div class="overflow-x-auto rounded-[1.25rem] border border-app-border bg-app-panel dark:border-app-dark-border dark:bg-app-dark-panel">
-                <table class="min-w-full">
-                    <tr>
-                        <td class="line-numbers border-r border-app-border px-3 py-4 text-right align-top text-app-text-muted dark:border-app-dark-border dark:text-app-dark-text-muted">
-                            <div>
-                                {% for line in raw_source.split('\n') %}
-                                    <a href="#line-{{ loop.index }}" name="line-{{ loop.index }}">
-                                        <span class="line-number">{{ loop.index }}</span>
-                                    </a>
-                                {% endfor %}
-                            </div>
-                        </td>
-                        <td class="px-4 py-4 align-top text-app-text dark:text-app-dark-text">{{ highlighted_source }}</td>
-                    </tr>
-                </table>
-            </div>
-        </div>
-
-        <aside class="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
-            <section class="panel-elevated p-5">
-                <div class="section-title">{{ _('Actions') }}</div>
-                <div class="mt-1 text-xl font-bold text-app-text dark:text-app-dark-text">{{ _('Source tools') }}</div>
-                <div class="mt-4 flex flex-col gap-3">
-                    <a class="btn-secondary justify-center" href="{{ url('submission_status', submission.id) }}">{{ _('View status') }}</a>
-                    {% if request.user.is_superuser or request.user.is_staff %}
-                    <a class="btn-ghost justify-center" href="{{ url('submission_source_raw', submission.id) }}">{{ _('View raw source') }}</a>
-                    {% endif %}
-                    {% if perms.judge.rejudge_submission and not submission.is_locked %}
-                        <form action="{{ url('submission_rejudge') }}" method="post">
-                            {% csrf_token %}
-                            <input type="hidden" name="id" value="{{ submission.id }}">
-                            <input type="hidden" name="path" value="{{ url('submission_status', submission.id) }}">
-                            <button class="btn-primary w-full justify-center" type="submit">{{ _('Rejudge') }}</button>
-                        </form>
-                    {% endif %}
-                </div>
-            </section>
-        </aside>
-    </div>
+<div class="source-view">
+    <table class="w-full border-collapse">
+        <tr>
+            <td class="source-view__lines">
+                {%- for line in raw_source.split('\n') -%}
+                    <a href="#line-{{ loop.index }}" id="line-{{ loop.index }}">{{ loop.index }}</a>
+                {%- endfor -%}
+            </td>
+            <td class="source-view__code">{{ highlighted_source }}</td>
+        </tr>
+    </table>
+</div>
+{% if request.user.is_superuser or request.user.is_staff %}
+<p class="mt-4"><a class="text-link" href="{{ url('submission_source_raw', submission.id) }}">{{ _('View raw source') }}</a></p>
+{% endif %}
 {% endblock %}
 
 {% block bodyend %}

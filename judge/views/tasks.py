@@ -8,6 +8,7 @@ from django.http import Http404, HttpResponseBadRequest, HttpResponseRedirect, J
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext as _
 
 from judge.tasks import failure, progress, success
 from judge.utils.celery import redirect_to_task_status
@@ -55,7 +56,7 @@ def task_status(request, task_id):
         {
             "task_id": task_id,
             "task_status": json.dumps(status),
-            "message": request.GET.get("message", ""),
+            "title": request.GET.get("message") or _("Task progress"),
             "redirect": redirect or "",
         },
     )
