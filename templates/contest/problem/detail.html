@@ -21,7 +21,7 @@
 
 {% block body %}
 {% set joined = request.in_contest and request.participation.contest_id == contest.id %}
-<div class="grid grid-cols-[minmax(0,1fr)] gap-x-14 gap-y-8 border-t border-app-border pt-6 dark:border-app-dark-border lg:grid-cols-[minmax(0,1fr)_18rem]">
+<div class="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-8 border-t border-app-border pt-6 dark:border-app-dark-border lg:grid-cols-[minmax(0,1fr)_18rem]">
     <aside class="lg:order-2">
         <div class="filter-panel gap-4! lg:sticky lg:top-20" id="problem_info">
             {% if not problem.can_view(request) %}
@@ -111,7 +111,7 @@
 
     <div class="min-w-0">
         {% if problem.can_view(request) %}
-        <article class="custom-typography">
+        <article class="statement custom-typography">
             {% cache 86400 'problem_html' problem.problem.id MATH_ENGINE LANGUAGE_CODE %}
                 {{ description|markdown(problem.problem.markdown_style, MATH_ENGINE)|reference|str|safe }}
             {% endcache %}

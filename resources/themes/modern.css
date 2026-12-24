@@ -162,7 +162,7 @@
   }
 
   /* ---------- Thẻ ---------- */
-  .modern :is(.panel, .panel-elevated, .filter-panel, .side-card, .list, .topic, .post, .contest-row, .test-table, .rank-table-wrap, .verdict-card) {
+  .modern :is(.panel, .panel-elevated, .filter-panel, .side-card, .list, .topic, .post, .contest-row, .test-table, .rank-table-wrap, .verdict-card, .statement) {
     background: var(--app-card);
     border: var(--app-card-line);
     border-radius: var(--app-card-radius);

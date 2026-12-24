@@ -747,6 +747,13 @@
     @apply flex flex-col gap-3 rounded-2xl p-5;
   }
 
+  /* Đề bài nằm trên thẻ, tách khỏi nền trang cho dễ đọc */
+  .statement {
+    background: var(--app-panel);
+    border: 1px solid var(--app-border);
+    @apply rounded-2xl px-4 py-5 sm:p-8;
+  }
+
   /* Danh sách ngắn: tên bên trái, số liệu bên phải */
   .list {
     border-top: 1px solid var(--app-border);
@@ -2542,6 +2549,12 @@
 
 .custom-typography .code-copy-wrapper {
   @apply relative my-4;
+}
+
+/* Bộ dựng Markdown bọc cả đề trong một thẻ div, và khối code trong .highlight */
+.statement > div > :last-child,
+.statement > div > .highlight:last-child > :last-child {
+  margin-bottom: 0;
 }
 
 .custom-typography .code-copy-wrapper pre {
