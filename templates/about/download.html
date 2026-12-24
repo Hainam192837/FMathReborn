@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Tải FMath Code - FMATH{% endblock %}
+
+{% block title_row %}
+<div class="page-head">
+    <h1 class="page-title">Tải FMath Code</h1>
+    <p class="mt-3 max-w-[62ch] text-[1.2rem] leading-relaxed text-app-text-secondary dark:text-app-dark-text-secondary">
+        Đọc đề, viết code, chạy thử trên máy và nộp bài trong một cửa sổ. Vào thi thì đề mở ra ngay cạnh chỗ viết code.
+    </p>
+</div>
+{% endblock %}
+
+{% block body %}
+{% macro get(system, name, needs) %}
+    <a href="{{ files[system].url }}" class="btn-primary download__button">Tải cho {{ name }}</a>
+    <p class="mt-2.5 text-(--app-text-secondary)">Bản {{ client_version }}, cho {{ needs }}</p>
+{% endmacro %}
+<div class="download">
+    <div class="download__choice">
+        <div class="tab-strip mt-0!" id="systems" hidden>
+            <ul role="tablist" aria-label="Hệ điều hành">
+                {% for system, name in [('windows', 'Windows'), ('macos', 'macOS'), ('ubuntu', 'Ubuntu')] %}
+                <li role="presentation"><button type="button" role="tab" class="tab-link" id="tab-{{ system }}" aria-controls="{{ system }}" data-system="{{ system }}">{{ name }}</button></li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <section class="download__system" id="windows" aria-label="Windows">
+            {{ get('windows', 'Windows', 'Windows 10 và 11') }}
+            <ol class="download__steps">
+                <li>Mở file vừa tải. Không cần quyền quản trị.</li>
+                <li>Windows hiện bảng xanh “Windows protected your PC” thì bấm <strong>More info</strong>, rồi <strong>Run anyway</strong>. Bảng này hiện vì file chưa có chữ ký số trả phí.</li>
+                <li>Đăng nhập bằng tài khoản FMATH của bạn.</li>
+            </ol>
+            <h2 class="section-title mt-7">Để chạy thử C++ trên máy</h2>
+            <p class="mt-1.5">Cài <a class="text-link" href="https://www.codeblocks.org/downloads/binaries/">Code::Blocks</a>, chọn bản có chữ <code>mingw-setup</code>. Máy đã có Dev-C++ hay MSYS2 thì không cần.</p>
+        </section>
+
+        <section class="download__system" id="macos" aria-label="macOS">
+            {{ get('macos', 'macOS', 'macOS 13.3 trở lên, cả chip Apple và Intel') }}
+            <ol class="download__steps">
+                <li>Mở file vừa tải, kéo <strong>FMath Code</strong> vào thư mục <strong>Applications</strong>.</li>
+                <li>Mở FMath Code. macOS báo chưa kiểm tra được chương trình này thì bấm <strong>Done</strong>, đừng bấm Move to Trash. Bảng này hiện vì file chưa đăng ký với Apple.</li>
+                <li>Vào <strong>System Settings</strong>, mục <strong>Privacy &amp; Security</strong>, kéo xuống dưới và bấm <strong>Open Anyway</strong>. Chỉ phải làm một lần.</li>
+                <li>Đăng nhập bằng tài khoản FMATH của bạn.</li>
+            </ol>
+            <h2 class="section-title mt-7">Để chạy thử C++ và Python trên máy</h2>
+            <p class="mt-1.5">Mở Terminal và chạy lệnh này:</p>
+            <pre class="code-block mt-2">xcode-select --install</pre>
+        </section>
+
+        <section class="download__system" id="ubuntu" aria-label="Ubuntu">
+            {{ get('ubuntu', 'Ubuntu', 'Ubuntu 22.04 trở lên, máy 64-bit') }}
+            <ol class="download__steps">
+                <li>Mở Terminal ở thư mục chứa file vừa tải và chạy lệnh này. <code>g++</code> được cài kèm nếu máy chưa có.
+                    <pre class="code-block mt-2">sudo apt install ./{{ files.ubuntu.name }}</pre>
+                </li>
+                <li>Mở FMath Code trong danh sách ứng dụng.</li>
+                <li>Đăng nhập bằng tài khoản FMATH của bạn.</li>
+            </ol>
+        </section>
+
+        <p class="mt-8 text-(--app-text-secondary)">Các bản trước và mã nguồn ở <a class="text-link" href="{{ releases }}">GitHub</a>. Chỉ nộp bài thì không cần cài trình biên dịch nào.</p>
+    </div>
+
+    <figure class="download__picture">
+        <img class="dark:hidden" src="{{ static('client/fmath-code-light.webp') }}" width="1800" height="1125" alt="Đề bài bên trái, code C++ và kết quả chạy thử bên phải">
+        <img class="hidden dark:block" src="{{ static('client/fmath-code-dark.webp') }}" width="1800" height="1125" alt="Đề bài bên trái, code C++ và kết quả chạy thử bên phải">
+    </figure>
+</div>
+{% endblock %}
+
+{% block bodyend %}
+<script>
+    // One system at a time, and first the one this page is read on. Without scripts all three are there.
+    (() => {
+        const tabs = [...document.querySelectorAll('#systems [role=tab]')];
+        const show = (system, isAsked) => {
+            for (const tab of tabs) {
+                const isOn = tab.dataset.system === system;
+                tab.classList.toggle('tab-link-active', isOn);
+                tab.setAttribute('aria-selected', isOn);
+                tab.tabIndex = isOn ? 0 : -1;
+                document.getElementById(tab.dataset.system).hidden = !isOn;
+                if (isOn && isAsked) tab.focus();
+            }
+        };
+        tabs.forEach((tab, index) => {
+            tab.addEventListener('click', () => show(tab.dataset.system, true));
+            tab.addEventListener('keydown', (event) => {
+                const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+                if (step) show(tabs[(index + step + tabs.length) % tabs.length].dataset.system, true);
+            });
+        });
+        const machine = navigator.userAgentData?.platform || navigator.platform || '';
+        const own = /mac/i.test(machine) ? 'macos' : /linux/i.test(machine) && !/android/i.test(navigator.userAgent) ? 'ubuntu' : 'windows';
+        const asked = location.hash.slice(1);
+        document.getElementById('systems').hidden = false;
+        show(tabs.some((tab) => tab.dataset.system === asked) ? asked : own);
+    })();
+</script>
+{% endblock %}

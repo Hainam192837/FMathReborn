@@ -11456,3 +11456,6 @@ msgstr "Bản dump gần nhất được gửi lúc %(time)s."
 
 msgid "Save and send one now"
 msgstr "Lưu rồi gửi thử"
+
+msgid "Download FMath Code"
+msgstr "Tải FMath Code"

@@ -5,10 +5,12 @@ from typing import Literal
 from django.core.paginator import Paginator
 from django.db.models import Count, Prefetch
 from django.http import HttpResponse
+from django.urls import reverse
 from django.utils import timezone
 from ninja import Field, Query, Router, Schema
 from unidecode import unidecode
 
+from judge import client_app
 from judge.models import (
     Contest,
     ContestParticipation,
@@ -49,9 +51,6 @@ from judge.views.api.v3.services.statements import render_statement
 from judge.views.api.v3.services.submissions import can_open_contest_problem, submissions_left, submit_solution
 
 router = Router(tags=["client"])
-
-# Raise LATEST when a new version is published; programs older than OLDEST ask to be updated before they go on
-CLIENT_VERSIONS = {"latest": "1.1.0", "oldest": "1.0.0"}
 
 
 class PageFilters(Schema):
@@ -116,10 +115,18 @@ def base_url(request):
     return request.build_absolute_uri("/")
 
 
+def client_versions(request):
+    return {
+        "latest": client_app.LATEST,
+        "oldest": client_app.OLDEST,
+        "url": request.build_absolute_uri(reverse("download")),
+    }
+
+
 @router.get("/info", auth=None)
 def info(request, response: HttpResponse):
     response["Cache-Control"] = "no-store"
-    return {"now": now(), "theme": get_active_theme().slug, "versions": CLIENT_VERSIONS}
+    return {"now": now(), "theme": get_active_theme().slug, "versions": client_versions(request)}
 
 
 @router.get("/start")
@@ -132,7 +139,7 @@ def start(request):
     return {
         "now": now(),
         "theme": get_active_theme().slug,
-        "versions": CLIENT_VERSIONS,
+        "versions": client_versions(request),
         "user": serialize_person(user.profile),
         "languages": [
             serialize_language(language)

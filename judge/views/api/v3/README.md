@@ -1170,4 +1170,4 @@ Lỗi có thêm `code` để chương trình phân biệt, và đôi khi có th�
 | Cuộc thi | `join_first`, `not_open`, `in_contest` và `in_other_contest` (`contest`, `name`), `not_in_contest`, `access_code`, `forbidden_leave`, `private`, `ranking_hidden` |
 | Không tìm thấy | `no_problem`, `no_contest`, `no_submission` |
 
-Ra bản client mới thì sửa `CLIENT_VERSIONS` trong `routers/client.py`. Thêm `url` nếu có trang tải.
+Ra bản client mới thì sửa `LATEST` trong `judge/client_app.py`, sau khi GitHub đã phát hành bản đó. `url` là trang tải.

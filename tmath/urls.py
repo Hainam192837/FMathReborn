@@ -233,6 +233,7 @@ urlpatterns = [
         ),
         name="about_codes",
     ),
+    path("download/", about.download, name="download"),
     path("500/", exception),
     path("admin/", admin.site.urls),
     path("i18n/", include("django.conf.urls.i18n")),
@@ -705,6 +706,7 @@ urlpatterns = [
                 "pages": UrlSitemap(
                     [
                         {"location": "/about/", "priority": 0.9},
+                        {"location": "/download/", "priority": 0.8},
                     ]
                 ),
             }

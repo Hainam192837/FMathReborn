@@ -1228,6 +1228,43 @@
     }
   }
 
+  /* ---------- Trang tải FMath Code ---------- */
+
+  .download {
+    @apply grid grid-cols-[minmax(0,1fr)] items-start gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)];
+  }
+
+  .download__system {
+    scroll-margin-top: 10rem;
+    @apply pt-6;
+  }
+
+  .download__system[hidden] {
+    display: none;
+  }
+
+  .download__button {
+    @apply min-h-13 px-7 text-[1.1rem];
+  }
+
+  .download__steps {
+    @apply mt-6 flex list-decimal flex-col gap-3 pl-5;
+  }
+
+  .download__steps > li::marker {
+    color: var(--app-text-secondary);
+    font-weight: 650;
+  }
+
+  .download__picture {
+    @apply lg:sticky lg:top-20;
+  }
+
+  .download__picture img {
+    border: 1px solid var(--app-border-strong);
+    @apply h-auto w-full rounded-xl;
+  }
+
   .code-block {
     background: var(--app-panel-elevated);
     color: var(--app-text);
