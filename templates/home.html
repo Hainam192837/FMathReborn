@@ -28,26 +28,26 @@
 {% block title_row %}{% endblock %}
 
 {% block hero %}
-<section class="dark board">
-    <div class="mx-auto max-w-8xl px-4 py-12 sm:px-6 md:px-8 lg:py-16">
+<section class="hero">
+    <div class="hero__board board {{ site_theme.scope('hero') }}">
     {% if completed_problem_ids %}
-        <div class="grid items-start gap-x-16 gap-y-10 lg:grid-cols-2">
-            <div>
-                <h1 class="display">{{ _('%(done)s of %(total)s problems solved', done=completed_problem_ids|length, total=problem_count()) }}</h1>
-                <div class="mt-7 flex flex-wrap gap-3">
+        <div class="hero__inner hero__inner--member">
+            <h1 class="display hero__title">{{ _('%(done)s of %(total)s problems solved', done=completed_problem_ids|length, total=problem_count()) }}</h1>
+            <div class="hero__lead">
+                <div class="hero__actions">
                     <a href="{{ url('problem_list') }}?hide_solved=1" class="btn-primary">{{ _('Pick a new problem') }}</a>
                     <a href="{{ url('all_user_submissions', request.user.username) }}" class="btn-secondary">{{ _('My submissions') }}</a>
                 </div>
             </div>
             {% if recently_attempted_problems %}
-            <div>
+            <div class="hero__resume">
                 <h2 class="section-heading">{{ _('Pick up where you left off') }}</h2>
-                <ul class="mt-3">
+                <ul>
                     {% for code, name, total, best, latest in recently_attempted_problems[:4] %}
-                    <li class="border-b border-app-dark-border last:border-0">
-                        <a href="{{ url('problem_detail', code) }}" class="flex items-baseline justify-between gap-4 py-2.5 hover:text-app-dark-accent">
+                    <li>
+                        <a href="{{ url('problem_detail', code) }}">
                             <span class="font-semibold">{{ name }}</span>
-                            <span class="shrink-0 text-app-dark-text-secondary">{{ _('%(best)s of %(total)s points', best=(best or 0)|floatformat, total=total|floatformat) }}</span>
+                            <span class="shrink-0 text-(--app-text-secondary)">{{ _('%(best)s of %(total)s points', best=(best or 0)|floatformat, total=total|floatformat) }}</span>
                         </a>
                     </li>
                     {% endfor %}
@@ -56,39 +56,7 @@
             {% endif %}
         </div>
     {% else %}
-        <div class="grid items-end gap-x-16 gap-y-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-            <h1 class="display">{{ _('Submit. See exactly which test breaks.') }}</h1>
-            <div>
-                <p class="max-w-[52ch] text-[1.1rem] leading-relaxed text-app-dark-text-secondary">{{ _('FMATH is where secondary school and university students train for programming contests. Statements in Vietnamese, judged in C++, Python, Pascal and Java.') }}</p>
-                <div class="mt-5 flex flex-wrap gap-3">
-                    <a href="{{ url('problem_list') }}" class="btn-primary">{{ _('See all %(count)s problems', count=problem_count()) }}</a>
-                    <a href="{{ url('contest_list') }}" class="btn-secondary">{{ _('Contests') }}</a>
-                </div>
-            </div>
-        </div>
-
-        {# Chạy thử bài Giai thừa: để int thì tràn số từ n = 13, đổi sang long long thì đúng hết #}
-        <div class="judge-demo mt-12 lg:mt-14" id="judge-demo" data-state="int">
-            <div class="judge-demo__code">
-                <fieldset class="judge-demo__switch">
-                    <legend class="sr-only">{{ _('Type of the result variable') }}</legend>
-                    <label><input type="radio" name="demo_type" value="int" checked><span>int</span></label>
-                    <label><input type="radio" name="demo_type" value="long long"><span>long long</span></label>
-                </fieldset>
-                <code>r = 1;</code>
-                <code>for (int i = 2; i &lt;= n; i++) r *= i;</code>
-            </div>
-            <ol class="judge-demo__cells" aria-label="{{ _('Result for n from 1 to 20') }}">
-                {% for n in range(1, 21) %}
-                <li class="cell {% if n < 13 %}cell-ac{% else %}cell-wa{% endif %}">{{ n }}</li>
-                {% endfor %}
-            </ol>
-            <div class="judge-demo__result" aria-live="polite">
-                <p class="judge-demo__score"><strong data-demo-score>12/20</strong> {{ _('tests passed') }}</p>
-                <p class="judge-demo__note" data-demo-note="int">{{ _('Wrong from n = 13. 13! is 6,227,020,800, and an int only holds up to 2,147,483,647. Try long long.') }}</p>
-                <p class="judge-demo__note" data-demo-note="long long" hidden>{{ _('All correct: a long long is big enough for 20!.') }} <a class="text-link" href="{{ url('problem_detail', 'giaithua12') }}">{{ _('Submit this one yourself') }}</a></p>
-            </div>
-        </div>
+        {% include "home-hero.html" %}
     {% endif %}
     </div>
 </section>
@@ -105,9 +73,9 @@
                 {% if completed_problem_ids %}{{ _('Green means solved, orange means unfinished.') }}{% endif %}
             </p>
         </div>
-        <dl class="mt-4 grid gap-x-16 lg:grid-cols-2">
+        <dl class="topics">
             {% for topic in topic_map %}
-            <div class="border-t border-app-border pt-3 pb-5 dark:border-app-dark-border">
+            <div class="topic">
                 <dt class="flex items-baseline justify-between gap-4">
                     <a href="{{ url('problem_list') }}?type={{ topic.id }}" class="text-[1.05rem] font-semibold hover:text-app-accent dark:hover:text-app-dark-accent">{{ topic.name }}</a>
                     <span class="text-app-text-muted dark:text-app-dark-text-muted">{{ ngettext('%(num)s problem', '%(num)s problems', topic.count) }}</span>
@@ -137,15 +105,15 @@
                     <h2 class="section-heading">{{ _('Contests') }}</h2>
                     <a href="{{ url('contest_list') }}" class="text-link">{{ _('All contests') }}</a>
                 </div>
-                <ul class="mt-3 border-t border-app-border dark:border-app-dark-border">
+                <ul class="list">
                     {% for contest in current_contests[:3] %}
-                    <li class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-app-border py-3.5 dark:border-app-dark-border">
+                    <li class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3.5">
                         <a href="{{ url('contest_view', contest.key) }}" class="text-[1.1rem] font-semibold hover:text-app-accent dark:hover:text-app-dark-accent">{{ contest.name }}</a>
                         <span class="status-badge status-badge-ac">{{ _('Ends in %(countdown)s', countdown=contest.time_before_end|as_countdown) }}</span>
                     </li>
                     {% endfor %}
                     {% for contest in future_contests[:3] %}
-                    <li class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-app-border py-3.5 dark:border-app-dark-border">
+                    <li class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3.5">
                         <a href="{{ url('contest_view', contest.key) }}" class="text-[1.1rem] font-semibold hover:text-app-accent dark:hover:text-app-dark-accent">{{ contest.name }}</a>
                         <span class="text-app-text-secondary dark:text-app-dark-text-secondary">{{ _('Starts in %(countdown)s', countdown=contest.time_before_start|as_countdown) }}</span>
                     </li>
@@ -160,9 +128,9 @@
                     <h2 class="section-heading">{{ _('Posts') }}</h2>
                     <a href="{{ url('blog_post_list') }}" class="text-link">{{ _('All posts') }}</a>
                 </div>
-                <ul class="mt-3 border-t border-app-border dark:border-app-dark-border">
+                <ul class="list">
                     {% for post in posts[:4] %}
-                    <li class="border-b border-app-border py-3.5 dark:border-app-dark-border">
+                    <li class="py-3.5">
                         <a href="{{ url('blog_post', post.id, post.slug) }}" class="text-[1.1rem] font-semibold hover:text-app-accent dark:hover:text-app-dark-accent">{{ post.title }}</a>
                         <div class="mt-0.5 flex flex-wrap gap-x-4 text-app-text-muted dark:text-app-dark-text-muted">
                             {% with authors=post.authors.all() %}{% if authors %}<span>{{ link_users(authors) }}</span>{% endif %}{% endwith %}
@@ -184,10 +152,10 @@
                     <h2 class="section-heading">{{ _('New problems') }}</h2>
                     <a href="{{ url('problem_list') }}?order=-date" class="text-link">{{ _('All problems') }}</a>
                 </div>
-                <ul class="mt-3 border-t border-app-border dark:border-app-dark-border {% if not has_news %}gap-x-16 md:columns-2{% endif %}">
+                <ul class="list {% if not has_news %}list--two{% endif %}">
                     {% for problem in new_problems[:6] %}
-                    <li class="break-inside-avoid border-b border-app-border dark:border-app-dark-border">
-                        <a href="{{ url('problem_detail', problem.code) }}" class="flex items-baseline justify-between gap-4 py-3 hover:text-app-accent dark:hover:text-app-dark-accent">
+                    <li class="break-inside-avoid">
+                        <a href="{{ url('problem_detail', problem.code) }}" class="list__link">
                             <span class="font-semibold">{{ problem.name }}</span>
                             <span class="shrink-0 text-app-text-muted dark:text-app-dark-text-muted">{{ problem.points|floatformat }} {{ _('points') }}</span>
                         </a>
@@ -200,9 +168,9 @@
             {% if comments %}
             <section>
                 <h2 class="section-heading">{{ _('Recent comments') }}</h2>
-                <ul class="mt-3 border-t border-app-border dark:border-app-dark-border">
+                <ul class="list">
                     {% for comment in comments[:5] %}
-                    <li class="flex items-start gap-3 border-b border-app-border py-3 dark:border-app-dark-border">
+                    <li class="flex items-start gap-3 py-3">
                         <img loading="lazy" class="mt-0.5 size-8 rounded-full" src="{{ gravatar(comment.author.user, 80) }}" alt="">
                         <div class="min-w-0">
                             <a href="{{ comment.link }}#comment-{{ comment.id }}" class="line-clamp-1 font-semibold hover:text-app-accent dark:hover:text-app-dark-accent">{{ comment.page_title }}</a>

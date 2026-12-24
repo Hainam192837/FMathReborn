@@ -7,10 +7,10 @@ module.exports = {
         DEFAULT: {
           css: {
             maxWidth: '78ch',
-            h1: { fontWeight: '700', fontStretch: '112%', letterSpacing: '-0.018em' },
+            h1: { fontWeight: '700', fontStretch: 'var(--app-stretch, 112%)', letterSpacing: '-0.018em' },
             h2: {
               fontWeight: '700',
-              fontStretch: '110%',
+              fontStretch: 'var(--app-stretch, 110%)',
               fontSize: '1.3em',
               lineHeight: '1.35',
               letterSpacing: '-0.012em',
@@ -28,13 +28,13 @@ module.exports = {
             },
             pre: {
               border: '1px solid var(--app-border)',
-              borderRadius: '8px',
+              borderRadius: 'var(--radius-xl)',
               fontSize: '0.9em',
               lineHeight: '1.6',
             },
             code: {
               backgroundColor: 'var(--app-panel-strong)',
-              borderRadius: '4px',
+              borderRadius: 'var(--radius-sm)',
               padding: '0.12em 0.36em',
               fontWeight: '500',
             },

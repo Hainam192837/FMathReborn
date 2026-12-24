@@ -10,6 +10,7 @@ from django.utils.functional import SimpleLazyObject, new_method_proxy
 from django.utils.translation import gettext_lazy as _
 
 from judge.models import MiscConfig, NavigationBar, Profile
+from judge.themes import get_active_theme, get_previewed_theme
 from judge.utils.caniuse import CanIUse
 
 
@@ -116,6 +117,15 @@ class MiscConfigDict(dict):
 def misc_config(request):
     domain = get_current_site(request).domain
     return {"misc_config": MiscConfigDict(domain=domain)}
+
+
+def site_theme(request):
+    active, previewed = get_active_theme(), get_previewed_theme(request)
+    return {
+        "site_theme": previewed or active,
+        # Only set while a staff member is trying out another theme, for the bar that says so.
+        "site_theme_for_others": active if previewed else None,
+    }
 
 
 def site_name(request):

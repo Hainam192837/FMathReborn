@@ -22,6 +22,7 @@ from judge.admin.profile import ProfileAdmin, UserAdmin
 from judge.admin.runtime import JudgeAdmin, LanguageAdmin
 from judge.admin.submission import SubmissionAdmin
 from judge.admin.taxon import ProblemClassAdmin, ProblemGroupAdmin, ProblemTypeAdmin, SchoolYearAdmin
+from judge.admin.theme import SiteThemeAdmin
 from judge.admin.ticket import TicketAdmin
 from judge.models import (
     Achievement,
@@ -49,6 +50,7 @@ from judge.models import (
     ProblemType,
     Profile,
     SchoolYear,
+    SiteTheme,
     Submission,
     Ticket,
 )
@@ -71,6 +73,7 @@ admin.site.register(License, LicenseAdmin)
 admin.site.register(LogEntry, LogEntryAdmin)
 admin.site.register(Log, LogAdmin)
 admin.site.register(MiscConfig)
+admin.site.register(SiteTheme, SiteThemeAdmin)
 admin.site.register(NavigationBar, NavigationBarAdmin)
 admin.site.register(Organization, OrganizationAdmin)
 admin.site.register(OrganizationRequest, OrganizationRequestAdmin)

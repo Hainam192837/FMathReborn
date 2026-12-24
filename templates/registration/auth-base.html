@@ -11,7 +11,7 @@
         {% block auth_body %}{% endblock %}
     </div>
     {% if note %}
-    <div class="auth__board board dark">
+    <div class="auth__board board {{ site_theme.scope('auth') }}">
         <div class="auth__cells" aria-hidden="true">
             {% for n in range(1, 21) %}<span class="cell {% if n < auth_stop %}cell-ac{% elif n == auth_stop %}cell-wa{% else %}cell-skip{% endif %}">{{ n }}</span>{% endfor %}
         </div>

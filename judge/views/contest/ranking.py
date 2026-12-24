@@ -20,6 +20,7 @@ from django.views.generic import View
 from django.views.generic.detail import DetailView, SingleObjectMixin
 
 from judge.models import ContestParticipation, Profile
+from judge.themes import get_active_theme
 from judge.utils.numbers import trimmed_float
 from judge.utils.ranker import ranker
 from judge.utils.ranking_image import draw_scoreboard
@@ -310,6 +311,7 @@ class ContestRankingImageView(ContestRankingBase):
             panels=[rows[i * per_panel : (i + 1) * per_panel] for i in range(panel_count)],
             problem_labels=[contest.get_label_for_problem(problem.order) for problem in problems],
             footer=get_current_site(self.request).domain,
+            colors=get_active_theme().picture,
             page_label=_("Page %(page)s/%(total)s") % {"page": page, "total": total_pages} if total_pages > 1 else "",
         )
         buffer = io.BytesIO()

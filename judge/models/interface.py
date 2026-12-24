@@ -11,7 +11,7 @@ from mptt.models import MPTTModel
 
 from judge.models.profile import Profile
 
-__all__ = ["MiscConfig", "Metadata", "validate_regex", "NavigationBar", "BlogPost"]
+__all__ = ["MiscConfig", "SiteTheme", "Metadata", "validate_regex", "NavigationBar", "BlogPost"]
 
 
 class MiscConfig(models.Model):
@@ -24,6 +24,22 @@ class MiscConfig(models.Model):
     class Meta:
         verbose_name = _("configuration item")
         verbose_name_plural = _("miscellaneous configuration")
+
+
+class SiteTheme(MiscConfig):
+    """Gives the page where staff pick the site's look (judge/admin/theme.py) its own admin entry and permission."""
+
+    class Meta:
+        proxy = True
+        default_permissions = ("change",)
+        verbose_name = _("site theme")
+        verbose_name_plural = _("site themes")
+
+    def __str__(self):
+        from judge.themes import THEMES_BY_SLUG
+
+        theme = THEMES_BY_SLUG.get(self.value)
+        return str(theme.name) if theme else self.value
 
 
 class Metadata(models.Model):

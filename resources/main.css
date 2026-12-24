@@ -2,6 +2,7 @@
 @import './select2-custom.css';
 @import './ace-custom.css';
 @import 'tailwindcss';
+@import './themes/index.css';
 @plugin "@tailwindcss/typography";
 @plugin "@tailwindcss/forms";
 @config "./tailwind.config.js";
@@ -41,6 +42,10 @@
   --shadow-2xl: 0 0 #0000;
 
   /* Màu của trang vở */
+  --color-app-bg: #ffffff;
+  --color-app-bg-muted: #f6f4fb;
+  --color-app-on-accent: #ffffff;
+  --color-app-on-result: #ffffff;
   --color-app-panel: #ffffff;
   --color-app-panel-elevated: #f6f4fb;
   --color-app-panel-strong: #ece8f6;
@@ -67,6 +72,10 @@
   --color-app-table-hover: #f6f4fb;
 
   /* Màu của bảng */
+  --color-app-dark-bg: #12291f;
+  --color-app-dark-bg-muted: #0f231b;
+  --color-app-dark-on-accent: #12291f;
+  --color-app-dark-on-result: #0f231b;
   --color-app-dark-panel: #18372d;
   --color-app-dark-panel-elevated: #1e4236;
   --color-app-dark-panel-strong: #285142;
@@ -358,8 +367,9 @@
 @layer base {
   :root {
     color-scheme: light;
-    --app-bg: #ffffff;
-    --app-bg-muted: #f6f4fb;
+    --app-bg: var(--color-app-bg);
+    --app-bg-muted: var(--color-app-bg-muted);
+    --app-field: var(--color-app-panel);
     --app-panel: var(--color-app-panel);
     --app-panel-elevated: var(--color-app-panel-elevated);
     --app-panel-strong: var(--color-app-panel-strong);
@@ -374,7 +384,7 @@
     --app-accent: var(--color-app-accent);
     --app-accent-strong: var(--color-app-accent-strong);
     --app-accent-soft: var(--color-app-accent-soft);
-    --app-on-accent: #ffffff;
+    --app-on-accent: var(--color-app-on-accent);
     --app-success: var(--color-app-success);
     --app-success-soft: var(--color-app-success-soft);
     --app-warning: var(--color-app-warning);
@@ -383,7 +393,7 @@
     --app-danger-soft: var(--color-app-danger-soft);
     --app-info: var(--color-app-info);
     --app-info-soft: var(--color-app-info-soft);
-    --app-on-result: #ffffff;
+    --app-on-result: var(--color-app-on-result);
     --app-table-stripe: transparent;
     --app-table-hover: var(--color-app-table-hover);
     --app-shadow: none;
@@ -392,8 +402,9 @@
 
   .dark {
     color-scheme: dark;
-    --app-bg: #12291f;
-    --app-bg-muted: #0f231b;
+    --app-bg: var(--color-app-dark-bg);
+    --app-bg-muted: var(--color-app-dark-bg-muted);
+    --app-field: var(--color-app-dark-bg);
     --app-panel: var(--color-app-dark-panel);
     --app-panel-elevated: var(--color-app-dark-panel-elevated);
     --app-panel-strong: var(--color-app-dark-panel-strong);
@@ -408,7 +419,8 @@
     --app-accent: var(--color-app-dark-accent);
     --app-accent-strong: var(--color-app-dark-accent-strong);
     --app-accent-soft: var(--color-app-dark-accent-soft);
-    --app-on-accent: #12291f;
+    --app-on-accent: var(--color-app-dark-on-accent);
+    --app-check: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%2312291f' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
     --app-success: var(--color-app-dark-success);
     --app-success-soft: var(--color-app-dark-success-soft);
     --app-warning: var(--color-app-dark-warning);
@@ -417,7 +429,7 @@
     --app-danger-soft: var(--color-app-dark-danger-soft);
     --app-info: var(--color-app-dark-info);
     --app-info-soft: var(--color-app-dark-info-soft);
-    --app-on-result: #0f231b;
+    --app-on-result: var(--color-app-dark-on-result);
     --app-table-stripe: transparent;
     --app-table-hover: var(--color-app-dark-table-hover);
     --app-popover-shadow: 0 14px 36px rgba(4, 14, 10, 0.5);
@@ -523,17 +535,11 @@
   :is([type='text'], [type='email'], [type='url'], [type='password'], [type='number'], [type='date'],
       [type='datetime-local'], [type='month'], [type='search'], [type='tel'], [type='time'], [type='week'],
       [multiple], textarea, select, input:not([type])):not(.ace_text-input) {
-    background-color: var(--app-panel);
+    background-color: var(--app-field);
     border-color: var(--app-border-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-xl);
     color: var(--app-text);
     font-size: 0.95rem;
-  }
-
-  .dark :is([type='text'], [type='email'], [type='url'], [type='password'], [type='number'], [type='date'],
-      [type='datetime-local'], [type='month'], [type='search'], [type='tel'], [type='time'], [type='week'],
-      [multiple], textarea, select, input:not([type])):not(.ace_text-input) {
-    background-color: var(--app-bg);
   }
 
   :is(input, textarea, select):not(.ace_text-input):focus {
@@ -542,7 +548,8 @@
     outline: none;
   }
 
-  :is(input, textarea)::placeholder {
+  /* html đứng trước để thắng màu xám cố định của plugin forms */
+  html :is(input, textarea)::placeholder {
     color: var(--app-text-muted);
     opacity: 1;
   }
@@ -567,7 +574,8 @@
     *, ::before, ::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
+      transition-duration: 0s !important;
       scroll-behavior: auto !important;
     }
   }
@@ -608,13 +616,75 @@
     color: var(--app-text);
   }
 
+  /* ---------- Đầu trang chủ ---------- */
+  .hero__inner {
+    @apply mx-auto grid max-w-8xl grid-cols-[minmax(0,1fr)] gap-y-6 px-4 py-12 sm:px-6 md:px-8 lg:py-16;
+  }
+  .hero__text {
+    color: var(--app-text-secondary);
+    @apply max-w-[52ch] text-[1.1rem] leading-relaxed;
+  }
+  .hero__actions {
+    @apply flex flex-wrap gap-3;
+  }
+  .hero__text + .hero__actions {
+    @apply mt-5;
+  }
+  .hero__demo {
+    @apply mt-6;
+  }
+  .hero__inner--member {
+    @apply gap-y-0;
+  }
+  .hero__inner--member .hero__lead {
+    @apply mt-7;
+  }
+  .hero__resume {
+    @apply mt-10;
+  }
+  .hero__resume > ul {
+    @apply mt-3;
+  }
+  .hero__resume li {
+    border-bottom: 1px solid var(--app-border);
+  }
+  .hero__resume li:last-child {
+    border-bottom: 0;
+  }
+  .hero__resume a {
+    @apply flex items-baseline justify-between gap-4 py-2.5;
+  }
+  .hero__resume a:hover {
+    color: var(--app-accent);
+  }
+  @media (min-width: 1024px) {
+    .hero__inner {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      align-items: end;
+      column-gap: 4rem;
+    }
+    .hero__demo {
+      grid-column: 1 / -1;
+      margin-top: 2rem;
+    }
+    .hero__inner--member {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto 1fr;
+      align-items: start;
+    }
+    .hero__resume {
+      grid-area: 1 / 2 / span 2;
+      margin-top: 0;
+    }
+  }
+
   /* ---------- Chữ ---------- */
 
   .page-title,
   .section-heading,
   .display {
     color: var(--app-text);
-    font-stretch: 112%;
+    font-stretch: var(--app-stretch, 112%);
     font-weight: 700;
     letter-spacing: -0.018em;
   }
@@ -677,8 +747,49 @@
     @apply flex flex-col gap-3 rounded-2xl p-5;
   }
 
+  /* Danh sách ngắn: tên bên trái, số liệu bên phải */
+  .list {
+    border-top: 1px solid var(--app-border);
+    @apply mt-3;
+  }
+  .list--open {
+    border-top: 0;
+    @apply mt-1;
+  }
+  .list--two {
+    @apply gap-x-16 md:columns-2;
+  }
+  .list > li {
+    border-bottom: 1px solid var(--app-border);
+  }
+  .list__link {
+    @apply flex items-baseline justify-between gap-4 py-3;
+  }
+  .list__link:hover {
+    color: var(--app-accent);
+  }
+
+  /* Bài tập theo chủ đề ở trang chủ */
+  .topics {
+    @apply mt-4 grid gap-x-16 lg:grid-cols-2;
+  }
+  .topic {
+    border-top: 1px solid var(--app-border);
+    @apply pt-3 pb-5;
+  }
+
+  /* Bài viết trong danh sách */
+  .post {
+    border-top: 1px solid var(--app-border);
+    @apply py-9;
+  }
+  .post:first-child {
+    border-top: 0;
+    @apply pt-2;
+  }
+
   .popover {
-    background: var(--app-panel);
+    background: var(--app-panel-solid, var(--app-panel));
     border: 1px solid var(--app-border-strong);
     box-shadow: var(--app-popover-shadow);
     @apply rounded-xl p-1;
@@ -698,7 +809,7 @@
   }
 
   .site-bar__brand {
-    font-stretch: 118%;
+    font-stretch: var(--app-stretch, 118%);
     @apply mr-3 flex items-center gap-2.5 text-lg font-bold;
   }
 
@@ -719,6 +830,50 @@
     content: '';
     background: var(--app-accent);
     @apply absolute inset-x-3 bottom-0 h-[3px];
+  }
+
+  /* Menu trượt ra trên điện thoại */
+  .site-drawer {
+    background: var(--app-panel-solid, var(--app-panel));
+    border-right: 1px solid var(--app-border);
+    color: var(--app-text);
+  }
+
+  /* ---------- Chân trang ---------- */
+  .site-footer {
+    background: #12291f;
+    color: var(--app-text);
+  }
+  .site-footer__inner {
+    @apply mx-auto flex max-w-8xl flex-col gap-10 px-4 py-12 sm:px-6 md:flex-row md:justify-between md:px-8;
+  }
+  .site-footer__links {
+    color: var(--app-text-secondary);
+    @apply grid grid-cols-2 gap-x-12 gap-y-2 text-[0.95rem];
+  }
+  .site-footer__links a {
+    @apply w-fit whitespace-nowrap underline-offset-4;
+  }
+  .site-footer__links a:hover {
+    color: var(--app-text);
+    text-decoration-line: underline;
+  }
+
+  /* Thanh nhắc quản trị viên là đang xem thử một theme */
+  .theme-trial {
+    background: var(--app-panel-solid, var(--app-panel));
+    border: 1px solid var(--app-border-strong);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--app-popover-shadow);
+    color: var(--app-text);
+    @apply fixed inset-x-3 bottom-3 z-50 mx-auto flex w-fit max-w-[calc(100vw-1.5rem)] flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-3 text-[0.95rem];
+  }
+  .theme-trial__actions {
+    @apply flex flex-wrap gap-2;
+  }
+  /* Room at the end of the page, so that the bar does not cover the last lines of the footer. */
+  .site-footer:has(+ .theme-trial) {
+    @apply pb-44 sm:pb-24;
   }
 
   .icon-btn {
@@ -884,7 +1039,8 @@
     background: var(--cell-bg);
     box-shadow: inset 0 0 0 1px var(--cell-line);
     color: var(--cell-ink);
-    @apply inline-grid h-7 min-w-7 place-items-center rounded-sm px-1 text-[0.8rem] leading-none font-semibold;
+    @apply inline-grid h-7 min-w-7 place-items-center px-1 text-[0.8rem] leading-none font-semibold;
+    border-radius: var(--app-cell-radius, var(--radius-sm));
   }
 
   .cell-ac {
@@ -944,7 +1100,7 @@
 
   .verdict {
     font-size: clamp(1.6rem, 1.3rem + 1vw, 2.15rem);
-    font-stretch: 112%;
+    font-stretch: var(--app-stretch, 112%);
     font-weight: 700;
     letter-spacing: -0.018em;
     line-height: 1.2;
@@ -1220,15 +1376,10 @@
 
   .input-base,
   .select-base {
-    background-color: var(--app-panel);
+    background-color: var(--app-field);
     border: 1px solid var(--app-border-strong);
     color: var(--app-text);
     @apply block min-h-10 w-full rounded-xl px-3 py-2 text-[0.95rem] outline-none;
-  }
-
-  .dark .input-base,
-  .dark .select-base {
-    background-color: var(--app-bg);
   }
 
   .input-base::placeholder {
@@ -1246,7 +1397,7 @@
   input[type='checkbox'],
   input[type='radio'] {
     --tw-ring-color: var(--app-accent);
-    background-color: var(--app-panel);
+    background-color: var(--app-field);
     border: 1px solid var(--app-text-muted);
     color: var(--app-accent);
   }
@@ -1254,11 +1405,6 @@
   .checkbox-base,
   input[type='checkbox'] {
     @apply rounded-sm;
-  }
-
-  .dark input[type='checkbox']:not(:checked),
-  .dark input[type='radio']:not(:checked) {
-    background-color: var(--app-bg);
   }
 
   .checkbox-base:checked,
@@ -1270,7 +1416,7 @@
 
   /* Dấu tích mặc định màu trắng, không thấy trên ô vàng của bảng */
   .dark input[type='checkbox']:checked {
-    background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%2312291f' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+    background-image: var(--app-check);
   }
 
   .info-card {
@@ -1419,7 +1565,7 @@
   .contest-row__time strong,
   .countdown strong {
     color: var(--app-text);
-    font-stretch: 112%;
+    font-stretch: var(--app-stretch, 112%);
     @apply block text-xl font-bold;
   }
 
@@ -1722,7 +1868,7 @@
   }
 
   .form-section h2 {
-    font-stretch: 108%;
+    font-stretch: var(--app-stretch, 108%);
     @apply text-lg leading-snug font-bold;
   }
 
@@ -1890,23 +2036,23 @@
 
   .auth__cells .cell {
     aspect-ratio: 1;
-    border-radius: 6px;
+    border-radius: var(--app-cell-radius-lg, 6px);
     font-size: 1.35rem;
-    font-stretch: 112%;
+    font-stretch: var(--app-stretch, 112%);
     height: auto;
   }
 
   .auth__note {
-    font-stretch: 108%;
+    font-stretch: var(--app-stretch, 108%);
     max-width: 24ch;
     text-wrap: balance;
     @apply mt-8 text-2xl leading-snug font-semibold;
   }
 
   .error-cell {
-    border-radius: 8px;
+    border-radius: var(--app-cell-radius-xl, 8px);
     font-size: 2.6rem;
-    font-stretch: 112%;
+    font-stretch: var(--app-stretch, 112%);
     height: 5.2rem;
     min-width: 5.2rem;
     text-decoration-thickness: 4px;
@@ -2119,7 +2265,7 @@
   .podium__step {
     background: var(--app-panel-elevated);
     border-top: 3px solid var(--app-border-strong);
-    font-stretch: 118%;
+    font-stretch: var(--app-stretch, 118%);
     @apply mt-3 grid w-full place-items-start justify-items-center pt-3 text-4xl font-bold;
   }
 
@@ -2292,8 +2438,8 @@
     min-width: 0;
     aspect-ratio: 1;
     font-size: clamp(0.85rem, 0.6rem + 0.75vw, 1.3rem);
-    font-stretch: 108%;
-    border-radius: 5px;
+    font-stretch: var(--app-stretch, 108%);
+    border-radius: var(--app-cell-radius-lg, 5px);
   }
 
   .judge-demo__result {
@@ -2301,7 +2447,7 @@
   }
 
   .judge-demo__score strong {
-    font-stretch: 112%;
+    font-stretch: var(--app-stretch, 112%);
     @apply mr-1 text-2xl font-bold;
   }
 
@@ -2454,7 +2600,7 @@
 
 .django-ace-toolbar .django-ace-max_min {
   background-position: center;
-  border-radius: 6px;
+  border-radius: var(--radius-lg);
   float: none;
   height: 2rem;
   opacity: 0.7;
@@ -2478,9 +2624,9 @@
 }
 
 .featherlight .featherlight-content {
-  background: var(--app-panel);
+  background: var(--app-panel-solid, var(--app-panel));
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-2xl);
   color: var(--app-text);
   min-width: min(28rem, calc(100vw - 2rem));
   padding: 0;
@@ -2505,7 +2651,7 @@
 .main-martor {
   background: var(--app-panel);
   border: 1px solid var(--app-border-strong);
-  border-radius: 8px;
+  border-radius: var(--radius-xl);
   box-shadow: none;
   margin: 0;
 }
@@ -2555,7 +2701,7 @@
 .main-martor .martor-toolbar > .group > span {
   background: none;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-lg);
   box-shadow: none;
   color: var(--app-text-secondary);
   height: 2.1rem;
@@ -2574,9 +2720,9 @@
 }
 
 .main-martor .martor-toolbar-menu {
-  background: var(--app-panel);
+  background: var(--app-panel-solid, var(--app-panel));
   border: 1px solid var(--app-border-strong);
-  border-radius: 8px;
+  border-radius: var(--radius-xl);
   box-shadow: var(--app-popover-shadow);
   color: var(--app-text);
 }
@@ -2592,7 +2738,7 @@
 
 .main-martor .martor-field.ace_editor {
   border: 0;
-  border-radius: 0 0 8px 8px;
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
   height: 20rem;
 }
 
@@ -2630,13 +2776,13 @@
 }
 
 .main-martor .modal {
-  background: rgb(8 18 14 / 0.6);
+  background: var(--app-overlay);
 }
 
 .main-martor .modal-content {
-  background: var(--app-panel);
+  background: var(--app-panel-solid, var(--app-panel));
   border-color: var(--app-border-strong);
-  border-radius: 10px;
+  border-radius: var(--radius-2xl);
   box-shadow: none;
   color: var(--app-text);
 }

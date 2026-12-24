@@ -1,0 +1,271 @@
+/* Kính mờ: thẻ trong suốt trên nền trời chuyển màu, ô test tròn như giọt nước. */
+.modern[data-theme='glass'] {
+  --font-sans: "Lexend", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+
+  --radius-xs: 6px;
+  --radius-sm: 9px;
+  --radius-md: 11px;
+  --radius-lg: 13px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+  --radius-3xl: 30px;
+  --radius-4xl: 38px;
+  --app-btn-radius: 999px;
+  --app-seg-radius: 999px;
+  --app-badge-radius: 999px;
+  --app-cell-radius: 999px;
+  --app-cell-radius-lg: 999px;
+  --app-cell-radius-xl: 999px;
+
+  --color-app-bg: #e3eff4;
+  --color-app-bg-muted: #d8e8ef;
+  --color-app-panel: rgb(255 255 255 / 0.62);
+  --color-app-panel-elevated: rgb(255 255 255 / 0.5);
+  --color-app-panel-strong: rgb(9 70 88 / 0.1);
+  --color-app-overlay: rgb(6 34 46 / 0.45);
+  --color-app-text: #08222d;
+  --color-app-text-secondary: #2f4b58;
+  --color-app-text-muted: #44606d;
+  --color-app-text-inverse: #ffffff;
+  --color-app-border: rgb(9 70 88 / 0.13);
+  --color-app-border-strong: rgb(9 70 88 / 0.3);
+  --color-app-border-interactive: #0b5f6b;
+  --color-app-accent: #0a5a66;
+  --color-app-accent-strong: #06434d;
+  --color-app-accent-soft: rgb(10 90 102 / 0.11);
+  --color-app-on-accent: #ffffff;
+  --color-app-success: #0a663d;
+  --color-app-success-soft: rgb(16 160 96 / 0.18);
+  --color-app-warning: #843f00;
+  --color-app-warning-soft: rgb(240 140 30 / 0.2);
+  --color-app-danger: #ad1430;
+  --color-app-danger-soft: rgb(230 40 70 / 0.14);
+  --color-app-info: #2f4b58;
+  --color-app-info-soft: rgb(9 70 88 / 0.1);
+  --color-app-table-hover: rgb(255 255 255 / 0.55);
+
+  --color-app-dark-bg: #07131d;
+  --color-app-dark-bg-muted: #050e16;
+  --color-app-dark-panel: rgb(190 230 245 / 0.08);
+  --color-app-dark-panel-elevated: rgb(190 230 245 / 0.1);
+  --color-app-dark-panel-strong: rgb(190 230 245 / 0.15);
+  --color-app-dark-overlay: rgb(2 8 13 / 0.65);
+  --color-app-dark-text: #effaff;
+  --color-app-dark-text-secondary: #c2d9e3;
+  --color-app-dark-text-muted: #a0bbc7;
+  --color-app-dark-text-inverse: #07131d;
+  --color-app-dark-border: rgb(190 230 245 / 0.14);
+  --color-app-dark-border-strong: rgb(190 230 245 / 0.32);
+  --color-app-dark-border-interactive: #7de3ea;
+  --color-app-dark-accent: #7de3ea;
+  --color-app-dark-accent-strong: #b2f1f5;
+  --color-app-dark-accent-soft: rgb(125 227 234 / 0.15);
+  --color-app-dark-on-accent: #04222b;
+  --color-app-dark-on-result: #04161c;
+  --color-app-dark-success: #72e6b3;
+  --color-app-dark-success-soft: rgb(114 230 179 / 0.18);
+  --color-app-dark-warning: #ffc684;
+  --color-app-dark-warning-soft: rgb(255 198 132 / 0.18);
+  --color-app-dark-danger: #ffa3a8;
+  --color-app-dark-danger-soft: rgb(255 163 168 / 0.18);
+  --color-app-dark-info: #c2d9e3;
+  --color-app-dark-info-soft: rgb(190 230 245 / 0.14);
+  --color-app-dark-table-hover: rgb(190 230 245 / 0.07);
+
+  /* Hộp nổi, menu và cột ghim cần nền đặc để chữ phía dưới không lẫn vào */
+  --app-panel-solid: #f4fafc;
+  --app-row-hover: #e9f3f7;
+  --app-field: rgb(255 255 255 / 0.7);
+  --app-seg-on: #ffffff;
+  --app-result-name: 10.4rem;
+  --app-card-line: 1px solid rgb(255 255 255 / 0.75);
+  --app-card-shadow: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 14px 34px rgb(12 74 94 / 0.09);
+  --app-sky:
+    radial-gradient(62rem 42rem at 8% -10%, #a6e3ea 0%, transparent 70%),
+    radial-gradient(54rem 40rem at 100% 0%, #bccffb 0%, transparent 68%),
+    radial-gradient(48rem 42rem at 82% 100%, #ffdcc4 0%, transparent 70%),
+    radial-gradient(52rem 44rem at 0% 100%, #c6ecdb 0%, transparent 70%);
+}
+
+.modern.dark[data-theme='glass'] {
+  --app-panel-solid: #11242f;
+  --app-row-hover: #182e3a;
+  --app-field: rgb(4 16 24 / 0.45);
+  --app-seg-on: rgb(190 230 245 / 0.2);
+  --app-card-line: 1px solid rgb(190 230 245 / 0.16);
+  --app-card-shadow: 0 1px 0 rgb(230 250 255 / 0.1) inset, 0 18px 40px rgb(0 0 0 / 0.28);
+  --app-sky:
+    radial-gradient(62rem 42rem at 6% -12%, #0e5d68 0%, transparent 68%),
+    radial-gradient(54rem 42rem at 100% -4%, #23407f 0%, transparent 66%),
+    radial-gradient(46rem 40rem at 84% 104%, #54303a 0%, transparent 68%),
+    radial-gradient(48rem 40rem at -4% 104%, #0f4a43 0%, transparent 68%);
+}
+
+@layer components {
+  .modern[data-theme='glass'] {
+    /* Nền trời đứng yên khi cuộn. Dùng lớp riêng vì background-attachment: fixed giật trên điện thoại */
+    .app-shell {
+      isolation: isolate;
+      position: relative;
+    }
+
+    .app-shell::before {
+      background: var(--app-sky), var(--app-bg);
+      content: '';
+      inset: 0;
+      position: fixed;
+      z-index: -1;
+    }
+
+    .page-title,
+    .verdict,
+    .display,
+    .section-heading {
+      font-weight: 600;
+    }
+
+    .display {
+      font-size: clamp(2.2rem, 1rem + 4vw, 4.5rem);
+      font-weight: 600;
+      letter-spacing: -0.045em;
+      line-height: 1.14;
+    }
+
+    .site-bar {
+      background: none;
+      border: 0;
+      pointer-events: none;
+      @apply px-2 pt-2 sm:px-4 sm:pt-4;
+    }
+
+    .site-bar__inner {
+      background: color-mix(in srgb, var(--app-panel-solid) 62%, transparent);
+      backdrop-filter: blur(20px) saturate(1.7);
+      border: var(--app-card-line);
+      border-radius: 999px;
+      box-shadow: var(--app-card-shadow);
+      pointer-events: auto;
+      @apply h-14 items-center px-4 md:px-5;
+    }
+
+    @media (min-width: 1024px) {
+      .site-bar nav {
+        @apply absolute left-1/2 -translate-x-1/2 gap-0.5;
+      }
+
+      .site-bar__inner {
+        @apply relative;
+      }
+    }
+
+    .site-bar__link {
+      border-radius: 999px;
+      @apply px-3.5 py-1.5 font-normal;
+    }
+
+    .site-bar__link[aria-current='page'] {
+      background: var(--app-seg-on);
+      box-shadow: 0 1px 3px rgb(12 74 94 / 0.14);
+      font-weight: 500;
+    }
+
+    .site-bar__link[aria-current='page']::after {
+      display: none;
+    }
+
+    .icon-btn {
+      border-radius: 999px;
+    }
+
+    .popover {
+      backdrop-filter: none;
+      @apply p-1.5;
+    }
+
+    .btn-secondary {
+      background: var(--app-panel);
+    }
+
+    :is(.btn-primary, .btn-secondary, .btn-ghost, .btn-danger) {
+      font-weight: 500;
+    }
+
+    .btn-primary {
+      box-shadow: 0 1px 0 rgb(255 255 255 / 0.28) inset, 0 8px 18px rgb(10 90 102 / 0.22);
+    }
+
+    /* Ô test như giọt nước: màu nhạt, số đậm */
+    .cell-ac {
+      --cell-bg: #86e6bb;
+      --cell-line: #5fcf9e;
+      --cell-ink: #04301e;
+    }
+
+    .cell-wa {
+      --cell-bg: #ffa9ae;
+      --cell-line: #f38890;
+      --cell-ink: #4a0612;
+    }
+
+    .cell-err {
+      --cell-bg: #ffcb8c;
+      --cell-line: #f0b065;
+      --cell-ink: #432100;
+    }
+
+    /* Đầu trang chủ canh giữa, phần chạy thử nằm trong một tấm kính */
+    .board {
+      background: none;
+    }
+
+    .hero__inner:not(.hero__inner--member) {
+      @apply grid-cols-[minmax(0,1fr)] justify-items-center gap-y-7 pt-14 pb-6 text-center lg:pt-20;
+    }
+
+    .hero__inner:not(.hero__inner--member) .hero__title {
+      max-width: 17ch;
+    }
+
+    .hero__inner:not(.hero__inner--member) .hero__actions {
+      @apply justify-center;
+    }
+
+    .hero__resume > ul,
+    .judge-demo {
+      background: var(--app-card);
+      border: var(--app-card-line);
+      border-radius: var(--radius-3xl);
+      box-shadow: var(--app-card-shadow);
+    }
+
+    .hero__resume > ul {
+      @apply px-5 py-2;
+    }
+
+    .judge-demo {
+      text-align: left;
+      @apply w-full p-5 sm:p-8;
+    }
+
+    .auth__board {
+      background: var(--app-card);
+      border: var(--app-card-line);
+      box-shadow: var(--app-card-shadow);
+    }
+
+    .site-footer {
+      background: color-mix(in srgb, var(--app-panel-solid) 40%, transparent);
+      border-top: var(--app-card-line);
+    }
+
+    .form-actions {
+      background: none;
+    }
+  }
+
+  .modern.dark[data-theme='glass'] {
+    .btn-primary {
+      box-shadow: 0 8px 22px rgb(125 227 234 / 0.16);
+    }
+  }
+}

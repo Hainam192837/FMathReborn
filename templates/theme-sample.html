@@ -1,0 +1,51 @@
+{# Trang chủ trong màu của một theme. Trang chọn theme (judge/admin/theme.py) nhúng trang này và thu nhỏ lại #}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" data-theme="{{ theme.slug }}" class="{{ theme.css_class }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ theme.name }}</title>
+    <link rel="stylesheet" href="{{ static('full_style.css') }}?v={{ version }}">
+    <style>html { overflow: hidden; }</style>
+</head>
+<body class="tmath app-shell flex min-h-screen min-w-full flex-col" inert>
+    <header class="site-bar {{ theme.scope('bar') }}">
+        <div class="site-bar__inner">
+            <span class="site-bar__brand">
+                <img src="{{ static('icons/logo-mark.webp') }}" alt="" width="34" height="34">
+                <span>FMATH</span>
+            </span>
+            <nav class="flex items-stretch">
+                {% for tag, url, label in nav_tab %}
+                <span class="site-bar__link" {% if loop.first %}aria-current="page"{% endif %}>{{ label }}</span>
+                {% endfor %}
+            </nav>
+            <div class="ml-auto flex items-center">
+                <span class="btn-primary">{{ _('Register') }}</span>
+            </div>
+        </div>
+    </header>
+    <section class="hero">
+        <div class="hero__board board {{ theme.scope('hero') }}">
+            {% include "home-hero.html" %}
+        </div>
+    </section>
+    <main class="page-shell">
+        <dl class="topics">
+            {% for topic in topics %}
+            <div class="topic">
+                <dt class="flex items-baseline justify-between gap-4">
+                    <span class="text-[1.05rem] font-semibold">{{ topic.name }}</span>
+                    <span class="text-app-text-muted dark:text-app-dark-text-muted">{{ ngettext('%(num)s problem', '%(num)s problems', topic.count) }}</span>
+                </dt>
+                <dd class="cells mt-2">
+                    {% for problem in topic.problems[:9] %}
+                    <span class="cell {% if loop.index % 4 == 0 %}cell-try{% elif loop.index < 7 %}cell-ac{% endif %}">{{ problem.points|floatformat }}</span>
+                    {% endfor %}
+                </dd>
+            </div>
+            {% endfor %}
+        </dl>
+    </main>
+</body>
+</html>

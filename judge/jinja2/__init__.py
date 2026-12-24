@@ -21,6 +21,7 @@ from judge.jinja2 import (
     social,
     spaceless,
     submission,
+    theme,
     timedelta,
 )
 from judge.user_translations import gettext

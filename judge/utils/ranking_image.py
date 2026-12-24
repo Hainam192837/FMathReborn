@@ -1,4 +1,4 @@
-"""Draws a page of a contest scoreboard as a picture to share, in the look of the site's dark board."""
+"""Draws a page of a contest scoreboard as a picture to share, in the colours of the site's theme."""
 
 import os
 import unicodedata
@@ -7,19 +7,6 @@ from functools import lru_cache
 from django.conf import settings
 from django.utils.translation import gettext as _
 from PIL import Image, ImageDraw, ImageFont
-
-BOARD = "#17352b"
-GRID = "#1c3c31"
-LINE = "#2f5647"
-LINE_STRONG = "#437161"
-TEXT = "#f1f5ec"
-TEXT_SECONDARY = "#c9d7cc"
-TEXT_MUTED = "#a3b9ab"
-TEXT_ON_FILL = "#12291f"
-YELLOW = "#f2cf63"
-GREEN = "#7ce0a4"
-ORANGE = "#ffb969"
-RED = "#ff9d90"
 
 MARGIN = 88
 GRID_STEP = 72
@@ -121,39 +108,41 @@ class Type:
         return [self.fit(line, max_width) for line in lines]
 
 
-def draw_scoreboard(title, subtitle, panels, problem_labels, footer, page_label=""):
+def draw_scoreboard(title, subtitle, panels, problem_labels, footer, colors, page_label=""):
     """
     ``panels`` is a list of row lists. A row is a dict with ``rank``, ``name``, ``username`` (empty when it would only
     repeat the name), ``score``, ``time``, ``cells`` (one ``(state, points)`` or None per problem) and ``disqualified``.
+    ``colors`` is the BoardPalette of a theme.
     """
     wide = len(panels) > 1
     problem_labels = problem_labels if not wide and len(problem_labels) <= MAX_PROBLEM_COLUMNS else []
     table_width = NAME_LEFT + NAME_WIDTH + 28 + len(problem_labels) * CELL_WIDTH + SCORE_WIDTH + TIME_WIDTH
     canvas_width = 2200 if wide else max(1600, table_width + 2 * MARGIN)
 
-    title_type = Type(88 if len(title) <= 40 else 68, 800, 115)
+    title_type = Type(88 if len(title) <= 40 else 68, 800, colors.title_width)
     title_lines = title_type.wrap(title, canvas_width - 2 * MARGIN - 300, 2)
     title_leading = round(title_type.size * 1.12)
     table_top = MARGIN + title_type.size + title_leading * (len(title_lines) - 1) + 60 + 96
     row_count = max(max((len(rows) for rows in panels), default=0), 1)
     height = table_top + 52 + row_count * ROW_HEIGHT + 64 + MARGIN
 
-    image = Image.new("RGB", (canvas_width, height), BOARD)
+    image = Image.new("RGB", (canvas_width, height), colors.background)
     draw = ImageDraw.Draw(image)
-    for x in range(GRID_STEP, canvas_width, GRID_STEP):
-        draw.line((x, 0, x, height), fill=GRID)
-    for y in range(GRID_STEP, height, GRID_STEP):
-        draw.line((0, y, canvas_width, y), fill=GRID)
+    if colors.grid:
+        for x in range(GRID_STEP, canvas_width, GRID_STEP):
+            draw.line((x, 0, x, height), fill=colors.grid)
+        for y in range(GRID_STEP, height, GRID_STEP):
+            draw.line((0, y, canvas_width, y), fill=colors.grid)
 
     baseline = MARGIN + round(title_type.size * 0.78)
     for line in title_lines:
-        title_type.draw(draw, MARGIN, baseline, line, TEXT)
+        title_type.draw(draw, MARGIN, baseline, line, colors.text)
         baseline += title_leading
-    Type(34, 500).draw(draw, MARGIN, baseline - title_leading + 60, subtitle, TEXT_SECONDARY)
+    Type(34, 500).draw(draw, MARGIN, baseline - title_leading + 60, subtitle, colors.text_secondary)
 
-    brand = Type(40, 800, 115)
+    brand = Type(40, 800, colors.title_width)
     brand_x = canvas_width - MARGIN - brand.measure(settings.SITE_NAME)
-    brand.draw(draw, brand_x, MARGIN + 46, settings.SITE_NAME, TEXT)
+    brand.draw(draw, brand_x, MARGIN + 46, settings.SITE_NAME, colors.text)
     logo_path = os.path.join(settings.RESOURCES, "icons", "logo-mark.webp")
     if os.path.exists(logo_path):
         logo = Image.open(logo_path).convert("RGBA")
@@ -164,15 +153,15 @@ def draw_scoreboard(title, subtitle, panels, problem_labels, footer, page_label=
     panel_width = (canvas_width - 2 * MARGIN - gap * (len(panels) - 1)) // max(len(panels), 1)
     for index, rows in enumerate(panels):
         left = MARGIN + index * (panel_width + gap)
-        _draw_panel(draw, left, table_top, left + panel_width, rows, problem_labels)
+        _draw_panel(draw, left, table_top, left + panel_width, rows, problem_labels, colors)
 
     small = Type(28, 500)
-    small.draw(draw, MARGIN, height - MARGIN + 20, footer, TEXT_MUTED)
-    small.draw(draw, canvas_width - MARGIN, height - MARGIN + 20, page_label, TEXT_MUTED, "right")
+    small.draw(draw, MARGIN, height - MARGIN + 20, footer, colors.text_muted)
+    small.draw(draw, canvas_width - MARGIN, height - MARGIN + 20, page_label, colors.text_muted, "right")
     return image
 
 
-def _draw_panel(draw, left, top, right, rows, problem_labels):
+def _draw_panel(draw, left, top, right, rows, problem_labels, colors):
     head = Type(26, 600)
     name_type, username_type = Type(38, 700, 105), Type(25, 500)
     rank_type, score_type, time_type = Type(34, 700), Type(40, 800), Type(30, 500)
@@ -185,13 +174,13 @@ def _draw_panel(draw, left, top, right, rows, problem_labels):
     name_width = (cells_left if problem_labels else score_right - 130) - name_left - 28
 
     head_line = top + 14
-    head.draw(draw, left, head_line - 22, _("Place"), TEXT_MUTED)
-    head.draw(draw, name_left, head_line - 22, _("Contestant"), TEXT_MUTED)
+    head.draw(draw, left, head_line - 22, _("Place"), colors.text_muted)
+    head.draw(draw, name_left, head_line - 22, _("Contestant"), colors.text_muted)
     for column, label in enumerate(problem_labels):
-        head.draw(draw, cells_left + (column + 0.5) * CELL_WIDTH, head_line - 22, label, TEXT_MUTED, "center")
-    head.draw(draw, score_right, head_line - 22, _("Score"), TEXT_MUTED, "right")
-    head.draw(draw, time_right, head_line - 22, _("Time"), TEXT_MUTED, "right")
-    draw.line((left, head_line, right, head_line), fill=LINE_STRONG, width=2)
+        head.draw(draw, cells_left + (column + 0.5) * CELL_WIDTH, head_line - 22, label, colors.text_muted, "center")
+    head.draw(draw, score_right, head_line - 22, _("Score"), colors.text_muted, "right")
+    head.draw(draw, time_right, head_line - 22, _("Time"), colors.text_muted, "right")
+    draw.line((left, head_line, right, head_line), fill=colors.line_strong, width=2)
 
     for index, row in enumerate(rows):
         y = head_line + index * ROW_HEIGHT
@@ -200,33 +189,34 @@ def _draw_panel(draw, left, top, right, rows, problem_labels):
 
         box = (left, middle - 28, left + 64, middle + 28)
         medal = not muted and str(row["rank"]) in ("1", "2", "3")
-        fill, outline = (YELLOW, YELLOW) if medal else (BOARD, LINE_STRONG)
+        fill, outline = (colors.medal, colors.medal) if medal else (colors.background, colors.line_strong)
         draw.rounded_rectangle(box, 10, fill=fill, outline=outline, width=2)
-        rank_type.draw(draw, left + 32, middle + 12, row["rank"], TEXT_ON_FILL if medal else TEXT, "center")
+        rank_type.draw(draw, left + 32, middle + 12, row["rank"], colors.on_medal if medal else colors.text, "center")
 
         name = name_type.fit(row["name"], name_width)
         if row["username"]:
-            name_type.draw(draw, name_left, middle, name, TEXT_MUTED if muted else TEXT)
-            username_type.draw(draw, name_left, middle + 29, username_type.fit(row["username"], name_width), TEXT_MUTED)
+            name_type.draw(draw, name_left, middle, name, colors.text_muted if muted else colors.text)
+            username = username_type.fit(row["username"], name_width)
+            username_type.draw(draw, name_left, middle + 29, username, colors.text_muted)
         else:
-            name_type.draw(draw, name_left, middle + 13, name, TEXT_MUTED if muted else TEXT)
+            name_type.draw(draw, name_left, middle + 13, name, colors.text_muted if muted else colors.text)
 
         if muted:
-            head.draw(draw, time_right, middle + 9, _("Disqualified"), RED, "right")
+            head.draw(draw, time_right, middle + 9, _("Disqualified"), colors.danger, "right")
         else:
             for column, cell in enumerate(row["cells"][: len(problem_labels)]):
                 if cell:
-                    _draw_cell(draw, cells_left + (column + 0.5) * CELL_WIDTH, middle, *cell)
-            score_type.draw(draw, score_right, middle + 14, row["score"], TEXT, "right")
-            time_type.draw(draw, time_right, middle + 11, row["time"], TEXT_SECONDARY, "right")
-        draw.line((left, y + ROW_HEIGHT, right, y + ROW_HEIGHT), fill=LINE)
+                    _draw_cell(draw, cells_left + (column + 0.5) * CELL_WIDTH, middle, *cell, colors)
+            score_type.draw(draw, score_right, middle + 14, row["score"], colors.text, "right")
+            time_type.draw(draw, time_right, middle + 11, row["time"], colors.text_secondary, "right")
+        draw.line((left, y + ROW_HEIGHT, right, y + ROW_HEIGHT), fill=colors.line)
 
 
-def _draw_cell(draw, center, middle, state, points):
+def _draw_cell(draw, center, middle, state, points, colors):
     box = (center - CELL_WIDTH / 2 + 5, middle - CELL_HEIGHT / 2, center + CELL_WIDTH / 2 - 5, middle + CELL_HEIGHT / 2)
-    colors = {"full-score": GREEN, "partial-score": ORANGE, "failed-score": RED}
-    color = colors.get(state.replace("pretest-", ""), LINE_STRONG)
-    filled = color == GREEN
-    draw.rounded_rectangle(box, 10, fill=color if filled else BOARD, outline=color, width=2)
+    states = {"full-score": colors.success, "partial-score": colors.warning, "failed-score": colors.danger}
+    color = states.get(state.replace("pretest-", ""), colors.line_strong)
+    filled = color == colors.success
+    draw.rounded_rectangle(box, 10, fill=color if filled else colors.background, outline=color, width=2)
     style = Type(28 if len(points) <= 3 else 22, 700)
-    style.draw(draw, center, middle + 10, points, TEXT_ON_FILL if filled else color, "center")
+    style.draw(draw, center, middle + 10, points, colors.on_success if filled else color, "center")

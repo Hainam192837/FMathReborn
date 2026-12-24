@@ -38,7 +38,7 @@
     <h2 class="verdict">{{ _('Judging was stopped') }}</h2>
     <p class="mt-2 text-app-text-secondary dark:text-app-dark-text-secondary">{{ _('This submission has no result. Submit again to get one.') }}</p>
 {% else %}
-    <section aria-live="polite"{% if grading %} data-grading{% endif %}>
+    <section class="verdict-card" aria-live="polite"{% if grading %} data-grading{% endif %}>
         <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
             <div>
                 {% if submission.status == 'QU' %}

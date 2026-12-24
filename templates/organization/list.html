@@ -9,7 +9,7 @@
 {% endblock %}
 
 {% macro org_row(org) %}
-    <li class="org-row flex items-baseline justify-between gap-6 border-b border-app-border py-3.5 dark:border-app-dark-border">
+    <li class="org-row flex items-baseline justify-between gap-6 py-3.5">
         <a href="{{ org.get_absolute_url() }}" class="text-lg font-semibold hover:text-app-accent dark:hover:text-app-dark-accent">{{ org.name }}</a>
         <span class="shrink-0 text-app-text-secondary dark:text-app-dark-text-secondary">
             {%- trans trimmed count=org.member_count %}{{ count }} member{% pluralize count %}{{ count }} members{% endtrans -%}
@@ -22,7 +22,7 @@
     {% if my_org %}
     <section id="my-org-section">
         <h2 class="section-heading">{{ _('My organizations') }}</h2>
-        <ul class="mt-1">{% for org in my_org %}{{ org_row(org) }}{% endfor %}</ul>
+        <ul class="list list--open">{% for org in my_org %}{{ org_row(org) }}{% endfor %}</ul>
     </section>
     {% endif %}
 
@@ -34,7 +34,7 @@
             {% endif %}
         </div>
         {% if organizations %}
-            <ul id="orgList" class="mt-1">{% for org in organizations %}{{ org_row(org) }}{% endfor %}</ul>
+            <ul id="orgList" class="list list--open">{% for org in organizations %}{{ org_row(org) }}{% endfor %}</ul>
             <p id="orgNone" class="mt-4 text-app-text-secondary dark:text-app-dark-text-secondary" hidden>{{ _('No organization has that name.') }}</p>
         {% else %}
             <p class="mt-2 text-app-text-secondary dark:text-app-dark-text-secondary">{{ _('There are no organizations yet. A site admin can create one for a school, a class or a club.') }}</p>

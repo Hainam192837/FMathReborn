@@ -1,0 +1,438 @@
+/*
+  Khung chung của các theme mới: danh sách, bảng và bộ lọc nằm trong thẻ, tab thành thanh chọn,
+  chữ tiêu đề lớn hơn. Tệp của từng theme chỉ cần khai báo các biến dưới đây rồi vẽ phần riêng.
+
+    --app-card, --app-card-line, --app-card-shadow, --app-card-radius   thẻ
+    --app-btn-radius                                                     nút
+    --app-seg, --app-seg-on, --app-seg-ink, --app-seg-radius             thanh tab
+    --app-cell-radius(-lg, -xl)                                          ô test
+*/
+.modern {
+  --app-card: var(--app-panel);
+  --app-card-line: 1px solid var(--app-border);
+  --app-card-shadow: none;
+  --app-card-radius: var(--radius-2xl);
+  --app-card-pad: 1.25rem;
+  --app-btn-radius: var(--radius-xl);
+  --app-seg: var(--app-panel-strong);
+  --app-seg-on: var(--app-panel);
+  --app-seg-ink: var(--app-text);
+  --app-seg-radius: var(--radius-xl);
+  --app-cell-radius: var(--radius-md);
+  --app-cell-radius-lg: var(--radius-xl);
+  --app-cell-radius-xl: var(--radius-2xl);
+
+  --color-newbie: var(--color-app-text-muted);
+
+  --code-text: var(--color-app-text);
+  --code-comment: var(--color-app-text-muted);
+  --code-keyword: #7429c9;
+  --code-string: #0a7040;
+  --code-number: #9a4600;
+  --code-function: #1553cc;
+  --code-type: #a01c78;
+  --code-error: var(--color-app-danger);
+  --code-added: var(--color-app-success-soft);
+  --code-removed: var(--color-app-danger-soft);
+
+  --ramp-hi: #ffffff;
+  --ramp-lo: var(--color-app-text);
+  --ramp-accent: var(--color-app-accent);
+  --ramp-success: var(--color-app-success);
+  --ramp-warning: var(--color-app-warning);
+  --ramp-danger: var(--color-app-danger);
+}
+
+.modern.dark,
+.modern .dark {
+  /* Khối tối nằm trong trang sáng phải tính lại các biến lấy từ --app-* */
+  --app-card: var(--app-panel);
+  --app-card-line: 1px solid var(--app-border);
+  --app-seg: var(--app-panel-strong);
+  --app-seg-on: var(--app-panel);
+  --app-seg-ink: var(--app-text);
+  /* Dấu tích mặc định màu trắng, không thấy trên nền nhấn sáng của chế độ tối */
+  --app-check: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='black' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+
+  --color-newbie: var(--color-app-dark-text-muted);
+
+  --code-text: var(--color-app-dark-text);
+  --code-comment: var(--color-app-dark-text-muted);
+  --code-keyword: #cfa8ff;
+  --code-string: #84e2ac;
+  --code-number: #ffbd78;
+  --code-function: #93beff;
+  --code-type: #ffa6d6;
+  --code-error: var(--color-app-dark-danger);
+  --code-added: var(--color-app-dark-success-soft);
+  --code-removed: var(--color-app-dark-danger-soft);
+
+  --ramp-hi: var(--color-app-dark-text);
+  --ramp-lo: var(--color-app-dark-bg);
+  --ramp-accent: var(--color-app-dark-accent);
+  --ramp-success: var(--color-app-dark-success);
+  --ramp-warning: var(--color-app-dark-warning);
+  --ramp-danger: var(--color-app-dark-danger);
+}
+
+/* Các trang dùng thẳng slate/blue/emerald... của Tailwind cũng theo màu của theme */
+.modern,
+.modern .dark {
+  --color-slate-50: color-mix(in oklab, var(--ramp-lo) 3%, var(--ramp-hi));
+  --color-slate-100: color-mix(in oklab, var(--ramp-lo) 7%, var(--ramp-hi));
+  --color-slate-200: color-mix(in oklab, var(--ramp-lo) 14%, var(--ramp-hi));
+  --color-slate-300: color-mix(in oklab, var(--ramp-lo) 24%, var(--ramp-hi));
+  --color-slate-400: color-mix(in oklab, var(--ramp-lo) 42%, var(--ramp-hi));
+  --color-slate-500: color-mix(in oklab, var(--ramp-lo) 57%, var(--ramp-hi));
+  --color-slate-600: color-mix(in oklab, var(--ramp-lo) 69%, var(--ramp-hi));
+  --color-slate-700: color-mix(in oklab, var(--ramp-lo) 79%, var(--ramp-hi));
+  --color-slate-800: color-mix(in oklab, var(--ramp-lo) 88%, var(--ramp-hi));
+  --color-slate-900: color-mix(in oklab, var(--ramp-lo) 94%, var(--ramp-hi));
+  --color-slate-950: color-mix(in oklab, var(--ramp-lo) 100%, var(--ramp-hi));
+  --color-blue-50: color-mix(in oklab, var(--ramp-accent) 8%, var(--ramp-hi));
+  --color-blue-100: color-mix(in oklab, var(--ramp-accent) 16%, var(--ramp-hi));
+  --color-blue-200: color-mix(in oklab, var(--ramp-accent) 32%, var(--ramp-hi));
+  --color-blue-300: color-mix(in oklab, var(--ramp-accent) 52%, var(--ramp-hi));
+  --color-blue-400: color-mix(in oklab, var(--ramp-accent) 76%, var(--ramp-hi));
+  --color-blue-500: var(--ramp-accent);
+  --color-blue-600: color-mix(in oklab, var(--ramp-accent) 86%, var(--ramp-lo));
+  --color-blue-700: color-mix(in oklab, var(--ramp-accent) 70%, var(--ramp-lo));
+  --color-blue-800: color-mix(in oklab, var(--ramp-accent) 52%, var(--ramp-lo));
+  --color-blue-900: color-mix(in oklab, var(--ramp-accent) 36%, var(--ramp-lo));
+  --color-blue-950: color-mix(in oklab, var(--ramp-accent) 24%, var(--ramp-lo));
+  --color-emerald-50: color-mix(in oklab, var(--ramp-success) 8%, var(--ramp-hi));
+  --color-emerald-100: color-mix(in oklab, var(--ramp-success) 16%, var(--ramp-hi));
+  --color-emerald-200: color-mix(in oklab, var(--ramp-success) 32%, var(--ramp-hi));
+  --color-emerald-300: color-mix(in oklab, var(--ramp-success) 52%, var(--ramp-hi));
+  --color-emerald-400: color-mix(in oklab, var(--ramp-success) 76%, var(--ramp-hi));
+  --color-emerald-500: var(--ramp-success);
+  --color-emerald-600: color-mix(in oklab, var(--ramp-success) 86%, var(--ramp-lo));
+  --color-emerald-700: color-mix(in oklab, var(--ramp-success) 70%, var(--ramp-lo));
+  --color-emerald-800: color-mix(in oklab, var(--ramp-success) 52%, var(--ramp-lo));
+  --color-emerald-900: color-mix(in oklab, var(--ramp-success) 36%, var(--ramp-lo));
+  --color-emerald-950: color-mix(in oklab, var(--ramp-success) 24%, var(--ramp-lo));
+  --color-amber-50: color-mix(in oklab, var(--ramp-warning) 8%, var(--ramp-hi));
+  --color-amber-100: color-mix(in oklab, var(--ramp-warning) 16%, var(--ramp-hi));
+  --color-amber-200: color-mix(in oklab, var(--ramp-warning) 32%, var(--ramp-hi));
+  --color-amber-300: color-mix(in oklab, var(--ramp-warning) 52%, var(--ramp-hi));
+  --color-amber-400: color-mix(in oklab, var(--ramp-warning) 76%, var(--ramp-hi));
+  --color-amber-500: var(--ramp-warning);
+  --color-amber-600: color-mix(in oklab, var(--ramp-warning) 86%, var(--ramp-lo));
+  --color-amber-700: color-mix(in oklab, var(--ramp-warning) 70%, var(--ramp-lo));
+  --color-amber-800: color-mix(in oklab, var(--ramp-warning) 52%, var(--ramp-lo));
+  --color-amber-900: color-mix(in oklab, var(--ramp-warning) 36%, var(--ramp-lo));
+  --color-amber-950: color-mix(in oklab, var(--ramp-warning) 24%, var(--ramp-lo));
+  --color-red-50: color-mix(in oklab, var(--ramp-danger) 8%, var(--ramp-hi));
+  --color-red-100: color-mix(in oklab, var(--ramp-danger) 16%, var(--ramp-hi));
+  --color-red-200: color-mix(in oklab, var(--ramp-danger) 32%, var(--ramp-hi));
+  --color-red-300: color-mix(in oklab, var(--ramp-danger) 52%, var(--ramp-hi));
+  --color-red-400: color-mix(in oklab, var(--ramp-danger) 76%, var(--ramp-hi));
+  --color-red-500: var(--ramp-danger);
+  --color-red-600: color-mix(in oklab, var(--ramp-danger) 86%, var(--ramp-lo));
+  --color-red-700: color-mix(in oklab, var(--ramp-danger) 70%, var(--ramp-lo));
+  --color-red-800: color-mix(in oklab, var(--ramp-danger) 52%, var(--ramp-lo));
+  --color-red-900: color-mix(in oklab, var(--ramp-danger) 36%, var(--ramp-lo));
+  --color-red-950: color-mix(in oklab, var(--ramp-danger) 24%, var(--ramp-lo));
+}
+
+@layer components {
+  /* ---------- Khung trang ---------- */
+  .modern .board {
+    background-image: none;
+  }
+
+  .modern .page-shell {
+    @apply pt-9 pb-24 lg:pt-12;
+  }
+
+  .modern .page-main {
+    @apply gap-8;
+  }
+
+  .modern .page-title,
+  .modern .verdict {
+    font-size: clamp(1.85rem, 1.35rem + 1.9vw, 2.85rem);
+    letter-spacing: -0.03em;
+    line-height: 1.14;
+  }
+
+  .modern .section-heading {
+    font-size: 1.5rem;
+    letter-spacing: -0.022em;
+  }
+
+  /* ---------- Thẻ ---------- */
+  .modern :is(.panel, .panel-elevated, .filter-panel, .side-card, .list, .topic, .post, .contest-row, .test-table, .rank-table-wrap, .verdict-card) {
+    background: var(--app-card);
+    border: var(--app-card-line);
+    border-radius: var(--app-card-radius);
+    box-shadow: var(--app-card-shadow);
+  }
+
+  .modern .filter-panel,
+  .modern .side-card {
+    padding: var(--app-card-pad);
+  }
+
+  .modern .side-card li:first-child {
+    border-top: 0;
+  }
+
+  .modern .list {
+    overflow: hidden;
+    @apply mt-4;
+  }
+
+  .modern .list > li {
+    padding-inline: var(--app-card-pad);
+  }
+
+  .modern .list > li:last-child {
+    border-bottom: 0;
+  }
+
+  .modern .list > li:hover {
+    background: var(--app-table-hover);
+  }
+
+  .modern .list__link {
+    margin-inline: calc(var(--app-card-pad) * -1);
+    padding-inline: var(--app-card-pad);
+  }
+
+  .modern .list--two {
+    column-gap: 0;
+    column-rule: 1px solid var(--app-border);
+  }
+
+  .modern .topics {
+    @apply mt-5 gap-4 lg:grid-cols-2 xl:grid-cols-3;
+  }
+
+  .modern .topic {
+    padding: 1.05rem var(--app-card-pad) 1.3rem;
+  }
+
+  .modern .topic .cells {
+    @apply mt-3;
+  }
+
+  .modern .post,
+  .modern .post:first-child {
+    border-top: var(--app-card-line);
+    @apply mb-5 p-6 sm:p-8;
+  }
+
+  /* ---------- Bảng số liệu thành thẻ ---------- */
+  .modern .table-base {
+    background: var(--app-card);
+    border: var(--app-card-line);
+    border-collapse: separate;
+    border-radius: var(--app-card-radius);
+    border-spacing: 0;
+    box-shadow: var(--app-card-shadow);
+    overflow: hidden;
+  }
+
+  .modern .table-base thead th {
+    background: var(--app-table-head, transparent);
+    border-bottom: 1px solid var(--app-border);
+    @apply py-3;
+  }
+
+  .modern .table-base tbody tr {
+    border: 0;
+  }
+
+  .modern .table-base tbody td,
+  .modern .table-base tbody th {
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  .modern .table-base tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  /* Các trang bỏ lề hai bên cho bảng phẳng, trong thẻ thì phải có lại */
+  .modern .table-base :is(th, td):is(:first-child, [class*='pl-0!'], [class*='px-0!']) {
+    padding-left: var(--app-card-pad) !important;
+  }
+
+  .modern .table-base :is(th, td):is(:last-child, [class*='pr-0!'], [class*='px-0!']) {
+    padding-right: var(--app-card-pad) !important;
+  }
+
+  .modern .rank-table :is(th, td) {
+    background: var(--app-panel-solid, var(--app-panel));
+  }
+
+  .modern .rank-table tbody tr:hover > td {
+    background: var(--app-row-hover, var(--app-table-hover));
+  }
+
+  .modern .rank-table .rank-table__rank {
+    @apply px-4;
+  }
+
+  .modern .rank-table tbody tr:last-child > td {
+    border-bottom: 0;
+  }
+
+  /* ---------- Tab ---------- */
+  .modern .tab-strip {
+    border-bottom: 0;
+    @apply mt-5;
+  }
+
+  .modern .tab-strip > ul {
+    background: var(--app-seg);
+    border-radius: var(--app-seg-radius);
+    width: fit-content;
+    @apply gap-1 p-1;
+  }
+
+  .modern :is(.tab-link, .inactive_tab, .active_tab) {
+    border: 0;
+    border-radius: calc(var(--app-seg-radius) - 0.25rem);
+    @apply px-4 py-2;
+  }
+
+  .modern :is(.tab-link-active, .active_tab) {
+    background: var(--app-seg-on);
+    color: var(--app-seg-ink);
+    font-weight: 600;
+  }
+
+  /* ---------- Nút và ô nhập ---------- */
+  .modern :is(.btn-primary, .btn-secondary, .btn-ghost, .btn-danger, .btn-default, .btn-purple-red, .btn-light-red) {
+    border-radius: var(--app-btn-radius);
+    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    @apply min-h-11 px-5;
+  }
+
+  .modern :is(.input-base, .select-base) {
+    @apply min-h-11 px-3.5;
+  }
+
+  .modern .page-num {
+    border-radius: var(--app-btn-radius);
+  }
+
+  .modern :is(.checkbox-base, input[type='checkbox']) {
+    border-radius: 5px;
+  }
+
+  /* ---------- Ô test ---------- */
+  .modern .cells {
+    @apply gap-1.5;
+  }
+
+  .modern .cell {
+    @apply h-8 min-w-8 text-[0.85rem];
+  }
+
+  .modern .cell-lg {
+    @apply h-11 min-w-11 text-[1rem];
+  }
+
+  .modern a.cell {
+    transition: transform 0.15s ease;
+  }
+
+  .modern .judge-demo__cells {
+    gap: 7px;
+  }
+
+  .modern .judge-demo__switch span {
+    border-radius: var(--app-btn-radius);
+    @apply px-4;
+  }
+
+  .modern .status-badge {
+    border-radius: var(--app-badge-radius, var(--radius-md));
+    @apply px-2.5 py-1;
+  }
+
+  .modern .side-card > :first-child {
+    @apply flex-wrap gap-y-0;
+  }
+
+  .modern .result-bar {
+    grid-template-columns: var(--app-result-name, 9.25rem) minmax(0, 1fr) auto;
+  }
+
+  /* ---------- Trang kết quả ---------- */
+  .modern .verdict-card {
+    @apply p-6 sm:p-8;
+  }
+
+  .modern .test-table {
+    max-width: none;
+    overflow: hidden;
+    padding-inline: var(--app-card-pad);
+  }
+
+  .modern .test-table > :last-child,
+  .modern .test-table > :last-child > .test-row {
+    border-bottom: 0;
+  }
+
+  .modern .test-row--batch {
+    margin-inline: calc(var(--app-card-pad) * -1);
+    padding-inline: var(--app-card-pad);
+  }
+
+  /* ---------- Cuộc thi ---------- */
+  .modern .contest-rows {
+    @apply mt-4 grid gap-3;
+  }
+
+  .modern .contest-rows > .contest-row {
+    border-bottom: var(--app-card-line);
+    @apply mt-0 px-6 py-5;
+  }
+
+  .modern .contest-rows > .contest-row--live {
+    border-color: var(--app-accent);
+  }
+
+  /* ---------- Bục xếp hạng ---------- */
+  .modern .podium__step {
+    background: var(--app-card);
+    border: var(--app-card-line);
+    border-bottom: 0;
+    border-radius: var(--app-card-radius) var(--app-card-radius) 0 0;
+    font-weight: 800;
+  }
+
+  .modern .podium__place--1 .podium__step {
+    background: var(--app-accent);
+    border-color: var(--app-accent);
+    color: var(--app-on-accent);
+  }
+
+  /* ---------- Khung trang tài khoản ---------- */
+  .modern .auth__board {
+    border-radius: var(--radius-4xl);
+  }
+
+  .modern .auth__cells {
+    max-width: none;
+    @apply gap-2.5;
+  }
+
+  .modern .auth__cells .cell {
+    aspect-ratio: 1.22;
+    @apply text-[1.6rem];
+  }
+
+  @media (min-width: 1024px) {
+    .modern .hero__inner {
+      row-gap: 2rem;
+    }
+
+    .modern .hero__inner--member {
+      row-gap: 0;
+    }
+  }
+}

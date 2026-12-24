@@ -1,0 +1,34 @@
+{# Lời chào khách ở trang chủ. Trang mẫu của từng theme (theme-sample.html) cũng dùng phần này #}
+<div class="hero__inner">
+    <h1 class="display hero__title">{{ _('Submit. See exactly which test breaks.') }}</h1>
+    <div class="hero__lead">
+        <p class="hero__text">{{ _('FMATH is where secondary school and university students train for programming contests. Statements in Vietnamese, judged in C++, Python, Pascal and Java.') }}</p>
+        <div class="hero__actions">
+            <a href="{{ url('problem_list') }}" class="btn-primary">{{ _('See all %(count)s problems', count=problem_count()) }}</a>
+            <a href="{{ url('contest_list') }}" class="btn-secondary">{{ _('Contests') }}</a>
+        </div>
+    </div>
+
+    {# Chạy thử bài Giai thừa: để int thì tràn số từ n = 13, đổi sang long long thì đúng hết #}
+    <div class="judge-demo hero__demo" id="judge-demo" data-state="int">
+        <div class="judge-demo__code">
+            <fieldset class="judge-demo__switch">
+                <legend class="sr-only">{{ _('Type of the result variable') }}</legend>
+                <label><input type="radio" name="demo_type" value="int" checked><span>int</span></label>
+                <label><input type="radio" name="demo_type" value="long long"><span>long long</span></label>
+            </fieldset>
+            <code>r = 1;</code>
+            <code>for (int i = 2; i &lt;= n; i++) r *= i;</code>
+        </div>
+        <ol class="judge-demo__cells" aria-label="{{ _('Result for n from 1 to 20') }}">
+            {% for n in range(1, 21) %}
+            <li class="cell {% if n < 13 %}cell-ac{% else %}cell-wa{% endif %}">{{ n }}</li>
+            {% endfor %}
+        </ol>
+        <div class="judge-demo__result" aria-live="polite">
+            <p class="judge-demo__score"><strong data-demo-score>12/20</strong> {{ _('tests passed') }}</p>
+            <p class="judge-demo__note" data-demo-note="int">{{ _('Wrong from n = 13. 13! is 6,227,020,800, and an int only holds up to 2,147,483,647. Try long long.') }}</p>
+            <p class="judge-demo__note" data-demo-note="long long" hidden>{{ _('All correct: a long long is big enough for 20!.') }} <a class="text-link" href="{{ url('problem_detail', 'giaithua12') }}">{{ _('Submit this one yourself') }}</a></p>
+        </div>
+    </div>
+</div>

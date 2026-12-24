@@ -96,7 +96,7 @@
         <aside class="flex flex-col gap-8 lg:order-2">
             {% include "problem/search-form.html" %}
             {% if hot_problems %}
-                <section class="hidden lg:block">
+                <section class="side-card hidden lg:block">
                     <h2 class="font-semibold">{{ _('Hot problems') }}</h2>
                     <ul class="mt-2">{% for problem in hot_problems %}
                         <li class="border-t border-app-border dark:border-app-dark-border">

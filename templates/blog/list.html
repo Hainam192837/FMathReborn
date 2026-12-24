@@ -16,7 +16,7 @@
     {% block before_posts %}{% endblock %}
     <div class="max-w-4xl">
         {% for post in posts %}
-            <article class="border-t border-app-border py-9 first:border-t-0 first:pt-2 dark:border-app-dark-border">
+            <article class="post">
                 <h2 class="page-title text-2xl!"><a class="hover:text-app-accent dark:hover:text-app-dark-accent" href="{{ url('blog_post', post.id, post.slug) }}">{{ post.title }}</a></h2>
                 <p class="mt-1.5 text-app-text-secondary dark:text-app-dark-text-secondary">
                     {% if post.sticky %}<span class="status-badge status-badge-info mr-1.5">{{ _('Pinned') }}</span>{% endif %}

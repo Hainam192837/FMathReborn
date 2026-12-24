@@ -1,0 +1,11 @@
+/*
+  Mỗi theme là một tệp, chọn bằng <html data-theme="…"> (danh sách ở judge/themes.py).
+  "Bảng phấn" (chalkboard) là phần gốc trong main.css. Các theme mới có thêm class "modern"
+  và dùng chung khung ở modern.css, sau đó tệp riêng của từng theme đổi màu, phông và hình dạng.
+*/
+@import './modern.css';
+@import './mono.css';
+@import './cobalt.css';
+@import './glass.css';
+@import './pop.css';
+@import './finish.css';

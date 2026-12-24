@@ -62,7 +62,7 @@
 
     <section class="lg:sticky lg:top-20" aria-labelledby="ranks">
         <h2 id="ranks" class="section-heading">Hạng theo rating</h2>
-        <table class="table-base mt-2 w-full">
+        <table class="table-base mt-2 w-full whitespace-nowrap">
             <thead><tr><th class="pl-0!">Hạng</th><th class="pr-0! text-right!">Điểm rating</th></tr></thead>
             <tbody>
                 {% for class, name, range in ranks|reverse %}

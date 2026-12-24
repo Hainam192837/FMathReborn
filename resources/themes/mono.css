@@ -1,0 +1,161 @@
+/* Đơn sắc: chỉ có đen và trắng. Màu duy nhất trên trang là kết quả chấm. */
+.modern[data-theme='mono'] {
+  --app-stretch: 100%;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 9px;
+  --radius-xl: 10px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-4xl: 24px;
+  --app-btn-radius: 999px;
+  --app-seg-radius: 999px;
+  --app-badge-radius: 999px;
+
+  --color-app-bg: #ffffff;
+  --color-app-bg-muted: #fafafa;
+  --color-app-panel: #ffffff;
+  --color-app-panel-elevated: #f6f6f6;
+  --color-app-panel-strong: #ededed;
+  --color-app-overlay: rgb(0 0 0 / 0.5);
+  --color-app-text: #000000;
+  --color-app-text-secondary: #4a4a4a;
+  --color-app-text-muted: #6a6a6a;
+  --color-app-text-inverse: #ffffff;
+  --color-app-border: #e7e7e7;
+  --color-app-border-strong: #cccccc;
+  --color-app-border-interactive: #000000;
+  --color-app-accent: #000000;
+  --color-app-accent-strong: #3a3a3a;
+  --color-app-accent-soft: #f0f0f0;
+  --color-app-on-accent: #ffffff;
+  --color-app-success: #007a3d;
+  --color-app-success-soft: #dff5e8;
+  --color-app-warning: #a04600;
+  --color-app-warning-soft: #ffedd6;
+  --color-app-danger: #d10f2a;
+  --color-app-danger-soft: #ffe6e8;
+  --color-app-info: #4a4a4a;
+  --color-app-info-soft: #f0f0f0;
+  --color-app-table-hover: #f6f6f6;
+
+  --color-app-dark-bg: #000000;
+  --color-app-dark-bg-muted: #000000;
+  --color-app-dark-panel: #000000;
+  --color-app-dark-panel-elevated: #141414;
+  --color-app-dark-panel-strong: #212121;
+  --color-app-dark-overlay: rgb(0 0 0 / 0.72);
+  --color-app-dark-text: #ffffff;
+  --color-app-dark-text-secondary: #b8b8b8;
+  --color-app-dark-text-muted: #919191;
+  --color-app-dark-text-inverse: #000000;
+  --color-app-dark-border: #292929;
+  --color-app-dark-border-strong: #454545;
+  --color-app-dark-border-interactive: #ffffff;
+  --color-app-dark-accent: #ffffff;
+  --color-app-dark-accent-strong: #d0d0d0;
+  --color-app-dark-accent-soft: #212121;
+  --color-app-dark-on-accent: #000000;
+  --color-app-dark-on-result: #000000;
+  --color-app-dark-success: #35d67f;
+  --color-app-dark-success-soft: rgb(53 214 127 / 0.17);
+  --color-app-dark-warning: #ffb224;
+  --color-app-dark-warning-soft: rgb(255 178 36 / 0.17);
+  --color-app-dark-danger: #ff6b70;
+  --color-app-dark-danger-soft: rgb(255 107 112 / 0.18);
+  --color-app-dark-info: #b8b8b8;
+  --color-app-dark-info-soft: #212121;
+  --color-app-dark-table-hover: #141414;
+
+  --app-seg-on: var(--app-accent);
+  --app-seg-ink: var(--app-on-accent);
+}
+
+@layer components {
+  .modern[data-theme='mono'] {
+    .site-bar {
+      background: color-mix(in srgb, var(--app-bg) 82%, transparent);
+      backdrop-filter: blur(16px) saturate(1.8);
+      border-color: var(--app-border);
+    }
+
+    .site-bar__link {
+      @apply px-3.5;
+    }
+
+    .site-bar__link[aria-current='page'] {
+      font-weight: 650;
+    }
+
+    .site-bar__link[aria-current='page']::after {
+      @apply inset-x-3.5 h-0.5;
+    }
+
+    .display {
+      font-size: clamp(2.75rem, 0.8rem + 7.6vw, 7.6rem);
+      font-weight: 700;
+      letter-spacing: -0.055em;
+      line-height: 1.02;
+    }
+
+    .page-title,
+    .verdict {
+      letter-spacing: -0.042em;
+    }
+
+    .section-heading {
+      letter-spacing: -0.032em;
+    }
+
+    /* Tiêu đề chiếm trọn bề ngang, lời dẫn và nút xếp thành một hàng bên dưới */
+    .hero__board {
+      background: none;
+      border-bottom: 1px solid var(--app-border);
+    }
+
+    .hero__inner:not(.hero__inner--member) {
+      @apply grid-cols-[minmax(0,1fr)] gap-y-8 pt-14 pb-14 lg:pt-20 lg:pb-20;
+    }
+
+    .hero__inner--member .display {
+      font-size: clamp(2.5rem, 1rem + 4.6vw, 5rem);
+    }
+
+    .hero__text {
+      @apply max-w-[58ch] text-[1.2rem];
+    }
+
+    @media (min-width: 1024px) {
+      .hero__lead {
+        @apply flex items-end justify-between gap-16;
+      }
+
+      .hero__actions {
+        @apply mt-0 shrink-0 flex-nowrap;
+      }
+
+      .hero__inner--member .hero__lead {
+        @apply mt-9;
+      }
+    }
+
+    .judge-demo__cells {
+      gap: clamp(4px, 0.6vw, 9px);
+    }
+
+    .site-footer {
+      background: var(--app-bg);
+      border-top: 1px solid var(--app-border);
+    }
+
+    .auth__board {
+      background: #000000;
+    }
+  }
+
+  .modern.dark[data-theme='mono'] .auth__board {
+    border: 1px solid var(--app-border-strong);
+  }
+}

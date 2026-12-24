@@ -9797,3 +9797,87 @@ msgstr "Nếu không đăng nhập được, mở địa chỉ sau trong vòng %
 #, python-format
 msgid "Your %(site)s account is ready"
 msgstr "Tài khoản %(site)s đã sẵn sàng"
+
+msgid "Cobalt"
+msgstr "Xanh điện"
+
+msgid "A big cobalt panel, white cards and a floating menu. Bright and round."
+msgstr "Mảng xanh coban lớn, thẻ trắng, thanh menu nổi. Tươi và bo tròn."
+
+msgid "Mono"
+msgstr "Đơn sắc"
+
+msgid "Pure black and white. The only colour on a page is the result of a submission."
+msgstr "Đen trắng thuần. Chỉ kết quả chấm bài mới có màu."
+
+msgid "Frosted glass"
+msgstr "Kính mờ"
+
+msgid "Translucent cards over a soft sky, round test cells and light letters."
+msgstr "Thẻ trong suốt trên nền chuyển màu nhẹ, ô test tròn, chữ thanh."
+
+msgid "Colour blocks"
+msgstr "Khối màu"
+
+msgid "Thick outlines, hard shadows and loud colours. Playful, good for a younger crowd."
+msgstr "Viền dày, bóng cứng, màu rực. Vui mắt, hợp với học sinh nhỏ tuổi."
+
+msgid "Finish line"
+msgstr "Về đích"
+
+msgid "Asphalt, signal yellow and a chequered flag. Tight, heavy letters for people who race."
+msgstr "Màu nhựa đường, vàng tín hiệu, cờ ca rô. Chữ hẹp và đậm, hợp với dân thi đấu."
+
+msgid "Chalkboard"
+msgstr "Bảng phấn"
+
+msgid "The earlier look: chalk on a green board, or violet ink on squared paper in light mode."
+msgstr "Giao diện trước đây: bảng xanh chữ phấn, chế độ sáng là giấy kẻ ô mực tím."
+
+msgid "Site theme"
+msgstr "Theme của site"
+
+msgid "site theme"
+msgstr "theme của site"
+
+msgid "site themes"
+msgstr "theme của site"
+
+#, python-format
+msgid "Everyone now sees the theme %(theme)s."
+msgstr "Đã kích hoạt theme %(theme)s cho mọi người."
+
+msgid "Every visitor sees the theme in use. Light or dark mode stays each visitor's own choice."
+msgstr "Ai vào site cũng thấy theme đang dùng. Chế độ sáng, tối vẫn do từng người tự chọn."
+
+msgid "Show the samples in"
+msgstr "Xem mẫu ở chế độ"
+
+msgid "In use"
+msgstr "Đang dùng"
+
+msgid "You are trying this one out. Nobody else sees it."
+msgstr "Bạn đang xem thử theme này. Người khác không thấy."
+
+msgid "Activate"
+msgstr "Kích hoạt"
+
+msgid "Stop trying"
+msgstr "Dừng xem thử"
+
+msgid "Try it out"
+msgstr "Xem thử"
+
+msgid "Trying out a theme"
+msgstr "Đang xem thử theme"
+
+#, python-format
+msgid "You are trying out the theme %(theme)s."
+msgstr "Bạn đang xem thử theme %(theme)s."
+
+#, python-format
+msgid "Everyone else still sees %(theme)s."
+msgstr "Người khác vẫn thấy %(theme)s."
+
+msgid "Activate for everyone"
+msgstr "Kích hoạt cho mọi người"

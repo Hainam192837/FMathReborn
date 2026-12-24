@@ -26,6 +26,7 @@ class TmathDashboard(Dashboard):
                     "django.contrib.auth.models.User",
                     "judge.models.profile.Profile",
                     "judge.models.interface.Log",
+                    "judge.models.interface.SiteTheme",
                 ),
             )
         )
@@ -136,6 +137,7 @@ class TmathDashboard(Dashboard):
                     "django.contrib.flatpages.*",
                     "django.contrib.sites.*",
                     "judge.models.interface.NavigationBar",
+                    "judge.models.interface.SiteTheme",
                 ),
             )
         )

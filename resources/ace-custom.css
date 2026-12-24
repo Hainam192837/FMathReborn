@@ -1,7 +1,7 @@
 /* Trình soạn code. Giao diện "github" mặc định được tô lại theo hai mặt viết của site,
    ai tự chọn giao diện khác trong hồ sơ thì vẫn giữ giao diện đó. */
 body .ace_editor {
-  border-radius: 8px;
+  border-radius: var(--radius-xl);
   font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
   /* Giữ nguyên từng ký tự: ++, != và <= không bị nối lại thành ký hiệu khác */
   font-feature-settings: "liga" 0, "calt" 0;
@@ -20,7 +20,8 @@ body .ace-github.ace_editor.ace_focus {
 
 body .ace-github .ace_gutter {
   background: var(--app-panel-elevated);
-  color: var(--app-text-muted);
+  /* Đậm hơn chữ phụ một chút, vì số của dòng đang gõ nằm trên nền có màu */
+  color: color-mix(in srgb, var(--app-text) 35%, var(--app-text-muted));
 }
 
 body .ace-github .ace_cursor {

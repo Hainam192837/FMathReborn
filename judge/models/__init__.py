@@ -16,7 +16,16 @@ from judge.models.contest import (
     SampleContestProblem,
 )
 from judge.models.curriculum import Curriculum, CurriculumContest, PublicProblem
-from judge.models.interface import BlogPost, CourseModel, Log, Metadata, MiscConfig, NavigationBar, validate_regex
+from judge.models.interface import (
+    BlogPost,
+    CourseModel,
+    Log,
+    Metadata,
+    MiscConfig,
+    NavigationBar,
+    SiteTheme,
+    validate_regex,
+)
 from judge.models.problem import (
     LanguageLimit,
     License,
