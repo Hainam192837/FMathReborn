@@ -17,7 +17,7 @@ FMath phát triển từ [TMath](https://github.com/nguyenductoandhv/tmath), cò
 - **Chấm bài:** kết quả từng test hiện ngay khi chấm xong. Ngôn ngữ nộp được tùy máy chấm, có cả C++ Themis.
 - **Cuộc thi:** thể thức ICPC, IOI, AtCoder, ECOO và mấy thể thức riêng, bảng xếp hạng, rating, thi lại sau khi kết thúc, xuất Excel, so bài giống nhau bằng MOSS (cần khóa API).
 - **Cộng đồng:** tổ chức, bài viết, bình luận, yêu cầu hỗ trợ, trang Wiki về thuật toán và C++/Python.
-- **Tài khoản:** ảnh đại diện, đăng nhập hai lớp bằng TOTP hoặc WebAuthn, tạo nhiều tài khoản một lúc từ CSV.
+- **Tài khoản:** ảnh đại diện, biểu đồ rating, tạo nhiều tài khoản một lúc từ CSV.
 - **Quản trị:** trang quản trị tiếng Việt, sáu bộ giao diện để chọn, trình quản lý database, sao lưu mỗi đêm và gửi qua Telegram.
 
 ## Công nghệ
@@ -211,11 +211,12 @@ Test dùng MariaDB/MySQL với tài khoản `root`, mật khẩu `root`. Đừng
 
 | Địa chỉ | Dùng để | Xác thực |
 | --- | --- | --- |
-| `/api/v3/` | ứng dụng, FMath Code | JWT |
-| `/api/v2/` | đọc danh sách và chi tiết | API token tạo ở trang sửa hồ sơ |
-| `/api/` | bản đầu tiên, giữ cho chương trình cũ | API token |
+| `/api/v3/` | FMath Code và các ứng dụng mới | JWT |
+| `/api/app/v2/`, `/api/app/` | ứng dụng thi đời trước | JWT |
+| `/api/v2/` | đọc dữ liệu công khai | không cần, riêng chi tiết bài nộp phải đăng nhập trên web |
+| `/api/` | bản đầu tiên của API đọc dữ liệu | không cần |
 
-API v3 có trang thử tại [/api/v3/docs](https://hnpct.io.vn/api/v3/docs) và tài liệu trong [judge/views/api/v3/README.md](judge/views/api/v3/README.md).
+API v3 có trang thử tại [/api/v3/docs](https://hnpct.io.vn/api/v3/docs) và tài liệu trong [judge/views/api/v3/README.md](judge/views/api/v3/README.md). Tài liệu của `/api/app/v2/` là [api_app_v2.md](judge/views/api/api_app_v2.md); địa chỉ gốc ghi trong đó thiếu phần `/api` ở đầu.
 
 ## FMath Code
 
