@@ -1,8 +1,8 @@
-from django.contrib.auth import authenticate
 from django.http import JsonResponse
 from ninja import Router
 from ninja.errors import HttpError
 
+from judge.views.api.auth import log_in
 from judge.views.api.v3.auth import JWTAuth
 from judge.views.api.v3.permissions import require_authenticated
 from judge.views.api.v3.schemas.auth import (
@@ -20,9 +20,7 @@ router = Router(tags=["auth"])
 
 @router.post("/auth/login", response=TokenPairSchema, auth=None)
 def login(request, payload: LoginRequestSchema):
-    user = authenticate(request, username=payload.username, password=payload.password)
-    if user is None or not user.is_active:
-        raise HttpError(401, "Invalid credentials")
+    user = log_in(request, payload)
     response = JsonResponse(_build_token_response(user))
     response["Cache-Control"] = "no-store, no-cache, must-revalidate, private"
     response["Pragma"] = "no-cache"

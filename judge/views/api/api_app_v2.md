@@ -86,6 +86,8 @@ Response:
 }
 ```
 
+Tài khoản bật đăng nhập hai lớp thì phải gửi thêm `"code"`: mã 6 số trong ứng dụng hoặc một mã dự phòng. Thiếu hoặc sai mã thì API trả về `403`.
+
 Các trường:
 
 - `access_token`: JWT dùng cho API nghiệp vụ

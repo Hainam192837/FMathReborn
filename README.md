@@ -17,7 +17,7 @@ FMath phát triển từ [TMath](https://github.com/nguyenductoandhv/tmath), cò
 - **Chấm bài:** kết quả từng test hiện ngay khi chấm xong. Ngôn ngữ nộp được tùy máy chấm, có cả C++ Themis.
 - **Cuộc thi:** thể thức ICPC, IOI, AtCoder, ECOO và mấy thể thức riêng, bảng xếp hạng, rating, thi lại sau khi kết thúc, xuất Excel, so bài giống nhau bằng MOSS (cần khóa API).
 - **Cộng đồng:** tổ chức, bài viết, bình luận, yêu cầu hỗ trợ, trang Wiki về thuật toán và C++/Python.
-- **Tài khoản:** ảnh đại diện, biểu đồ rating, tạo nhiều tài khoản một lúc từ CSV.
+- **Tài khoản:** ảnh đại diện, biểu đồ rating, đăng nhập hai lớp bằng ứng dụng trên điện thoại, tạo nhiều tài khoản một lúc từ CSV.
 - **Quản trị:** trang quản trị tiếng Việt, sáu bộ giao diện để chọn, trình quản lý database, sao lưu mỗi đêm và gửi qua Telegram.
 
 ## Công nghệ
@@ -257,6 +257,18 @@ sudo systemctl restart fmath-web fmath-ws fmath-celery fmath-bridge
 
 - Đừng thêm `--clear` vào `collectstatic`: trên máy chủ này, vài thư viện chỉ có trong `/var/www/fmath/static`.
 - Khởi động lại `fmath-bridge` lúc đang có bài chấm thì những bài đó thành lỗi hệ thống (IE). Chỉ sửa giao diện thì khởi động lại `fmath-web` là đủ.
+
+### Đăng nhập hai lớp
+
+Thành viên tự bật ở trang sửa hồ sơ. Mỗi lần đăng nhập, ngoài mật khẩu còn cần mã 6 số trong ứng dụng như Google Authenticator, hoặc một mã dự phòng. Sai 5 lần thì phải chờ 15 phút. Các API đăng nhập cũng đòi mã này.
+
+Ai mất cả điện thoại lẫn mã dự phòng thì quản trị viên tắt giúp ở mục **Hồ sơ** trong trang quản trị. Không ai vào được trang quản trị thì chạy trên máy chủ:
+
+```bash
+.venv/bin/python manage.py disable_2fa TÊN
+```
+
+Khóa của ứng dụng được mã hóa bằng `SECRET_KEY`. Đổi `SECRET_KEY` thì mọi mã đều hết tác dụng, phải tắt rồi bật lại.
 
 ### Dump và khôi phục database
 

@@ -180,12 +180,11 @@ register_patterns = [
     path("social/error/", register.social_auth_error, name="social_auth_error"),
     path("2fa/", two_factor.TwoFactorLoginView.as_view(), name="login_2fa"),
     path("2fa/enable/", two_factor.TOTPEnableView.as_view(), name="enable_2fa"),
-    path("2fa/refresh/", two_factor.TOTPRefreshView.as_view(), name="refresh_2fa"),
     path("2fa/disable/", two_factor.TOTPDisableView.as_view(), name="disable_2fa"),
     path("2fa/webauthn/attest/", two_factor.WebAuthnAttestationView.as_view(), name="webauthn_attest"),
     path("2fa/webauthn/assert/", two_factor.WebAuthnAttestView.as_view(), name="webauthn_assert"),
     path("2fa/webauthn/delete/<int:pk>", two_factor.WebAuthnDeleteView.as_view(), name="webauthn_delete"),
-    path("2fa/scratchcode/generate/", user.generate_scratch_codes, name="generate_scratch_codes"),
+    path("2fa/backup-codes/", two_factor.ScratchCodesView.as_view(), name="scratch_codes"),
     path("api/token/generate/", user.generate_api_token, name="generate_api_token"),
     path("api/token/remove/", user.remove_api_token, name="remove_api_token"),
 ]

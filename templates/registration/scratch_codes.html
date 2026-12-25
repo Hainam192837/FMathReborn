@@ -1,0 +1,22 @@
+{% extends "registration/auth-base.html" %}
+
+{% block auth_body %}
+    {% if scratch_codes %}
+    <p class="mt-3">{{ _('These replace the older backup codes. Each one works once. Write them down or save them somewhere other than your phone: they are not shown again.') }}</p>
+    <pre class="code-block mt-4 select-all">{{ scratch_codes|join('\n') }}</pre>
+    <a href="{{ url('user_edit_profile') }}" class="btn-primary mt-6 min-h-11">{{ _('I have saved them') }}</a>
+    {% else %}
+    <p class="mt-3">{{ _('You get five new backup codes, and the older ones stop working.') }}</p>
+    <form id="scratch-codes-form" action="" method="post" class="mt-6 flex flex-col gap-5">
+        {% csrf_token %}
+        {% if form.errors %}
+            <p class="form-error mb-0!" role="alert">{{ form.non_field_errors()|join(' ') }}</p>
+        {% endif %}
+        <div class="form-plain">
+            <label for="{{ form.totp_or_scratch_code.id_for_label }}">{{ _('Code from the app, or a backup code') }}</label>
+            {{ form.totp_or_scratch_code }}
+        </div>
+        <button class="btn-primary min-h-11" type="submit">{{ _('Make new codes') }}</button>
+    </form>
+    {% endif %}
+{% endblock %}

@@ -6,7 +6,7 @@ from typing import List, Optional
 
 import jwt
 from django.conf import settings
-from django.contrib.auth import authenticate, get_user_model
+from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.db import IntegrityError, transaction
 from django.db.models import Max
@@ -18,7 +18,7 @@ from ninja.security import HttpBearer
 from judge.jinja2.markdown import markdown
 from judge.models import Contest, ContestParticipation, ContestSubmission, Language, Submission
 from judge.models.submission import SubmissionSource
-from judge.views.api.auth import get_jwt_secret
+from judge.views.api.auth import get_jwt_secret, log_in
 from judge.views.contest.ranking import get_contest_ranking_list
 
 router = Router(tags=["app-v2"])
@@ -39,6 +39,7 @@ class TokenPairSchema(Schema):
 class LoginRequestSchema(Schema):
     username: str
     password: str
+    code: str = ""
 
 
 class RefreshRequestSchema(Schema):
@@ -422,9 +423,7 @@ def _extract_bearer_token(request) -> Optional[str]:
 
 @router.post("/auth/login/", response=TokenPairSchema, auth=None)
 def login(request, payload: LoginRequestSchema):
-    user = authenticate(request, username=payload.username, password=payload.password)
-    if user is None or not user.is_active:
-        raise HttpError(401, "Invalid credentials")
+    user = log_in(request, payload)
 
     return _build_token_response(user)
 

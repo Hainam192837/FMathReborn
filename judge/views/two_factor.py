@@ -7,22 +7,29 @@ import pyotp
 import qrcode
 import webauthn
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import RedirectURLMixin
 from django.http import Http404, HttpResponse, HttpResponseBadRequest, HttpResponseRedirect, JsonResponse
 from django.urls import reverse
+from django.utils.decorators import method_decorator
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
+from django.views.decorators.cache import never_cache
+from django.views.decorators.debug import sensitive_post_parameters
 from django.views.generic import FormView, View
 from django.views.generic.detail import SingleObjectMixin
 
 from judge.forms import TOTPEnableForm, TOTPForm, TwoFactorLoginForm
 from judge.jinja2.gravatar import gravatar
 from judge.models import WebAuthnCredential
-from judge.utils.two_factor import WebAuthnJSONEncoder, webauthn_encode
+from judge.utils.two_factor import PASSED, WebAuthnJSONEncoder, is_pending, webauthn_encode
 from judge.utils.views import TitleMixin
 
 
+# The pages show keys and codes, which must not stay in a cache or in the mail about an error
+@method_decorator([never_cache, sensitive_post_parameters()], name="dispatch")
 class TOTPView(TitleMixin, LoginRequiredMixin, FormView):
     form_class = TOTPForm
 
@@ -46,47 +53,41 @@ class TOTPView(TitleMixin, LoginRequiredMixin, FormView):
 
 
 class TOTPEnableView(TOTPView):
-    title = _("Enable Two-factor Authentication")
+    title = gettext_lazy("Turn on two-factor login")
     form_class = TOTPEnableForm
     template_name = "registration/totp_enable.html"
-    is_refresh = False
-
-    def get(self, request, *args, **kwargs):
-        profile = self.profile
-        if "totp_enable_key" not in request.session:
-            request.session["totp_enable_key"] = pyotp.random_base32(length=32)
-        if not profile.scratch_codes:
-            profile.generate_scratch_codes()
-        return self.render_to_response(self.get_context_data())
-
-    def get_form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        kwargs["totp_key"] = self.request.session["totp_enable_key"]
-        return kwargs
 
     def check_skip(self):
         return self.profile.is_totp_enabled
 
+    def get(self, request, *args, **kwargs):
+        # The same key and backup codes until this is finished: the page may be opened again after the app got the key
+        if "totp_enable_key" not in request.session:
+            request.session["totp_enable_key"] = pyotp.random_base32(length=32)
+        if not self.profile.scratch_codes:
+            self.profile.generate_scratch_codes()
+        return super().get(request, *args, **kwargs)
+
     def post(self, request, *args, **kwargs):
-        if not request.session["totp_enable_key"]:
-            return HttpResponseBadRequest("No TOTP key generated on server side?")
-        return super(TOTPEnableView, self).post(request, *args, **kwargs)
+        if "totp_enable_key" not in request.session or not self.profile.scratch_codes:
+            return HttpResponseRedirect(request.path)
+        return super().post(request, *args, **kwargs)
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "totp_key": self.request.session["totp_enable_key"]}
 
     def get_context_data(self, **kwargs):
-        context = super(TOTPEnableView, self).get_context_data(**kwargs)
+        context = super().get_context_data(**kwargs)
         context["totp_key"] = self.request.session["totp_enable_key"]
-        context["scratch_codes"] = [] if self.is_refresh else json.loads(self.profile.scratch_codes)
+        context["scratch_codes"] = json.loads(self.profile.scratch_codes)
         context["qr_code"] = self.render_qr_code(self.request.user.username, context["totp_key"])
-        context["is_refresh"] = self.is_refresh
         return context
 
     def form_valid(self, form):
-        self.profile.is_totp_enabled = True
-        self.profile.totp_key = self.request.session["totp_enable_key"]
-        self.profile.save(update_fields=["is_totp_enabled", "totp_key"])
-        # Make sure users don't get prompted to enter code right after enabling
-        self.request.session["2fa_passed"] = True
-        del self.request.session["totp_enable_key"]
+        self.profile.turn_on_two_factor(self.request.session.pop("totp_enable_key"))
+        # They just showed that they have the app, so do not ask again
+        self.request.session[PASSED] = True
+        messages.success(self.request, _("Two-factor login is on. From now on you need a code to log in."))
         return self.next_page()
 
     @classmethod
@@ -104,16 +105,8 @@ class TOTPEnableView(TOTPView):
         return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-class TOTPRefreshView(TOTPEnableView):
-    title = _("Refresh Two-factor Authentication")
-    is_refresh = True
-
-    def check_skip(self):
-        return not self.profile.is_totp_enabled
-
-
 class TOTPDisableView(TOTPView):
-    title = _("Disable Two-factor Authentication")
+    title = gettext_lazy("Turn off two-factor login")
     template_name = "registration/totp_disable.html"
 
     def check_skip(self):
@@ -122,11 +115,20 @@ class TOTPDisableView(TOTPView):
         return settings.DMOJ_REQUIRE_STAFF_2FA and self.request.user.is_staff and not self.profile.is_webauthn_enabled
 
     def form_valid(self, form):
-        self.profile.is_totp_enabled = False
-        self.profile.totp_key = None
-        self.profile.scratch_codes = None
-        self.profile.save()
+        self.profile.turn_off_two_factor()
+        messages.success(self.request, _("Two-factor login is off."))
         return self.next_page()
+
+
+class ScratchCodesView(TOTPView):
+    title = gettext_lazy("New backup codes")
+    template_name = "registration/scratch_codes.html"
+
+    def check_skip(self):
+        return not self.profile.is_totp_enabled
+
+    def form_valid(self, form):
+        return self.render_to_response(self.get_context_data(scratch_codes=self.profile.generate_scratch_codes()))
 
 
 class WebAuthnView(LoginRequiredMixin, View):
@@ -236,7 +238,7 @@ class WebAuthnDeleteView(SingleObjectMixin, WebAuthnView):
 
 class TwoFactorLoginView(RedirectURLMixin, TOTPView):
     form_class = TwoFactorLoginForm
-    title = _("Perform Two-factor Authentication")
+    title = gettext_lazy("Two-factor login")
     template_name = "registration/two_factor_auth.html"
 
     def get_form_kwargs(self):
@@ -246,9 +248,7 @@ class TwoFactorLoginView(RedirectURLMixin, TOTPView):
         return result
 
     def check_skip(self):
-        return (not self.profile.is_totp_enabled and not self.profile.is_webauthn_enabled) or self.request.session.get(
-            "2fa_passed", False
-        )
+        return not is_pending(self.request)
 
     def next_page(self):
         redirect_to = self.request.GET.get("next", "")
@@ -260,5 +260,5 @@ class TwoFactorLoginView(RedirectURLMixin, TOTPView):
         return HttpResponseRedirect((redirect_to if url_is_safe else "") or reverse("user_page"))
 
     def form_valid(self, form):
-        self.request.session["2fa_passed"] = True
+        self.request.session[PASSED] = True
         return self.next_page()

@@ -100,7 +100,7 @@ class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
                 "fields": (
                     "notes",
                     "expiration_date",
-                    # 'is_totp_enabled',
+                    "is_totp_enabled",
                     # 'user_script',
                 ),
             },
@@ -115,11 +115,11 @@ class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
         "ip",
         "current_contest",
         "expiration_date",
+        "is_totp_enabled",
     )
     list_display = (
         "admin_user_admin",
         "email",
-        # 'is_totp_enabled',
         "timezone_full",
         "date_joined",
         "last_access",
@@ -128,8 +128,8 @@ class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
     )
     ordering = ("user__username",)
     search_fields = ("user__username", "ip", "user__email")
-    list_filter = ("language", TimezoneFilter)
-    actions = ("recalculate_points", "remove_avatars")
+    list_filter = ("language", "is_totp_enabled", TimezoneFilter)
+    actions = ("recalculate_points", "remove_avatars", "turn_off_two_factor")
     actions_on_top = True
     actions_on_bottom = True
     form = ProfileForm
@@ -157,19 +157,8 @@ class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
             queryset = queryset.filter(user=request.user)
         return queryset
 
-    def get_fields(self, request, obj=None):
-        if request.user.has_perm("judge.totp"):
-            fields = list(self.fields)
-            fields.insert(fields.index("is_totp_enabled") + 1, "totp_key")
-            fields.insert(fields.index("totp_key") + 1, "scratch_codes")
-            return tuple(fields)
-        else:
-            return self.fields
-
     def get_readonly_fields(self, request, obj=None):
         fields = self.readonly_fields
-        if not request.user.has_perm("judge.totp"):
-            fields += ("is_totp_enabled",)
         if obj and obj.verified:
             fields += ("name",)
         if not request.profile.super_admin:
@@ -223,6 +212,22 @@ class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
             profile.set_avatar(None)
         self.message_user(
             request, ngettext("%d picture removed.", "%d pictures removed.", len(profiles)) % len(profiles)
+        )
+
+    @admin.action(permissions=["change"], description=_("Turn off their two-factor login"))
+    def turn_off_two_factor(self, request, queryset):
+        profiles = [p for p in queryset.filter(is_totp_enabled=True) if self.has_change_permission(request, p)]
+        for profile in profiles:
+            profile.turn_off_two_factor()
+            self.log_change(request, profile, "Turned off two-factor login")
+        self.message_user(
+            request,
+            ngettext(
+                "%d member logs in with the password alone now.",
+                "%d members log in with the password alone now.",
+                len(profiles),
+            )
+            % len(profiles),
         )
 
     def get_form(self, request, obj=None, **kwargs):

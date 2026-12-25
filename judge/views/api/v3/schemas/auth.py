@@ -18,6 +18,7 @@ class TokenPairSchema(Schema):
 class LoginRequestSchema(Schema):
     username: str
     password: str
+    code: str = ""
 
 
 class RefreshRequestSchema(Schema):

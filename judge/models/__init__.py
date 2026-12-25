@@ -64,7 +64,12 @@ from judge.models.ticket import Ticket, TicketMessage
 from judge.models.wiki import WikiPage
 
 revisions.register(Achievement)
-revisions.register(Profile, exclude=["points", "last_access", "ip", "rating"])
+revisions.register(
+    Profile,
+    exclude=["points", "last_access", "ip", "rating"]
+    # The old versions of a profile are not encrypted
+    + ["is_totp_enabled", "totp_key", "scratch_codes", "last_totp_timecode"],
+)
 revisions.register(Problem, follow=["language_limits"])
 # revisions.register(MathProblem)
 revisions.register(LanguageLimit)

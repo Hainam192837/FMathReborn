@@ -26,13 +26,16 @@ SECONDS = 30  # a statement may take
 RESULT_ROWS = 500  # that the page shows of a query
 EXACT_COUNT = 200_000  # rows, above it the list of tables shows the server's estimate
 
-SECRET = re.compile(r"password|secret|token|auth_key|activation_key|session_(key|data)|extra_data")
+SECRET = re.compile(
+    r"password|secret|token|auth_key|activation_key|session_(key|data)|extra_data|totp_key|scratch_codes"
+)
 READS = {"SELECT", "SHOW", "DESCRIBE", "DESC", "EXPLAIN", "WITH", "VALUES"}
 CHANGES = {"INSERT", "UPDATE", "DELETE", "REPLACE"}
 READ, CHANGE, OTHER = "read", "change", "other"
 
-# Only the logout list of the API and the wrong passwords have to survive: nothing else in the cache guards anything.
-KEEP_CACHED = (b":blacklist:", b":database:")
+# Only the logout list of the API and the counts of wrong passwords and codes have to survive: nothing else in the
+# cache guards anything.
+KEEP_CACHED = (b":blacklist:", b":database:", b":two-factor:")
 
 
 class Refused(Exception):

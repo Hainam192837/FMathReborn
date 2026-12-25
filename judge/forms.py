@@ -42,6 +42,7 @@ from judge.models.contest import SampleContest, SampleContestProblem
 from judge.models.problem import LanguageLimit, Solution
 from judge.models.problem_data import PublicSolution
 from judge.utils.subscription import newsletter_id
+from judge.utils.two_factor import WrongCode, use_code
 from judge.widgets import (
     HeavyPreviewPageDownWidget,
     HeavySelect2Widget,
@@ -50,24 +51,6 @@ from judge.widgets import (
     Select2Widget,
 )
 from judge.widgets.select2 import SemanticSelectMultiple
-
-TOTP_CODE_LENGTH = 6
-
-two_factor_validators_by_length = {
-    TOTP_CODE_LENGTH: {
-        "regex_validator": RegexValidator(
-            f"^[0-9]{{{TOTP_CODE_LENGTH}}}$",
-            _(f"Two-factor authentication tokens must be {TOTP_CODE_LENGTH} decimal digits."),
-        ),
-        "verify": lambda code, profile: not profile.check_totp_code(code),
-        "err": _("Invalid two-factor authentication token."),
-    },
-    16: {
-        "regex_validator": RegexValidator("^[A-Z0-9]{16}$", _("Scratch codes must be 16 base32 characters.")),
-        "verify": lambda code, profile: code not in json.loads(profile.scratch_codes),
-        "err": _("Invalid scratch code."),
-    },
-}
 
 
 def fix_unicode(string, unsafe=tuple("\u202a\u202b\u202d\u202e")):
@@ -317,36 +300,37 @@ class NoAutoCompleteCharField(forms.CharField):
 
 
 class TOTPForm(Form):
-    TOLERANCE = settings.DMOJ_TOTP_TOLERANCE_HALF_MINUTES
+    """Asks for a code of the app or a backup code."""
 
-    totp_or_scratch_code = NoAutoCompleteCharField(required=False)
+    totp_or_scratch_code = NoAutoCompleteCharField(required=False, max_length=50)
 
     def __init__(self, *args, **kwargs):
         self.profile = kwargs.pop("profile")
         super().__init__(*args, **kwargs)
+        self.fields["totp_or_scratch_code"].widget.attrs.update(autocomplete="one-time-code", autofocus=True)
 
     def clean(self):
-        totp_or_scratch_code = self.cleaned_data.get("totp_or_scratch_code")
         try:
-            validator = two_factor_validators_by_length[len(totp_or_scratch_code)]
-        except KeyError:
-            raise ValidationError(_("Invalid code length."))
-        validator["regex_validator"](totp_or_scratch_code)
-        if validator["verify"](totp_or_scratch_code, self.profile):
-            raise ValidationError(validator["err"])
+            use_code(self.profile, self.cleaned_data.get("totp_or_scratch_code"))
+        except WrongCode as problem:
+            raise ValidationError(str(problem))
 
 
 class TOTPEnableForm(TOTPForm):
+    """Asks for the first code, to see that the app got the key."""
+
     def __init__(self, *args, **kwargs):
         self.totp_key = kwargs.pop("totp_key")
         super().__init__(*args, **kwargs)
+        attrs = self.fields["totp_or_scratch_code"].widget.attrs
+        attrs["inputmode"] = "numeric"
+        if not self.is_bound:  # it would scroll past the key and the backup codes
+            del attrs["autofocus"]
 
     def clean(self):
-        totp_validate = two_factor_validators_by_length[TOTP_CODE_LENGTH]
-        code = self.cleaned_data.get("totp_or_scratch_code")
-        totp_validate["regex_validator"](code)
+        code = "".join(self.cleaned_data.get("totp_or_scratch_code", "").split())
         if not pyotp.TOTP(self.totp_key).verify(code, valid_window=settings.DMOJ_TOTP_TOLERANCE_HALF_MINUTES):
-            raise ValidationError(totp_validate["err"])
+            raise ValidationError(_("This is not the code that the app shows now. Check the clock of your phone."))
 
 
 class TwoFactorLoginForm(TOTPForm):
@@ -358,7 +342,6 @@ class TwoFactorLoginForm(TOTPForm):
         super().__init__(*args, **kwargs)
 
     def clean(self):
-        totp_or_scratch_code = self.cleaned_data.get("totp_or_scratch_code")
         if self.profile.is_webauthn_enabled and self.cleaned_data.get("webauthn_response"):
             if len(self.cleaned_data["webauthn_response"]) > 65536:
                 raise ValidationError(_("Invalid WebAuthn response."))
@@ -390,21 +373,8 @@ class TwoFactorLoginForm(TOTPForm):
 
             credential.counter = sign_count
             credential.save(update_fields=["counter"])
-        elif totp_or_scratch_code:
-            if self.profile.is_totp_enabled and self.profile.check_totp_code(totp_or_scratch_code):
-                return
-            elif self.profile.scratch_codes and totp_or_scratch_code in json.loads(self.profile.scratch_codes):
-                scratch_codes = json.loads(self.profile.scratch_codes)
-                scratch_codes.remove(totp_or_scratch_code)
-                self.profile.scratch_codes = json.dumps(scratch_codes)
-                self.profile.save(update_fields=["scratch_codes"])
-                return
-            elif self.profile.is_totp_enabled:
-                raise ValidationError(_("Invalid two-factor authentication token or scratch code."))
-            else:
-                raise ValidationError(_("Invalid scratch code."))
         else:
-            raise ValidationError(_("Must specify either totp_token or webauthn_response."))
+            super().clean()
 
 
 class ProblemCloneForm(Form):

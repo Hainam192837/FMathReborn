@@ -20,8 +20,6 @@ from django.utils.encoding import force_bytes
 from django.utils.functional import cached_property
 from django.utils.timezone import now
 from django.utils.translation import gettext_lazy as _
-
-# from fernet_fields import EncryptedCharField
 from pyotp.utils import strings_equal
 
 from judge.models.choices import ACE_THEMES, MATH_ENGINES_CHOICES, NEWBIE, RATE, TIMEZONE
@@ -30,6 +28,7 @@ from judge.models.runtime import Language
 # from judge.models.contest import RATE, NEWBIE
 from judge.ratings import rating_class
 from judge.utils.avatar import get_avatar_storage, new_avatar_name
+from judge.utils.encrypted import EncryptedTextField
 from judge.utils.two_factor import webauthn_decode
 
 # from sortedm2m.fields import SortedManyToManyField
@@ -202,25 +201,17 @@ class Profile(models.Model):
         default=settings.MATHOID_DEFAULT_TYPE,
         help_text=_("the rendering engine used to render math"),
     )
-    # is_totp_enabled = models.BooleanField(verbose_name=_('TOTP 2FA enabled'), default=False,
-    #                                       help_text=_('check to enable TOTP-based two-factor authentication'))
+    is_totp_enabled = models.BooleanField(_("two-factor login"), default=False, editable=False)
+    # What the app on the phone and the site both know, and the codes for when the phone is lost, as a JSON array
+    totp_key = EncryptedTextField(null=True, editable=False)
+    scratch_codes = EncryptedTextField(null=True, editable=False)
+    # Codes of the app up to this half minute have been used
+    last_totp_timecode = models.IntegerField(default=0, editable=False)
     is_webauthn_enabled = models.BooleanField(
         verbose_name=_("WebAuthn 2FA enabled"),
         default=False,
         help_text=_("check to enable WebAuthn-based two-factor authentication"),
     )
-    # totp_key = EncryptedNullCharField(max_length=32, null=True, blank=True, verbose_name=_('TOTP key'),
-    #                                   help_text=_('32 character base32-encoded key for TOTP'),
-    #                                   validators=[RegexValidator('^$|^[A-Z2-7]{32}$',
-    #                                                              _('TOTP key must be empty or base32'))])
-    # scratch_codes = EncryptedNullCharField(max_length=255, null=True, blank=True, verbose_name=_('scratch codes'),
-    #                                        help_text=_('JSON array of 16 character base32-encoded codes \
-    #                                                     for scratch codes'),
-    #                                        validators=[
-    #                                            RegexValidator(r'^(\[\])?$|^\[("[A-Z0-9]{16}", *)*"[A-Z0-9]{16}"\]$',
-    #                                                           _('Scratch codes must be empty or a JSON array of \
-    #                                                              16-character base32 codes'))])
-    # last_totp_timecode = models.IntegerField(verbose_name=_('last TOTP timecode'), default=0)
     api_token = models.CharField(
         max_length=64,
         null=True,
@@ -323,17 +314,50 @@ class Profile(models.Model):
     update_contest.alters_data = True
 
     def check_totp_code(self, code):
+        """Whether this is a code of the app that was not used before. It is used up by this."""
+        if not self.totp_key:
+            return False
         totp = pyotp.TOTP(self.totp_key)
-        now_timecode = totp.timecode(timezone.now())
-        min_timecode = max(self.last_totp_timecode + 1, now_timecode - settings.DMOJ_TOTP_TOLERANCE_HALF_MINUTES)
-        for timecode in range(min_timecode, now_timecode + settings.DMOJ_TOTP_TOLERANCE_HALF_MINUTES + 1):
+        current = totp.timecode(timezone.now())
+        tolerance = settings.DMOJ_TOTP_TOLERANCE_HALF_MINUTES
+        for timecode in range(current - tolerance, current + tolerance + 1):
             if strings_equal(code, totp.generate_otp(timecode)):
-                self.last_totp_timecode = timecode
-                self.save(update_fields=["last_totp_timecode"])
-                return True
+                # In one step, or two requests at the same moment could both use the code
+                unused = Profile.objects.filter(pk=self.pk, last_totp_timecode__lt=timecode)
+                if unused.update(last_totp_timecode=timecode):
+                    self.last_totp_timecode = timecode
+                    return True
         return False
 
     check_totp_code.alters_data = True
+
+    def use_scratch_code(self, code):
+        """Whether this is one of the backup codes that are left. It is used up by this."""
+        with transaction.atomic():
+            stored = Profile.objects.select_for_update().only("scratch_codes").get(pk=self.pk).scratch_codes
+            codes = json.loads(stored or "[]")
+            if code not in codes:
+                return False
+            codes.remove(code)
+            self.scratch_codes = json.dumps(codes)
+            self.save(update_fields=["scratch_codes"])
+        return True
+
+    use_scratch_code.alters_data = True
+
+    def turn_on_two_factor(self, totp_key):
+        self.is_totp_enabled = True
+        self.totp_key = totp_key
+        self.save(update_fields=["is_totp_enabled", "totp_key"])
+
+    turn_on_two_factor.alters_data = True
+
+    def turn_off_two_factor(self):
+        self.is_totp_enabled = False
+        self.totp_key = self.scratch_codes = None
+        self.save(update_fields=["is_totp_enabled", "totp_key", "scratch_codes"])
+
+    turn_off_two_factor.alters_data = True
 
     def get_absolute_url(self):
         return reverse("user_page", args=(self.user.username,))

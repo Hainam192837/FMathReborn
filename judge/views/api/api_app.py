@@ -4,7 +4,7 @@ from typing import List, Optional
 
 import jwt
 from django.conf import settings
-from django.contrib.auth import authenticate, get_user_model
+from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.db.models import Max
 from django.utils import timezone
@@ -14,7 +14,7 @@ from ninja.security import HttpBearer
 
 from judge.jinja2.markdown import markdown
 from judge.models import Contest, ContestParticipation, ContestSubmission, Language, Submission, SubmissionSource
-from judge.views.api.auth import get_jwt_secret
+from judge.views.api.auth import get_jwt_secret, log_in
 
 router = Router(tags=["app"])
 
@@ -51,6 +51,7 @@ class ProblemDetailSchema(ContestProblemItemSchema):
 class LoginRequestSchema(Schema):
     username: str
     password: str
+    code: str = ""
 
 
 class LoginResponseSchema(Schema):
@@ -588,9 +589,7 @@ def get_existing_contest_submission_source(request, contest_key: str, problem_co
 
 @router.post("/auth/login/", response=LoginResponseSchema, auth=None)
 def login(request, payload: LoginRequestSchema):
-    user = authenticate(request, username=payload.username, password=payload.password)
-    if user is None or not user.is_active:
-        raise HttpError(401, "Invalid credentials")
+    user = log_in(request, payload)
 
     expires_in = int(getattr(settings, "DMOJ_API_JWT_EXP_SECONDS", 1800))
     access_token = _create_access_token(user, expires_in=expires_in)

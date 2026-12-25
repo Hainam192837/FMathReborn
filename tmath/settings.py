@@ -41,7 +41,8 @@ SITE_NAME = "DMOJ"
 SITE_LONG_NAME = "DMOJ: Modern Online Judge"
 SITE_ADMIN_EMAIL = False
 
-DMOJ_REQUIRE_STAFF_2FA = True
+# Whether staff who turned on two-factor login may not turn it off again
+DMOJ_REQUIRE_STAFF_2FA = False
 
 # Set to 1 to use HTTPS if request was made to https://
 # Set to 2 to always use HTTPS for links

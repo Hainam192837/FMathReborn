@@ -9,6 +9,8 @@ from django.utils.cache import patch_cache_control, patch_vary_headers
 from django.utils.crypto import get_random_string
 from django_redis import get_redis_connection
 
+from judge.utils import two_factor
+
 logger = logging.getLogger("judge.request")
 
 
@@ -224,7 +226,8 @@ class OneSessionPerUser(object):
         self.get_response = get_response
 
     def __call__(self, request):
-        if request.user.is_authenticated:
+        # Somebody who only has the password must not end the session of the owner either
+        if request.user.is_authenticated and not getattr(request, "two_factor_pending", False):
             current_session_key = request.user.logged_in_user.session_key
 
             if current_session_key and current_session_key != request.session.session_key:
@@ -263,14 +266,17 @@ class DMOJLoginMiddleware(object):
         if request.user.is_authenticated:
             request.profile = request.user.profile
             logout_path = reverse("auth_logout")
-            # webauthn_path = reverse('webauthn_assert')
             change_password_path = reverse("password_change")
             change_password_done_path = reverse("password_change_done")
-            # has_2fa = profile.is_totp_enabled or profile.is_webauthn_enabled
-            # if (has_2fa and not request.session.get('2fa_passed', False) and
-            #         request.path not in (login_2fa_path, logout_path, webauthn_path) and
-            #         not request.path.startswith(settings.STATIC_URL)):
-            #     return HttpResponseRedirect(login_2fa_path + '?next=' + urlquote(request.get_full_path()))
+            request.two_factor_pending = two_factor.is_pending(request)
+            if request.two_factor_pending:
+                two_factor_path = reverse("login_2fa")
+                if request.path not in (
+                    two_factor_path,
+                    reverse("webauthn_assert"),
+                    logout_path,
+                ) and not request.path.startswith(settings.STATIC_URL):
+                    return HttpResponseRedirect(two_factor_path + "?next=" + urlquote(request.get_full_path()))
             if (
                 request.session.get("password_pwned", False)
                 and request.path not in (change_password_path, change_password_done_path, logout_path)

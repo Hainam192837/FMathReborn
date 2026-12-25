@@ -159,6 +159,8 @@ Response 200:
 Lỗi:
 
 - `401 Invalid credentials`
+- `403`, `"code": "two_factor_required"`: tài khoản bật đăng nhập hai lớp. Hỏi mã rồi gửi lại, thêm `"code": "123456"` vào request body. Nhận cả mã trong ứng dụng lẫn mã dự phòng.
+- `403`, `"code": "two_factor_wrong"`: mã sai, đã dùng rồi, hoặc sai quá 5 lần trong 15 phút. `detail` nói rõ lý do.
 
 ### `POST /api/v3/auth/refresh`
 

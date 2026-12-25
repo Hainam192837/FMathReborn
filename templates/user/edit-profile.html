@@ -225,4 +225,20 @@
         <a href="{{ url('password_change') }}" class="text-link">{{ _('Change your password') }}</a>
     </div>
 </form>
+
+<section id="two-factor" class="mt-12 max-w-3xl" aria-labelledby="two-factor-title">
+    <h2 id="two-factor-title" class="section-heading">{{ _('Two-factor login') }}</h2>
+    {% if profile.is_totp_enabled %}
+    <p class="mt-2">{{ _('On. After the password, the site asks for a code from the app on your phone.') }}</p>
+    <div class="mt-4 flex flex-wrap items-center gap-3">
+        <a href="{{ url('scratch_codes') }}" class="btn-secondary">{{ _('New backup codes') }}</a>
+        {% if not (require_staff_2fa and request.user.is_staff) %}
+        <a href="{{ url('disable_2fa') }}" class="btn-ghost">{{ _('Turn off') }}</a>
+        {% endif %}
+    </div>
+    {% else %}
+    <p class="mt-2">{{ _('Off. Turn it on, and nobody can get in with your password alone: the site also asks for a code from an app on your phone.') }}</p>
+    <a href="{{ url('enable_2fa') }}" class="btn-secondary mt-4">{{ _('Turn on two-factor login') }}</a>
+    {% endif %}
+</section>
 {% endblock %}
