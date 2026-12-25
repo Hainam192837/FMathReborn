@@ -19,7 +19,6 @@ from django.core.cache import cache
 from django.db import connection, connections, transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from MySQLdb.cursors import SSCursor
 
 from judge.models import DatabaseChange
 
@@ -606,10 +605,13 @@ def _own_connection():
         own.close()
 
 
-def _execute(own, sql):
+def _execute(own, sql, params=None):
+    # Not at the top: translations are compiled on machines without the MySQL library
+    from MySQLdb.cursors import SSCursor
+
     # Reads the rows from the server one by one instead of keeping all of them in memory
     cursor = own.connection.cursor(SSCursor)
-    cursor.execute(sql)
+    cursor.execute(sql, params)
     return cursor
 
 
@@ -661,8 +663,7 @@ def read_all(sql, params=None):
         raise ValueError("Only for queries that read")
     with _own_connection() as own, own.wrap_database_errors:
         own.connection.query("START TRANSACTION READ ONLY")
-        cursor = own.connection.cursor(SSCursor)
-        cursor.execute(sql.strip().rstrip(";"), params)
+        cursor = _execute(own, sql.strip().rstrip(";"), params)
         yield _names(cursor)
         for row in cursor:
             yield [to_text(value) for value in row]
