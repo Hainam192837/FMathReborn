@@ -296,7 +296,7 @@ pub struct Standard {
 /// A name for people, a language of the judge, and a program that prints 42 with something new in that language.
 type Trial = (&'static str, &'static str, &'static str);
 
-const CPP_TRIALS: [Trial; 4] = [
+const CPP_TRIALS: [Trial; 5] = [
     (
         "C++11",
         "CPP11",
@@ -321,6 +321,12 @@ const CPP_TRIALS: [Trial; 4] = [
          template <typename T> concept Small = sizeof(T) < 5;\n\
          template <Small T> int size(T value) { return std::popcount(value); }\n\
          int main() { std::cout << 40 + size(3u); }",
+    ),
+    (
+        "C++ Themis",
+        "CPPTHEMIS",
+        "#include <iostream>\n#include <memory>\n#if defined(THEMIS) && !defined(ONLINE_JUDGE)\n\
+         int main() { auto p = std::make_unique<int>(42); std::cout << *p; }\n#endif",
     ),
 ];
 
@@ -561,15 +567,31 @@ mod tests {
     }
 
     #[test]
+    fn cpp_themis_is_compiled_as_on_the_judge() {
+        let place = place("themis");
+        let source = "#include <iostream>\nint main() {\n    std::cout << __cplusplus;\n#ifdef THEMIS\n    std::cout << \" THEMIS\";\n#endif\n#ifdef ONLINE_JUDGE\n    std::cout << \" ONLINE_JUDGE\";\n#endif\n}\n";
+        for (language, says) in [("CPPTHEMIS", "201402 THEMIS"), ("CPP14", "201402 ONLINE_JUDGE")] {
+            let reports = place.try_with(&code(language, source), &[("", Some(says))], Files::default());
+            let report = reports.expect("compiles").remove(0);
+            assert_eq!((report.output.as_str(), report.correct), (says, Some(true)), "{language}");
+        }
+        // The judge gives it as much room for recursion as the other versions of C++
+        let deep = "#include <cstdio>\nint f(int n) { volatile char a[80]; a[n % 80] = 1; return n ? f(n - 1) + a[n % 80] : 0; }\nint main() { printf(\"%d\", f(1000000)); }";
+        let report = place.try_with(&code("CPPTHEMIS", deep), &[("", Some("1000000"))], Files::default());
+        assert_eq!(report.expect("compiles").remove(0).correct, Some(true));
+    }
+
+    #[test]
     fn compilers_are_tried_for_real() {
         let place = place("kiểm tra");
         for (kind, tool) in &place.tools {
             let examined = examine(*kind, &tool.path, &place.work);
             assert!(examined.works && examined.version.is_some(), "{kind:?}: {examined:?}");
-            assert_eq!(examined.standards.len(), if *kind == Kind::Cpp { 4 } else { 0 });
+            assert_eq!(examined.standards.len(), if *kind == Kind::Cpp { 5 } else { 0 });
         }
         let cpp = &place.tools[&Kind::Cpp].path;
-        assert!(examine(Kind::Cpp, cpp, &place.work).standards.iter().take(3).all(|one| one.works));
+        let standards = examine(Kind::Cpp, cpp, &place.work).standards;
+        assert!(standards.iter().filter(|one| one.name != "C++20").all(|one| one.works), "{standards:?}");
         // Something that runs, but is no Python
         let other = examine(Kind::Python, cpp, &place.work);
         assert!(!other.works && other.version.is_none(), "{other:?}");

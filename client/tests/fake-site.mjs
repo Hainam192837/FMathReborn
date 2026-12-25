@@ -4,8 +4,10 @@ import http from 'node:http';
 
 export const STUDENT = { username: 'hocsinh', password: 'mat-khau-de-thu' };
 
+const template = '#include <bits/stdc++.h>\r\n\r\nusing namespace std;\r\n\r\nint main() {\r\n    return 0;\r\n}\r\n';
 const languages = [
-  { key: 'CPP17', name: 'C++17', common_name: 'C++', extension: 'cpp', template: '#include <bits/stdc++.h>\r\n\r\nusing namespace std;\r\n\r\nint main() {\r\n    return 0;\r\n}\r\n' },
+  { key: 'CPPTHEMIS', name: 'C++ Themis', common_name: 'C++', extension: 'cpp', template },
+  { key: 'CPP17', name: 'C++17', common_name: 'C++', extension: 'cpp', template },
   { key: 'PY3', name: 'Python 3', common_name: 'Python', extension: 'py', template: '' },
 ];
 

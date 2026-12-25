@@ -147,7 +147,7 @@ const EVERYWHERE = [
 
 /** Every language the judges have, the common ones first. */
 export function languages() {
-  const order = ['CPP17', 'CPP20', 'CPP14', 'CPP11', 'CPP03', 'PY3', 'PYPY3', 'PAS', 'JAVA8', 'C11', 'C'];
+  const order = ['CPP17', 'CPP20', 'CPP14', 'CPPTHEMIS', 'CPP11', 'CPP03', 'PY3', 'PYPY3', 'PAS', 'JAVA8', 'C11', 'C'];
   const place = (key) => (order.includes(key) ? order.indexOf(key) : order.length);
   const list = app.start?.languages?.length ? [...app.start.languages] : [...EVERYWHERE];
   return list.sort((a, b) => place(a.key) - place(b.key) || a.name.localeCompare(b.name, 'vi'));

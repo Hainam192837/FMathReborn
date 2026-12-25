@@ -8,7 +8,8 @@ Chạy trên Windows 10/11, macOS 13.3 trở lên và Ubuntu 22.04 trở lên. T
 - **Bài tập:** tìm và lọc bài, đọc đề có công thức. Đề đã mở thì không có mạng vẫn đọc được.
 - **Viết code:** nhiều bản nháp cho một bài, tự lưu trên máy. Nộp được mọi ngôn ngữ mà máy chấm có.
 - **Chạy thử (F9):** biên dịch trên máy và so với test mẫu, thêm được test của mình. Có báo quá thời gian, quá bộ nhớ,
-  chỉ ra dòng in sai và dòng bị lỗi biên dịch.
+  chỉ ra dòng in sai và dòng bị lỗi biên dịch. C++ Themis được dịch như trên máy chấm: C++14, có `THEMIS` và không có
+  `ONLINE_JUDGE`.
 - **Đối chiếu:** sinh test ngẫu nhiên, chạy bài làm cạnh một bài chậm nhưng chắc đúng để tìm test làm bài sai.
 - **Nộp bài (Ctrl + Enter):** xem từng test ngay khi chấm xong.
 - **Cuộc thi:** vào thi là mở thẳng đề bài bên cạnh chỗ viết code, các bài khác nằm ở hàng ô phía trên. Cả menu chỉ còn
@@ -17,7 +18,7 @@ Chạy trên Windows 10/11, macOS 13.3 trở lên và Ubuntu 22.04 trở lên. T
 - **Tài khoản:** số bài đã giải, điểm, biểu đồ rating qua từng cuộc thi.
 - **Công cụ:** bảng nháp, vẽ đồ thị, bảng ASCII. Không cần đăng nhập. Không có công cụ nào tính hộ đáp án.
 - **Cài đặt:** sáng tối, bộ màu, font và cỡ chữ cho đề bài và cho code, trình biên dịch (có kiểm tra máy chạy được C++11
-  đến C++20 hay không).
+  đến C++20 và C++ Themis hay không).
 
 Chạy thử cần trình biên dịch có sẵn trên máy: `g++` trên Ubuntu; Code::Blocks (bản kèm MinGW), MSYS2 hoặc Dev-C++ trên
 Windows; `xcode-select --install` trên macOS. Phần Cài đặt chỉ ra máy đang có gì và thiếu thì cài ở đâu. Nộp bài thì
@@ -75,7 +76,8 @@ WebDriver cho chương trình ngoài Safari, nên ở đó bản thử được 
 
 ## Ra bản mới
 
-1. Sửa `version` trong `src-tauri/Cargo.toml`.
+1. Sửa `version` trong `src-tauri/Cargo.toml` (chạy `cargo check` một lần cho `Cargo.lock` đổi theo) và dòng "Mới trong
+   bản này" ở `packaging/release.md`.
 2. Đẩy lên `main`. Khi cả ba hệ thử xong, GitHub Actions tự tạo bản phát hành `client-<version>` có đủ file cài. Bản đã
    phát hành thì không bị ghi đè. GitHub hết máy Mac thì vào mục Actions bấm chạy lại.
 3. Có bản phát hành rồi mới sửa `LATEST` trong `judge/client_app.py` của website, vì trang /download lấy số này để ra

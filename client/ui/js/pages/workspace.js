@@ -49,7 +49,7 @@ const template = (key, role) => {
 };
 
 /** The languages that a program on this computer can be tried in. */
-const canRunHere = (key) => /^(CPP\d+|C|C11|PY3|PYPY3|PAS|JAVA\d*|GO|RUST)$/.test(key);
+const canRunHere = (key) => /^(CPP(\d+|THEMIS)|C|C11|PY3|PYPY3|PAS|JAVA\d*|GO|RUST)$/.test(key);
 
 const makeId = () => Math.random().toString(36).slice(2, 10);
 

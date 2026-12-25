@@ -44,6 +44,11 @@ const write = (source) => app.run((text) => { window.monaco.editor.getEditors()[
 const source = () => app.run(() => window.monaco.editor.getEditors()[0].getModel().getValue());
 const editorOpen = () => app.until('the editor', () => Boolean(window.monaco?.editor.getEditors()[0]?.getModel()));
 const cells = () => app.run(() => [...document.querySelectorAll('.ws-panel .cells button[aria-label^=Test]')].map((node) => node.className));
+const choose = (language) => app.run((key) => {
+  const list = document.querySelector('.ws-tabs select');
+  list.value = key;
+  list.dispatchEvent(new Event('change'));
+}, language);
 const CPP = (sum) => `#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    long long a, b;\n    cin >> a >> b;\n    cout << ${sum} << "\\n";\n}\n`;
 
 await site.open();
@@ -95,12 +100,14 @@ await step('stops a program that never ends', async () => {
   await app.press('F9');
   await app.see('Quá giới hạn 1 giây.');
 });
+await step('runs C++ Themis as the judge does', async () => {
+  await choose('CPPTHEMIS');
+  await write(`#if __cplusplus != 201402 || !defined(THEMIS) || defined(ONLINE_JUDGE)\n#error\n#endif\n${CPP('a + b')}`);
+  await app.press('F9');
+  await app.see('Đúng cả 2 test.');
+});
 await step('runs Python', async () => {
-  await app.run(() => {
-    const list = document.querySelector('.ws-tabs select');
-    list.value = 'PY3';
-    list.dispatchEvent(new Event('change'));
-  });
+  await choose('PY3');
   await write('print(sum(map(int, input().split())))\n');
   await app.press('F9');
   await app.see('Đúng cả 2 test.');
@@ -114,6 +121,8 @@ await step('submits and shows the verdict', async () => {
 await step('finds a test that breaks a solution', async () => {
   await app.click('[role=tab]', 'Đối chiếu');
   await app.click('.btn', 'Viết code sinh test');
+  const offered = await app.run(() => [...document.querySelector('.ws-tabs select').options].map((one) => one.value));
+  assert.deepEqual(offered, ['CPP17', 'CPPTHEMIS', 'PY3']);
   await write('import random, sys\nrandom.seed(int(sys.argv[1]))\nprint(random.randint(1, 9), random.randint(1, 9))\n');
   await app.click('.btn', 'Viết bài chắc đúng');
   await write('a, b = map(int, input().split())\nprint(a + b + (a == b))\n');
@@ -228,6 +237,7 @@ await step('changes the fonts', async () => {
 });
 await step('tries the compiler, and refuses what is not one', async () => {
   await app.see('C++17', '.standards .ink-right');
+  await app.see('C++ Themis', '.standards .ink-right');
   await app.run(() => {
     const field = document.querySelector('.tool-card input');
     field.dataset.old = field.value;

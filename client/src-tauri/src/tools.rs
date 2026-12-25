@@ -292,7 +292,7 @@ pub fn for_language(key: &str) -> Option<(Kind, &'static str)> {
     Some(match key {
         "CPP03" => (Kind::Cpp, "c++03"),
         "CPP11" => (Kind::Cpp, "c++11"),
-        "CPP14" => (Kind::Cpp, "c++14"),
+        "CPP14" | "CPPTHEMIS" => (Kind::Cpp, "c++14"),
         "CPP17" | "CLANGX" => (Kind::Cpp, "c++17"),
         "CPP20" => (Kind::Cpp, "c++20"),
         "CPP23" => (Kind::Cpp, "c++23"),
@@ -306,6 +306,12 @@ pub fn for_language(key: &str) -> Option<(Kind, &'static str)> {
         _ if key.starts_with("JAVA") => (Kind::Java, ""),
         _ => return None,
     })
+}
+
+/// What the judge defines, so that `#ifdef` goes the same way here. For C++ Themis it does as Themis itself, which knows
+/// nothing of ONLINE_JUDGE: there, code that opens files only outside of a judge does open them.
+fn defined_for(key: &str) -> &'static str {
+    if key == "CPPTHEMIS" { "-DTHEMIS" } else { "-DONLINE_JUDGE" }
 }
 
 /// Old compilers know the newer standards by their draft names.
@@ -477,7 +483,7 @@ pub fn build(
             let file = if kind == Kind::Cpp { "bai.cpp" } else { "bai.c" };
             let mut arguments = vec![file.to_owned(), format!("-std={}", standard_for(&tool.version, standard))];
             arguments.extend(options.split_whitespace().map(str::to_owned));
-            arguments.extend(["-DONLINE_JUDGE", "-o"].map(str::to_owned));
+            arguments.extend([defined_for(language), "-o"].map(str::to_owned));
             arguments.push(format!("bai{}", env::consts::EXE_SUFFIX));
             if cfg!(windows) {
                 // One file that runs anywhere, with room for deep recursion
