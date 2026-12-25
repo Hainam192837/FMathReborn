@@ -1,177 +1,263 @@
-# TMath Coding Platform
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="resources/logo/logo-dark.svg">
+    <img src="resources/logo/logo.svg" alt="FMath" height="72">
+  </picture>
+</p>
 
-Đây là codebase của nền tảng `TMath`, một hệ thống luyện tập lập trình và tổ chức kỳ thi trực tuyến xây trên Django.
+Mã nguồn của [hnpct.io.vn](https://hnpct.io.vn), trang luyện lập trình và thi trực tuyến có máy chấm tự động. Repo gồm website (Django) và [FMath Code](client/README.md), chương trình làm bài trên Windows, macOS và Ubuntu.
 
-Repo này xuất phát từ nhánh DMOJ trước đây nhưng hiện đã được chỉnh sửa theo nhu cầu vận hành riêng của TMath: branding mới, cấu hình mới, giao diện quản trị riêng, API riêng, websocket realtime, import/export dữ liệu và nhiều luồng quản trị nội bộ. README này mô tả trạng thái hiện tại của dự án, không còn xem đây là repo DMOJ upstream.
+FMath phát triển từ [TMath](https://github.com/nguyenductoandhv/tmath), còn TMath từ [DMOJ](https://github.com/DMOJ/online-judge). Vì vậy trong code còn nhiều tên cũ như thư mục `tmath/` hay các cài đặt `DMOJ_*`.
 
-## Tính năng chính
+Đề bài, bộ test, lời giải và dữ liệu thành viên không nằm trong repo.
 
-- Quản lý bài tập lập trình, test data, editorial và lời giải công khai.
-- Tổ chức contest với nhiều format, bảng xếp hạng, virtual participation, MOSS và export Excel.
-- Chấm bài qua bridge kết nối tới judge server bên ngoài.
-- Theo dõi submission realtime qua Django Channels + Redis.
-- Quản lý người dùng, tổ chức, ticket hỗ trợ, blog và navigation động.
-- Hỗ trợ 2FA với TOTP và WebAuthn.
-- Có API đọc dữ liệu contest, problem, submission, organization và user.
-- Có các luồng tạo hàng loạt tài khoản từ form hoặc CSV.
-- Có các model phục vụ curriculum/course và các extension nội bộ khác của TMath.
+## Có gì
 
-## Stack hiện tại
+- **Bài tập:** lọc theo mức và chủ đề, lời giải của ban ra đề và của thành viên, tải đề và test lên từ trang web.
+- **Chấm bài:** kết quả từng test hiện ngay khi chấm xong. Ngôn ngữ nộp được tùy máy chấm, có cả C++ Themis.
+- **Cuộc thi:** thể thức ICPC, IOI, AtCoder, ECOO và mấy thể thức riêng, bảng xếp hạng, rating, thi lại sau khi kết thúc, xuất Excel, so bài giống nhau bằng MOSS (cần khóa API).
+- **Cộng đồng:** tổ chức, bài viết, bình luận, yêu cầu hỗ trợ, trang Wiki về thuật toán và C++/Python.
+- **Tài khoản:** ảnh đại diện, đăng nhập hai lớp bằng TOTP hoặc WebAuthn, tạo nhiều tài khoản một lúc từ CSV.
+- **Quản trị:** trang quản trị tiếng Việt, sáu bộ giao diện để chọn, trình quản lý database, sao lưu mỗi đêm và gửi qua Telegram.
 
-- Backend: Django 4.x
-- Async/realtime: Django Channels, channels-redis
-- Queue/background jobs: Celery
-- Database: MariaDB/MySQL
-- Cache/broker/channel layer: Redis
-- Frontend assets: Tailwind CSS 4
-- Markdown editor: Martor
-- Admin: Django admin + Grappelli
+## Công nghệ
 
-## Cấu trúc thư mục
+| Phần | Dùng |
+| --- | --- |
+| Web | Python 3.12, Django 4.2, Jinja2 |
+| Kết quả tức thì | Django Channels, Daphne |
+| Việc chạy nền | Celery |
+| Dữ liệu | MariaDB (hoặc MySQL), Redis |
+| Giao diện | Tailwind CSS 4, jQuery |
+| Trang quản trị | Django admin, Grappelli |
+| Máy chấm | [`vnoj/judge-tiervnoj`](https://hub.docker.com/r/vnoj/judge-tiervnoj), chạy bằng Docker |
+| FMath Code | Tauri 2 (Rust), JavaScript |
 
-- `tmath/`: cấu hình Django, ASGI/WSGI, Celery, URL routing.
-- `judge/`: app chính chứa models, views, bridge, API, tasks, admin.
-- `templates/`: giao diện người dùng và admin.
-- `resources/`: CSS, JS, assets tĩnh, submodule frontend.
-- `wiki/`: các bài viết ban đầu của trang Wiki, dạng Markdown.
-- `tempdata/`: static/media/cache/problem data khi chạy local.
-- `.devcontainer/`: môi trường dev bằng container.
+## Thư mục
 
-## Dịch vụ phụ thuộc
+| Đường dẫn | Nội dung |
+| --- | --- |
+| `tmath/` | Cài đặt Django, địa chỉ trang, ASGI/WSGI, Celery |
+| `judge/` | Phần chính: models, views, API, trang quản trị, thể thức thi |
+| `judge/bridge/` | Cầu nối giữa website và máy chấm |
+| `judge/consumers/` | WebSocket báo kết quả chấm |
+| `templates/` | Giao diện HTML |
+| `resources/` | CSS, JavaScript, font, logo, biểu tượng; các bộ giao diện ở `resources/themes/` |
+| `wiki/` | Bản đầu tiên của các bài Wiki |
+| `locale/` | Bản dịch tiếng Việt |
+| `client/` | FMath Code |
+| `deploy/clone/` | Các lệnh `fmath-*` để sao lưu, bảo trì và chuyển máy chủ |
+| `tmpdata/` | Bộ test và log, không lên git |
 
-Để chạy đầy đủ hệ thống, cần ít nhất:
+## Chạy trên máy mình
 
-- MariaDB hoặc MySQL
-- Redis
-- Python 3.12
-- Node.js 22 và npm/pnpm
-- Một judge server tương thích để nhận job chấm qua bridge
+Các bước dưới đây dành cho Ubuntu 24.04.
 
-
-## Thiết lập môi trường local
-
-### 1. Cài dependency hệ điều hành
-
-Ví dụ trên Ubuntu/Debian:
-
-```bash
-sudo apt update
-sudo apt install -y \
-  git curl ca-certificates gnupg \
-  gcc g++ make pkg-config gettext \
-  python3 python3-dev python3-venv \
-  default-libmysqlclient-dev \
-  libxml2-dev libxslt1-dev zlib1g-dev \
-  mariadb-server redis-server
-```
-
-Cài Node.js 22 hoặc phiên bản tương thích với repo.
-
-### 2. Clone repo và submodule
+### 1. Cài phần mềm
 
 ```bash
-git clone <repo-url> tmath
-cd tmath
-git submodule update --init --recursive
+sudo apt update && sudo apt install -y git gcc g++ make pkg-config gettext python3-dev python3-venv default-libmysqlclient-dev libxml2-dev libxslt1-dev zlib1g-dev mariadb-server redis-server
 ```
 
-### 3. Tạo virtualenv và cài Python packages
+### 2. Lấy code và cài thư viện
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install --upgrade pip setuptools wheel
-pip install mysqlclient
-pip install -r requirements.txt
+git clone --recurse-submodules https://github.com/Hainam192837/FMathReborn.git FMath && cd FMath
 ```
-
-### 4. Cài package frontend
 
 ```bash
-npm install
+python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.lock.txt
 ```
 
-### 5. Chuẩn bị database và Redis
+`requirements.lock.txt` ghi đúng phiên bản đang chạy trên hnpct.io.vn. `requirements.txt` không ghi phiên bản cụ thể, dùng khi muốn thử bản mới hơn.
 
-Tạo database ví dụ:
+Các lệnh `python`, `celery` từ đây trở đi chạy trong thư mục `FMath`, sau khi đã `source .venv/bin/activate`.
+
+### 3. Tạo database
+
+Mở MariaDB bằng `sudo mariadb` rồi chạy:
 
 ```sql
 CREATE DATABASE dmoj DEFAULT CHARACTER SET utf8mb4 DEFAULT COLLATE utf8mb4_general_ci;
+CREATE USER 'fmath'@'localhost' IDENTIFIED BY 'MẬT_KHẨU';
+GRANT ALL PRIVILEGES ON dmoj.* TO 'fmath'@'localhost';
 ```
 
-Sau đó chỉnh `tmath/local_settings.py` cho đúng:
+### 4. Cài đặt riêng của máy
 
-- `DATABASES`
-- `CACHES` (dùng Redis, đừng dùng `LocMemCache` khi chạy nhiều process: mỗi process sẽ giữ một bản riêng)
-- `CELERY_BROKER_URL`
-- `CELERY_RESULT_BACKEND`
-- `CHANNEL_LAYERS`
-- `SITE_FULL_URL`, `ALLOWED_HOSTS`, email, SSL và các đường dẫn cache/media
-
-Mật khẩu, khoá và địa chỉ email để riêng trong `tmath/secret_settings.py`. File này không lên git, và thiếu nó thì site không khởi động. Tạo từ file mẫu rồi điền vào:
+`tmath/local_settings.py` nằm trong git và là cài đặt của hnpct.io.vn. Mật khẩu, khóa và những gì chỉ đúng với máy của bạn để trong `tmath/secret_settings.py`. File này không lên git, được đọc sau cùng nên ghi đè được `local_settings.py`, và thiếu nó thì site không khởi động.
 
 ```bash
 cp tmath/secret_settings.py.example tmath/secret_settings.py
 ```
 
-### 6. Build static assets
+Điền ba khóa `SECRET_KEY`, `EVENT_DAEMON_SUBMISSION_KEY`, `DMOJ_API_JWT_SECRET_KEY` bằng ba chuỗi ngẫu nhiên khác nhau (đầu file có lệnh tạo), rồi thêm vào cuối file:
 
-Repo đang dùng file nguồn `resources/main.css` để sinh ra `resources/full_style.css`:
-
-```bash
-npx @tailwindcss/cli -i resources/main.css -o resources/full_style.css
-python manage.py collectstatic --noinput
-python manage.py compilemessages
-python manage.py compilejsi18n
+```python
+DEBUG = True
+DATABASES['default'].update(USER='fmath', PASSWORD='MẬT_KHẨU')
+STATIC_ROOT = BASE_DIR / 'static'
+MEDIA_ROOT = BASE_DIR / 'media'
+DMOJ_PROBLEM_DATA_ROOT = BASE_DIR / 'tmpdata' / 'problems'
+LOGGING['handlers']['bridge']['filename'] = BASE_DIR / 'tmpdata' / 'logs' / 'bridge.txt'
+BRIDGED_JUDGE_ADDRESS = [('localhost', 9999)]
+CSRF_COOKIE_SECURE = False
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'  # in email ra màn hình thay vì gửi
 ```
 
-### 7. Migrate database
+Còn hai dòng ở cuối `tmath/settings.py` phải sửa tại chỗ, nếu không thì đăng nhập ở `localhost` sẽ không giữ được. Đừng commit thay đổi này:
+
+```python
+SESSION_COOKIE_DOMAIN = None
+SESSION_COOKIE_SECURE = False
+```
+
+### 5. Tạo bảng và dữ liệu ban đầu
 
 ```bash
 python manage.py migrate
+```
+
+```bash
+python manage.py loaddata navbar language_small
+```
+
+```bash
 python manage.py load_wiki
 ```
 
-`load_wiki` đưa các bài trong thư mục `wiki/` lên trang Wiki. Từ đó bài được sửa trong trang quản trị, nên bài nào đã có trên web thì lệnh này để nguyên. Thêm `--overwrite` nếu muốn ghi đè bằng bản trong thư mục.
-
-### 8. Tạo tài khoản quản trị
-
 ```bash
-python manage.py createsuperuser
+python manage.py compilemessages && python manage.py compilejsi18n
 ```
 
-## Chạy local
+`language_small` có 19 ngôn ngữ thường dùng, muốn đủ thì thay bằng `language_all`. `load_wiki` đưa các bài trong `wiki/` lên trang Wiki. Từ đó bài được sửa trong trang quản trị, nên lệnh này bỏ qua những bài đã có; thêm `--overwrite` thì bản trên web bị ghi đè.
 
-### Web app
+### 6. Tạo tài khoản quản trị
+
+```bash
+python manage.py adduser TÊN EMAIL MẬT_KHẨU --superuser --staff
+```
+
+Đừng dùng `createsuperuser`: lệnh đó không tạo hồ sơ thành viên, nên đăng nhập xong trang nào cũng báo lỗi 500.
+
+Trang quản lý database, sao lưu Telegram và cài đặt hệ thống chỉ mở cho tài khoản có thêm quyền `super_admin`:
+
+```bash
+python manage.py shell -c "from judge.models import Profile; Profile.objects.filter(user__username='TÊN').update(super_admin=True)"
+```
+
+### 7. Chạy
 
 ```bash
 python manage.py runserver
 ```
 
-### Celery worker
+Mở <http://localhost:8000>. Tên miền dùng trong email và sitemap được sửa ở mục **Tên miền** trong trang quản trị.
+
+Những phần sau chạy riêng, mỗi phần một cửa sổ terminal:
+
+| Phần | Lệnh | Cần khi |
+| --- | --- | --- |
+| Việc nền | `celery -A tmath worker -l info` | chấm lại nhiều bài, tính rating, xuất dữ liệu |
+| Cầu nối máy chấm | `python manage.py runbridged` | nộp và chấm bài |
+| WebSocket | `daphne -p 8001 tmath.asgi:application` | kết quả tự cập nhật; cần nginx chuyển `/ws/` sang cổng này |
+
+## Nối máy chấm
+
+1. Đặt tên và khóa cho máy chấm, rồi thêm vào website:
+
+   ```bash
+   python manage.py addjudge may-cham-1 KHÓA
+   ```
+
+2. Ghi đúng tên và khóa đó vào file `tmpdata/judge.yml` (thư mục này không lên git):
+
+   ```yaml
+   id: may-cham-1
+   key: "KHÓA"
+   problem_storage_globs:
+     - /problems/*
+   ```
+
+3. Khi `runbridged` đang chạy, bật máy chấm từ thư mục `FMath`. Image nặng khoảng 7 GB sau khi giải nén.
+
+   ```bash
+   mkdir -p tmpdata/problems && sudo docker run -d --name fmath-judge --network host --cap-add SYS_PTRACE -v "$PWD/tmpdata/problems:/problems:ro" -v "$PWD/tmpdata/judge.yml:/etc/judge.yml:ro" vnoj/judge-tiervnoj:latest run -p 9999 -c /etc/judge.yml localhost
+   ```
+
+Máy chấm tự thử từng ngôn ngữ mất khoảng một phút rồi mới hiện là đang bật ở trang `/status/`. Bộ test của mỗi bài nằm trong `tmpdata/problems/<mã bài>/`, thường được tải lên từ trang web.
+
+## Sửa giao diện và bản dịch
+
+`resources/full_style.css` được dựng từ `resources/main.css` và nằm sẵn trong git. Chỉ cần dựng lại khi sửa CSS hoặc dùng class Tailwind mới trong template. Cần Node.js 20 trở lên:
 
 ```bash
-celery -A tmath worker -l info
+npm ci && npx @tailwindcss/cli -i resources/main.css -o resources/full_style.css --minify
 ```
 
-### Bridge nhận kết quả từ judge
+Bản dịch nằm trong `locale/vi/LC_MESSAGES/`. Sửa xong chạy lại `compilemessages` và `compilejsi18n`.
+
+## Kiểm tra code
+
+GitHub Actions chạy ba việc mỗi lần push: `ruff check .`, test của website và dựng CSS. Muốn chạy test trên máy mình thì dùng một bản clone riêng, vì cách này thay `tmath/local_settings.py`:
 
 ```bash
-python manage.py runbridged
+cp .ci.settings.py tmath/local_settings.py && python manage.py test judge
 ```
 
-Nếu dùng websocket/realtime đầy đủ trong môi trường riêng, cần chạy ASGI server phù hợp, ví dụ Daphne/Uvicorn cho `tmath.asgi:application`.
+Test dùng MariaDB/MySQL với tài khoản `root`, mật khẩu `root`. Đừng chạy trong thư mục của site đang hoạt động.
 
+## API
 
-## API và realtime
+| Địa chỉ | Dùng để | Xác thực |
+| --- | --- | --- |
+| `/api/v3/` | ứng dụng, FMath Code | JWT |
+| `/api/v2/` | đọc danh sách và chi tiết | API token tạo ở trang sửa hồ sơ |
+| `/api/` | bản đầu tiên, giữ cho chương trình cũ | API token |
 
-- API v1/v2 nằm trong `judge/views/api/`.
-- ASGI entrypoint: `tmath/asgi.py`
-- Celery app: `tmath/celery.py`
-- Judge bridge: `judge/bridge/`
-- Websocket consumers: `judge/consumers/`
+API v3 có trang thử tại [/api/v3/docs](https://hnpct.io.vn/api/v3/docs) và tài liệu trong [judge/views/api/v3/README.md](judge/views/api/v3/README.md).
 
-## Dump và khôi phục database
+## FMath Code
+
+Đọc đề, viết code, chạy thử với test mẫu và nộp bài trong một cửa sổ. Tải ở [hnpct.io.vn/download](https://hnpct.io.vn/download/). Cách dựng và ra bản mới nằm trong [client/README.md](client/README.md).
+
+## Máy chủ hnpct.io.vn
+
+Site chạy từ `/home/ubuntu/FMath`, nginx đứng trước, bốn dịch vụ systemd phía sau:
+
+| Dịch vụ | Chạy |
+| --- | --- |
+| `fmath-web` | website, uWSGI với `uwsgi.ini` |
+| `fmath-ws` | WebSocket, Daphne ở cổng 8001 |
+| `fmath-celery` | việc nền |
+| `fmath-bridge` | cầu nối máy chấm |
+
+nginx chuyển `/ws/` sang Daphne và mọi trang khác sang uWSGI, còn những thư mục này thì tự phục vụ:
+
+| Địa chỉ | Thư mục |
+| --- | --- |
+| `/static/` | `/var/www/fmath/static/` |
+| `/martor/` | `/var/www/fmath/media/martor/`, ảnh chèn trong bài viết |
+| `/avatars/` | `/var/www/fmath/media/avatars/`, ảnh đại diện |
+
+### Đưa code mới lên
+
+```bash
+.venv/bin/python manage.py migrate
+```
+
+```bash
+.venv/bin/python manage.py collectstatic --noinput
+```
+
+```bash
+sudo systemctl restart fmath-web fmath-ws fmath-celery fmath-bridge
+```
+
+- Đừng thêm `--clear` vào `collectstatic`: trên máy chủ này, vài thư viện chỉ có trong `/var/www/fmath/static`.
+- Khởi động lại `fmath-bridge` lúc đang có bài chấm thì những bài đó thành lỗi hệ thống (IE). Chỉ sửa giao diện thì khởi động lại `fmath-web` là đủ.
+
+### Dump và khôi phục database
 
 ```bash
 sudo fmath-dump
@@ -191,7 +277,7 @@ Lệnh hỏi lại trước khi làm. Site đóng trong lúc nạp, database đa
 
 `fmath-dump.timer` dump database lúc 3 giờ sáng mỗi ngày và giữ 30 bản mới nhất. Những bản dump chạy tay thì không tự xóa.
 
-Để luôn có một bản ở ngoài máy chủ, cho bot Telegram gửi bản dump đó đi trong một file zip có mật khẩu. Đăng nhập bằng tài khoản superuser, mở **Sao lưu qua Telegram** trong trang quản trị:
+Để luôn có một bản ở ngoài máy chủ, cho bot Telegram gửi bản dump đó đi trong một file zip có mật khẩu. Đăng nhập bằng tài khoản `super_admin`, mở **Sao lưu qua Telegram** trong trang quản trị:
 
 1. Trên Telegram, nhắn `/newbot` cho `@BotFather`, làm theo rồi dán token vào trang.
 2. Mở bot vừa tạo và bấm **Start**. Quay lại trang, bấm **Tìm chat** rồi chọn chat của mình.
@@ -200,16 +286,19 @@ Lệnh hỏi lại trước khi làm. Site đóng trong lúc nạp, database đa
 
 File zip mã hóa AES-256: mở bằng 7-Zip, WinRAR hoặc `bsdtar -xf FILE.zip`, còn lệnh `unzip` không mở được. Bên trong là file `.sql.gz` dùng được với `fmath-dump --khoi-phuc`. Bot Telegram chỉ gửi được file tối đa 50 MB; đêm nào không gửi được, trang quản trị ghi rõ lý do.
 
-## Đóng site để bảo trì
+### Đóng site để bảo trì
 
 ```bash
 sudo fmath-bao-tri bat
+```
+
+```bash
 sudo fmath-bao-tri tat
 ```
 
-`bat` tắt web, ai vào site cũng thấy trang "FMath đang bảo trì" theo theme đang dùng. Bài đang chấm được chấm xong rồi web mới tắt. `tat` bật web lại, khách vào được ngay khi site trả lời. Không ghi gì phía sau thì lệnh chỉ báo site đang mở hay đóng. Trang bảo trì là `templates/maintenance.html`.
+`bat` tắt web, ai vào site cũng thấy trang "FMath đang bảo trì" theo bộ giao diện đang dùng. Bài đang chấm được chấm xong rồi web mới tắt. `tat` bật web lại, khách vào được ngay khi site trả lời. Không ghi gì phía sau thì lệnh chỉ báo site đang mở hay đóng. Trang bảo trì là `templates/maintenance.html`.
 
-## Chuyển sang máy chủ khác
+### Chuyển sang máy chủ khác
 
 Trên máy đang chạy site:
 
@@ -222,16 +311,16 @@ Lệnh này in ra một dòng `curl … | sudo bash -s -- …`. Dán dòng đó 
 - **Trong lúc chuyển:** từ khi máy mới bắt đầu chép, web ở máy cũ tắt và khách thấy trang "FMath đang bảo trì", nên không sót bài nộp nào. Chép xong thì trang đó vẫn hiện cho tới khi bạn đổi DNS. Máy mới gặp lỗi, hoặc bạn hủy, thì site ở máy cũ tự mở lại.
 - **Muốn quay về máy cũ sau khi đã chép xong:** chạy `sudo fmath-bao-tri tat` trên máy cũ. Những gì khách đã làm ở máy mới thì không có ở máy cũ.
 - **Chép thử:** dùng `sudo fmath-clone --khong-dong-site`. Site ở máy cũ vẫn mở, nhưng những gì khách làm sau lúc dump database sẽ không có ở máy mới.
-- **Được chép:** cả thư mục code (kể cả `.git`, bộ test, cấu hình và mật khẩu), database, ảnh, chứng chỉ HTTPS, cấu hình nginx và systemd, container máy chấm.
+- **Được chép:** cả thư mục code (kể cả `.git`, bộ test, cài đặt và mật khẩu), database, ảnh, chứng chỉ HTTPS, cấu hình nginx và systemd, container máy chấm.
 - **Không được chép:** khóa SSH dùng để push lên GitHub, log của nginx, các bản dump cũ trong `/home/ubuntu/fmath-db`, và những dịch vụ không thuộc FMath trên máy cũ.
 - **Bị ngắt giữa chừng:** dán lại đúng lệnh cũ, những phần đã nhận xong không phải tải lại. Nếu `curl` báo lỗi 404 thì lệnh đã hết hạn, chạy lại `sudo fmath-clone` để lấy lệnh mới.
 - **Chép lại lần nữa:** máy mới hỏi trước khi thay, và giữ bản đang có trong `/home/ubuntu` và `/var/www`.
 
 Bản dump lúc đóng site được giữ lại trong `/home/ubuntu/fmath-db` trên máy cũ. Địa chỉ tải chỉ tồn tại trong lúc `fmath-clone` chạy và dữ liệu được mã hóa bằng khóa nằm trong dòng lệnh, nên đừng gửi dòng lệnh đó cho ai.
 
-## Cài các lệnh `fmath-*`
+### Cài các lệnh `fmath-*`
 
-Code nằm ở `deploy/clone/`, viết cho máy chủ có site ở `/home/ubuntu/FMath`, các dịch vụ systemd `fmath-*` và máy chấm chạy bằng Docker. Máy được chuyển tới bằng `fmath-clone` đã có sẵn các lệnh này. Với máy khác, thêm dòng `include /etc/nginx/fmath-clone*.conf;` vào khối `server` cổng 443 của nginx rồi chạy:
+Code nằm ở `deploy/clone/`, viết cho máy chủ có site ở `/home/ubuntu/FMath`, bốn dịch vụ `fmath-*` ở trên và máy chấm chạy bằng Docker. Máy được chuyển tới bằng `fmath-clone` đã có sẵn các lệnh này. Với máy khác, thêm dòng `include /etc/nginx/fmath-clone*.conf;` vào khối `server` cổng 443 của nginx rồi chạy:
 
 ```bash
 sudo ln -sfn /home/ubuntu/FMath/deploy/clone/fmath_clone.py /usr/local/bin/fmath-clone
@@ -242,22 +331,6 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now fmath-dump.timer
 ```
 
-## Gợi ý vận hành production
+## Giấy phép
 
-- Tách `local_settings.py` thành template không chứa secret.
-- Đưa secret sang biến môi trường hoặc secret manager.
-- Chạy web bằng Gunicorn/Uvicorn/Daphne sau reverse proxy Nginx.
-- Chạy riêng các process: web, celery worker, bridge, websocket server.
-- Cấu hình lại Redis/MySQL theo hạ tầng thật, không dùng `host.docker.internal`.
-- Kiểm tra lại static/media path trong `tempdata/` trước khi triển khai lâu dài.
-- Cho Nginx phục vụ `/avatars/` từ `MEDIA_ROOT/avatars/`, đó là ảnh đại diện mà thành viên tải lên.
-
-## Dev Container
-
-Repo có sẵn `.devcontainer/` để dựng môi trường phát triển với Python 3.12 và Node.js 22. Container này chỉ chuẩn bị toolchain; database, Redis và judge server vẫn cần được cung cấp riêng.
-
-## Ghi chú
-
-- Nhiều comment, tên biến và một số setting vẫn còn dấu vết lịch sử từ DMOJ. Điều đó phản ánh nguồn gốc codebase, không phải định danh sản phẩm hiện tại.
-- Nếu muốn biến repo này thành một bản phân phối sạch cho production hoặc public open source, nên ưu tiên dọn secret, tách cấu hình mẫu và cập nhật thêm tài liệu deploy.
-# fmath
+[GNU AGPL v3](LICENSE), giống DMOJ. Ai chạy một bản đã sửa cho người khác dùng qua mạng thì phải cho họ lấy mã nguồn của bản đó.
