@@ -1,0 +1,67 @@
+{% extends "admin/judge/databasechange/base.html" %}
+{% load i18n %}
+
+{% block content_title %}<h1 class="page-title">{{ title }}</h1>{% endblock %}
+{% block object-tools %}
+{% if not is_new %}
+<div class="adm-head__tools">
+    {% if admin_url %}<a class="btn-secondary" href="{{ admin_url }}">{% trans 'Open its admin page' %}</a>{% endif %}
+    <a class="btn-secondary" href="{{ copy_url }}">{% trans 'Copy to a new row' %}</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<form class="form-page" method="post" novalidate>{% csrf_token %}
+    <div class="form-page__main">
+        {% if problem %}<p class="errornote" role="alert">{{ problem }}</p>{% endif %}
+        <fieldset class="form-card">
+            {% for field in fields %}
+            {% with column=field.column %}
+            <div class="form-row">
+                <div class="field-box db-field"{% if column.nullable and not field.is_read_only %} data-nullable{% endif %}>
+                    <div class="c-1"><label for="v-{{ column.name }}">{{ column.name }}</label><small>{{ column.full_type }}{% if column.label %}, {{ column.label }}{% endif %}</small></div>
+                    <div class="c-2">
+                        {% if field.is_read_only %}
+                        <div class="grp-readonly">{{ field.text }}</div>
+                        {% else %}
+                        <div class="db-field__line">
+                            {% if field.is_choice %}
+                            <select name="v-{{ column.name }}" id="v-{{ column.name }}">
+                                <option value="0"{% if field.text != "1" %} selected{% endif %}>0, {% trans 'no' %}</option>
+                                <option value="1"{% if field.text == "1" %} selected{% endif %}>1, {% trans 'yes' %}</option>
+                            </select>
+                            {% elif field.is_long %}
+                            {# HTML drops a line break right after the tag, so there is one to drop #}
+                            <textarea name="v-{{ column.name }}" id="v-{{ column.name }}" spellcheck="false"{% if field.is_secret %} class="is-secret" placeholder=" " data-secret data-show="{% trans 'Show' %}" data-hide="{% trans 'Hide' %}"{% endif %}>
+{{ field.text }}</textarea>
+                            {% else %}
+                            <input type="text" name="v-{{ column.name }}" id="v-{{ column.name }}" value="{{ field.text }}" autocomplete="off" spellcheck="false" placeholder="{% if is_new and column.is_automatic %}{% trans 'automatic' %}{% elif is_new and column.is_time %}2026-12-31 23:59:59{% else %} {% endif %}"{% if column.is_number or column.is_time %} class="db-short" inputmode="{% if column.is_number %}decimal{% else %}text{% endif %}"{% endif %}{% if field.choices %} list="c-{{ column.name }}"{% endif %}{% if field.is_secret %} class="is-secret" data-secret data-show="{% trans 'Show' %}" data-hide="{% trans 'Hide' %}"{% endif %}>
+                            {% if field.choices %}<datalist id="c-{{ column.name }}">{% for value, name in field.choices %}<option value="{{ value }}">{{ name }}</option>{% endfor %}</datalist>{% endif %}
+                            {% endif %}
+                            {% if column.nullable %}<label class="db-field__null"><input type="checkbox" name="n-{{ column.name }}"{% if field.is_null %} checked{% endif %}>NULL</label>{% endif %}
+                        </div>
+                        <input type="hidden" name="d-{{ column.name }}" value="{{ field.digest }}">
+                        {% endif %}
+                        {% if field.url %}<p class="help"><a class="text-link" href="{{ field.url }}">{{ field.url_name }}</a></p>{% elif column.points_to %}<p class="help">{% blocktrans with column=column.points_to.1 table=column.points_to.0 %}The {{ column }} of a row in {{ table }}{% endblocktrans %}</p>{% endif %}
+                        {% if field.local_time %}<p class="help">{% blocktrans with time=field.local_time %}{{ time }} on your clock. The database keeps UTC.{% endblocktrans %}</p>{% elif column.is_time %}<p class="help">{% trans 'In UTC, 7 hours behind Vietnam' %}</p>{% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endwith %}
+            {% endfor %}
+        </fieldset>
+        {% if pointing %}
+        <section class="form-card">
+            <h2 class="section-heading">{% trans 'Rows that belong to this one' %}</h2>
+            <ul class="db-list">{% for item in pointing %}<li><a class="text-link" href="{{ item.url }}">{{ item.table }}</a><small>{{ item.column }}</small><b>{{ item.count }}</b></li>{% endfor %}</ul>
+        </section>
+        {% endif %}
+        <footer class="adm-save">
+            <button type="submit" class="btn-primary">{% if is_new %}{% trans 'Add the row' %}{% else %}{% trans 'Save' %}{% endif %}</button>
+            <a class="btn-ghost" href="{% url 'admin:judge_databasechange_rows' table.name %}">{% trans 'Close' %}</a>
+            {% if not is_new %}<a class="btn-danger adm-save__delete" href="{{ delete_url }}">{% trans 'Delete' %}…</a>{% endif %}
+        </footer>
+    </div>
+</form>
+{% endblock %}

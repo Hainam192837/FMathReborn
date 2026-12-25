@@ -1,0 +1,1 @@
+{% for column, operator, value in kept %}<input type="hidden" name="f" value="{{ column }}"><input type="hidden" name="o" value="{{ operator }}"><input type="hidden" name="v" value="{{ value }}">{% endfor %}{% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}

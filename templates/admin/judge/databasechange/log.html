@@ -1,0 +1,28 @@
+{% extends "admin/judge/databasechange/base.html" %}
+{% load i18n %}
+
+{% block content_title %}<h1 class="page-title">{% trans 'Changes made here' %} <span class="adm-head__count">{{ page.paginator.count }}</span></h1>{% endblock %}
+
+{% block content %}
+{% if page.object_list %}
+<div class="list-table">
+    <table class="table-base">
+        <thead><tr><th scope="col">{% trans 'Time' %}</th><th scope="col">{% trans 'Who' %}</th><th scope="col">{% trans 'What' %}</th><th scope="col">{% trans 'Where' %}</th><th scope="col">{% trans 'Columns' %}</th></tr></thead>
+        <tbody>
+            {% for change in page.object_list %}
+            <tr>
+                <td class="nowrap"><a href="{% url 'admin:judge_databasechange_change' change.pk %}">{{ change.time|date:"H:i:s d/m/Y" }}</a></td>
+                <td>{{ change.user.username|default:"?" }}</td>
+                <td class="nowrap">{{ change.get_action_display }}{% if change.undone_on %} <small>{% trans 'undone' %}</small>{% endif %}</td>
+                <td>{% if change.table %}<code>{{ change.table }}</code> {{ change.key|join:", " }}{% else %}<code>{{ change.statement|truncatechars:90 }}</code>{% endif %}</td>
+                <td>{% if change.action == "C" %}{{ change.after.keys|join:", " }}{% elif change.row_count is not None and change.action == "S" %}{% blocktrans count n=change.row_count %}{{ n }} row{% plural %}{{ n }} rows{% endblocktrans %}{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include "admin/judge/databasechange/pages.html" %}
+{% else %}
+<div class="panel list-none"><p>{% trans 'Nothing has been changed on these pages yet. Each change will be listed here with the old values.' %}</p></div>
+{% endif %}
+{% endblock %}

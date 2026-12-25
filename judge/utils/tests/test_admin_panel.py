@@ -145,12 +145,12 @@ class MenuTestCase(AdminPanelTestCase):
 
     def test_system_settings_are_for_the_super_admin(self):
         settings = next(entry for entry in MENU if entry and entry[0][0] == "judge.MiscConfig")
-        closed = [label for label, *_rest in settings] + ["judge.TelegramBackup"]
+        closed = [label for label, *_rest in settings] + ["judge.TelegramBackup", "judge.DatabaseChange"]
         urls = {
             reverse("admin:%s_%s_changelist" % (model._meta.app_label, model._meta.model_name))
             for model in map(apps.get_model, closed)
         }
-        self.assertEqual(len(urls), 8)
+        self.assertEqual(len(urls), 9)
         everything = self.urls(get_menu(self.request(self.superuser)))
         self.assertEqual(self.urls(get_menu(self.request(self.other_superuser))), everything - urls)
         redirect = Redirect.objects.create(site=Site.objects.get_current(), old_path="/a", new_path="/b")

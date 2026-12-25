@@ -17,6 +17,7 @@ from judge.models.contest import (
     SampleContestProblem,
 )
 from judge.models.curriculum import Curriculum, CurriculumContest, PublicProblem
+from judge.models.database import DatabaseChange
 from judge.models.interface import (
     BlogPost,
     CourseModel,

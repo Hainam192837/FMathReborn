@@ -11621,3 +11621,417 @@ msgstr "trang wiki"
 msgid "%d picture removed."
 msgid_plural "%d pictures removed."
 msgstr[0] "Đã gỡ %d ảnh."
+
+msgid "contains"
+msgstr "chứa"
+
+msgid "is NULL"
+msgstr "là NULL"
+
+msgid "is not NULL"
+msgstr "khác NULL"
+
+msgid "Your account has no password yet. Set one first."
+msgstr "Tài khoản của bạn chưa có mật khẩu. Hãy đặt mật khẩu trước."
+
+msgid "Too many wrong passwords. Try again in 15 minutes."
+msgstr "Sai mật khẩu quá nhiều lần. Thử lại sau 15 phút."
+
+msgid "That is not your password."
+msgstr "Mật khẩu không đúng."
+
+msgid "Database"
+msgstr "Database"
+
+msgid "The row has been added."
+msgstr "Đã thêm hàng."
+
+msgid "Add a row"
+msgstr "Thêm hàng"
+
+msgid "Nothing was different, so nothing was saved."
+msgstr "Không có gì khác trước nên không lưu gì cả."
+
+#, python-format
+msgid "Saved: %s."
+msgstr "Đã lưu: %s."
+
+#, python-format
+msgid "There is no such row in %s any more."
+msgstr "Bảng %s không còn hàng này nữa."
+
+#, python-format
+msgid "%d row has been deleted."
+msgid_plural "%d rows have been deleted."
+msgstr[0] "Đã xoá %d hàng."
+
+msgid "You can put them back on the page of changes."
+msgstr "Muốn lấy lại thì vào trang Lịch sử sửa."
+
+msgid "Delete rows"
+msgstr "Xoá hàng"
+
+msgid "The statement has been run."
+msgstr "Đã chạy xong câu lệnh."
+
+msgid "Changes made here"
+msgstr "Lịch sử sửa"
+
+msgid "The old values are back."
+msgstr "Đã trả lại giá trị cũ."
+
+msgid "Added"
+msgstr "Thêm"
+
+msgid "Changed"
+msgstr "Sửa"
+
+msgid "Deleted"
+msgstr "Xoá"
+
+msgid "SQL"
+msgstr "SQL"
+
+msgid "change in the database"
+msgstr "lần sửa database"
+
+msgid "changes in the database"
+msgstr "lần sửa database"
+
+#, python-format
+msgid "%(column)s holds bytes: write them as 0x and hexadecimal digits."
+msgstr "Cột %(column)s chứa byte: viết 0x rồi tới các chữ số hệ 16."
+
+msgid "The server did not store the row as it was typed in. Nothing was changed."
+msgstr "Database không lưu được đúng như bạn nhập. Chưa có gì thay đổi."
+
+msgid "This row is not there any more."
+msgstr "Hàng này không còn nữa."
+
+#, python-format
+msgid "%(column)s has been changed by somebody else in the meantime. Nothing was saved."
+msgstr "Cột %(column)s vừa bị thay đổi trong lúc bạn đang sửa. Chưa lưu gì cả."
+
+msgid "This has been undone already, or it cannot be undone."
+msgstr "Lần sửa này đã hoàn tác rồi, hoặc không hoàn tác được."
+
+msgid "The table does not have the same columns any more."
+msgstr "Bảng không còn các cột như lúc đó nữa."
+
+msgid "The row has been changed again since. Open it to see what it is now."
+msgstr "Sau lần đó hàng này lại bị sửa tiếp. Mở nó ra để xem giá trị bây giờ."
+
+msgid "A column without NULL needs a value."
+msgstr "Cột không cho phép NULL thì phải có giá trị."
+
+msgid "Another row already has this value, and it may only exist once."
+msgstr "Giá trị này phải là duy nhất mà đã có hàng khác dùng rồi."
+
+msgid "This is not valid SQL. Only one statement can run at a time."
+msgstr "Câu SQL sai cú pháp. Mỗi lần chỉ chạy được một câu lệnh."
+
+msgid "The site's database account may not do this."
+msgstr "Tài khoản database của site không có quyền làm việc này."
+
+msgid "There is no such table."
+msgstr "Không có bảng này."
+
+msgid "There is no such column."
+msgstr "Không có cột này."
+
+msgid "Other rows still belong to this one."
+msgstr "Vẫn còn hàng ở bảng khác thuộc về hàng này."
+
+msgid "The number is too large or too small for this column."
+msgstr "Số quá lớn hoặc quá nhỏ so với cột này."
+
+msgid "The value has the wrong form for this column."
+msgstr "Giá trị không đúng kiểu của cột này."
+
+msgid "A column without a default needs a value."
+msgstr "Cột không có giá trị mặc định thì phải nhập."
+
+msgid "The text is too long for this column."
+msgstr "Chữ dài quá mức cột này chứa được."
+
+msgid "The row that this one should belong to does not exist."
+msgstr "Hàng mà nó trỏ tới không tồn tại."
+
+msgid "This would change something, so it does not run as a query."
+msgstr "Câu này sẽ thay đổi dữ liệu nên không chạy kiểu xem được."
+
+#, python-format
+msgid "The statement took longer than %d seconds and was stopped."
+msgstr "Câu lệnh chạy quá %d giây nên đã bị ngắt."
+
+msgid "empty"
+msgstr "trống"
+
+msgid "SQL statement"
+msgstr "Câu lệnh SQL"
+
+msgid "Open the row"
+msgstr "Mở hàng này"
+
+msgid "Delete the row again"
+msgstr "Xoá hàng vừa thêm"
+
+msgid "Put the row back"
+msgstr "Khôi phục hàng này"
+
+msgid "Put the old values back"
+msgstr "Trả lại giá trị cũ"
+
+#, python-format
+msgid "Undone at %(time)s."
+msgstr "Đã hoàn tác lúc %(time)s."
+
+#, python-format
+msgid "%(n)s row affected"
+msgid_plural "%(n)s rows affected"
+msgstr[0] "Đụng tới %(n)s hàng"
+
+msgid "Open in Run SQL"
+msgstr "Mở lại trong Chạy SQL"
+
+msgid "Column"
+msgstr "Cột"
+
+msgid "Before"
+msgstr "Trước"
+
+msgid "After"
+msgstr "Sau"
+
+#, python-format
+msgid "Delete %(n)s row?"
+msgid_plural "Delete %(n)s rows?"
+msgstr[0] "Xoá %(n)s hàng?"
+
+msgid "These rows are not there any more."
+msgstr "Những hàng này không còn nữa."
+
+msgid "The server will not delete them as long as these rows belong to them:"
+msgstr "Chưa xoá được vì những bảng này còn hàng thuộc về nó:"
+
+#, python-format
+msgid "To delete everything that belongs to it too, <a class=\"text-link\" href=\"%(admin_url)s\">use its admin page</a>."
+msgstr "Muốn xoá luôn cả những thứ thuộc về nó thì <a class=\"text-link\" href=\"%(admin_url)s\">xoá ở trang quản trị của nó</a>."
+
+msgid "Who"
+msgstr "Ai"
+
+msgid "What"
+msgstr "Việc"
+
+msgid "Where"
+msgstr "Ở đâu"
+
+msgid "Columns"
+msgstr "Cột đã sửa"
+
+msgid "undone"
+msgstr "đã hoàn tác"
+
+#, python-format
+msgid "%(n)s row"
+msgid_plural "%(n)s rows"
+msgstr[0] "%(n)s hàng"
+
+msgid "Nothing has been changed on these pages yet. Each change will be listed here with the old values."
+msgstr "Chưa sửa gì ở đây cả. Mỗi lần sửa sẽ hiện ở trang này, kèm giá trị cũ để trả lại được."
+
+msgid "Open its admin page"
+msgstr "Mở trang quản trị"
+
+msgid "Copy to a new row"
+msgstr "Chép thành hàng mới"
+
+msgid "no"
+msgstr "không"
+
+msgid "yes"
+msgstr "có"
+
+msgid "automatic"
+msgstr "tự điền"
+
+#, python-format
+msgid "The %(column)s of a row in %(table)s"
+msgstr "Là %(column)s của một hàng trong %(table)s"
+
+#, python-format
+msgid "%(time)s on your clock. The database keeps UTC."
+msgstr "Giờ của bạn là %(time)s. Database lưu giờ UTC."
+
+msgid "In UTC, 7 hours behind Vietnam"
+msgstr "Nhập giờ UTC, tức là giờ Việt Nam trừ đi 7 tiếng"
+
+msgid "Rows that belong to this one"
+msgstr "Hàng ở bảng khác thuộc về hàng này"
+
+msgid "Add the row"
+msgstr "Thêm hàng"
+
+msgid "Close"
+msgstr "Đóng"
+
+msgid "Download CSV"
+msgstr "Tải CSV"
+
+msgid "Search all columns"
+msgstr "Tìm trong mọi cột"
+
+msgid "Condition"
+msgstr "Điều kiện"
+
+msgid "Remove this filter"
+msgstr "Bỏ điều kiện này"
+
+msgid "Select all rows on this page"
+msgstr "Chọn mọi hàng ở trang này"
+
+#, python-format
+msgid "Select row %(name)s"
+msgstr "Chọn hàng %(name)s"
+
+#, python-format
+msgid "Edit row %(name)s"
+msgstr "Sửa hàng %(name)s"
+
+msgid "rows chosen"
+msgstr "hàng đã chọn"
+
+msgid "This table is empty."
+msgstr "Bảng này đang trống."
+
+msgid "This table has no primary key, so its rows can only be changed with SQL."
+msgstr "Bảng này không có khoá chính nên chỉ sửa được bằng SQL."
+
+msgid "Run SQL"
+msgstr "Chạy SQL"
+
+#, python-format
+msgid "Ctrl Enter runs it. One statement at a time, %(seconds)s seconds at most. What changes something asks first."
+msgstr "Bấm Ctrl Enter để chạy. Mỗi lần một câu lệnh, tối đa %(seconds)s giây. Lệnh làm thay đổi dữ liệu sẽ hỏi lại trước."
+
+#, python-format
+msgid "This affects %(n)s row"
+msgid_plural "This affects %(n)s rows"
+msgstr[0] "Lệnh này đụng tới %(n)s hàng"
+
+msgid "It was only tried out: nothing has been saved yet. What a statement changes is not kept row by row, so it cannot be undone here."
+msgstr "Mới chạy thử thôi, chưa lưu gì cả. Sửa bằng SQL thì không giữ lại giá trị cũ của từng hàng, nên lưu rồi là không hoàn tác được ở đây."
+
+msgid "Save the change"
+msgstr "Lưu thay đổi"
+
+msgid "Do nothing"
+msgstr "Thôi"
+
+msgid "This affects nothing"
+msgstr "Lệnh này không thay đổi gì"
+
+msgid "No row matches the statement."
+msgstr "Không có hàng nào khớp với câu lệnh."
+
+msgid "This cannot be tried out or taken back"
+msgstr "Lệnh này không chạy thử được và không hoàn tác được"
+
+msgid "It has not been run yet. The site’s code expects the tables as they are now: pages can stop working when a table or column goes."
+msgstr "Nó chưa chạy. Site đang dựa vào cấu trúc bảng hiện tại, mất một bảng hay một cột là có trang ngừng hoạt động."
+
+#, python-format
+msgid "The newest dump of the database is from %(time)s."
+msgstr "Bản sao lưu mới nhất của database là lúc %(time)s."
+
+msgid "There is no dump of the database on this server."
+msgstr "Máy chủ này chưa có bản sao lưu nào của database."
+
+msgid "For a new one, run this on the server first:"
+msgstr "Muốn có bản mới thì chạy lệnh này trên máy chủ trước:"
+
+msgid "Run it"
+msgstr "Chạy luôn"
+
+#, python-format
+msgid "The first %(n)s rows. Download the CSV for all of them."
+msgstr "%(n)s hàng đầu tiên. Muốn lấy hết thì tải CSV."
+
+#, python-format
+msgid "%(s)s seconds"
+msgstr "%(s)s giây"
+
+msgid "Change with SQL"
+msgstr "Sửa bằng SQL"
+
+msgid "Points to"
+msgstr "Trỏ tới"
+
+msgid "primary key"
+msgstr "khoá chính"
+
+msgid "allowed"
+msgstr "được phép"
+
+msgid "Indexes"
+msgstr "Chỉ mục"
+
+msgid "unique"
+msgstr "duy nhất"
+
+msgid "Tables that point here"
+msgstr "Bảng trỏ tới bảng này"
+
+msgid "The statement that makes this table"
+msgstr "Câu lệnh tạo bảng này"
+
+msgid "About this table"
+msgstr "Về bảng này"
+
+msgid "Rows"
+msgstr "Hàng"
+
+msgid "Structure"
+msgstr "Cấu trúc"
+
+msgid "Table"
+msgstr "Bảng"
+
+msgid "What is in it"
+msgstr "Chứa gì"
+
+msgid "Size"
+msgstr "Dung lượng"
+
+#, python-format
+msgid "%(n)s table"
+msgid_plural "%(n)s tables"
+msgstr[0] "%(n)s bảng"
+
+msgid "Lock"
+msgstr "Khoá lại"
+
+msgid "Find a table"
+msgstr "Tìm bảng"
+
+#, python-format
+msgid "%(n)s empty table"
+msgid_plural "%(n)s empty tables"
+msgstr[0] "%(n)s bảng đang trống"
+
+msgid "No table has this in its name."
+msgstr "Không có bảng nào tên như vậy."
+
+msgid "Whoever gets in here can change everything on the site, so it asks for your password again. It closes after 30 minutes without use."
+msgstr "Vào được đây là sửa được mọi thứ trên site, nên cần nhập lại mật khẩu. 30 phút không dùng thì tự khoá."
+
+msgid "What you have just sent goes on once the password is right."
+msgstr "Nhập đúng mật khẩu thì thao tác bạn vừa gửi sẽ chạy tiếp."
+
+#, python-format
+msgid "Password of %(username)s"
+msgstr "Mật khẩu của %(username)s"
+
+msgid "Open the database"
+msgstr "Mở database"

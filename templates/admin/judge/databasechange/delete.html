@@ -1,0 +1,27 @@
+{% extends "admin/judge/databasechange/base.html" %}
+{% load i18n %}
+
+{% block content_title %}<h1 class="page-title">{% blocktrans count n=rows|length %}Delete {{ n }} row?{% plural %}Delete {{ n }} rows?{% endblocktrans %}</h1>{% endblock %}
+
+{% block content %}
+<form class="panel confirm db-confirm" method="post" action="{% url 'admin:judge_databasechange_delete' table.name %}">{% csrf_token %}
+    {% if problem %}<p class="errornote" role="alert">{{ problem }}</p>{% endif %}
+    {% for query in chosen %}<input type="hidden" name="row" value="{{ query }}">{% endfor %}
+    <ul class="db-gone">
+        {% for row in rows %}
+        <li><a class="text-link" href="{{ row.url }}">{{ row.name }}</a>{% for name, cell in row.cells %} <span><small>{{ name }}</small> {% include "admin/judge/databasechange/cell.html" %}</span>{% endfor %}</li>
+        {% empty %}
+        <li>{% trans 'These rows are not there any more.' %}</li>
+        {% endfor %}
+    </ul>
+    {% if pointing %}
+    <p class="confirm__lead">{% trans 'The server will not delete them as long as these rows belong to them:' %}</p>
+    <ul class="db-list">{% for item in pointing %}<li>{% if item.url %}<a class="text-link" href="{{ item.url }}">{{ item.table }}</a>{% else %}<span>{{ item.table }}</span>{% endif %}<small>{{ item.column }}</small><b>{{ item.count }}</b></li>{% endfor %}</ul>
+    {% if admin_url %}<p>{% blocktrans %}To delete everything that belongs to it too, <a class="text-link" href="{{ admin_url }}">use its admin page</a>.{% endblocktrans %}</p>{% endif %}
+    {% endif %}
+    <div class="confirm__buttons">
+        {% if rows and not pointing %}<button type="submit" class="btn-danger" name="_delete" value="1">{% trans 'Delete' %}</button>{% endif %}
+        <a class="btn-ghost" href="{% url 'admin:judge_databasechange_rows' table.name %}">{% if rows and not pointing %}{% trans 'Keep it' %}{% else %}{% trans 'Go back' %}{% endif %}</a>
+    </div>
+</form>
+{% endblock %}

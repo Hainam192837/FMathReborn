@@ -1,0 +1,40 @@
+{% extends "admin/judge/databasechange/table_base.html" %}
+{% load i18n %}
+
+{% block object-tools %}
+<div class="adm-head__tools"><a class="btn-secondary" href="{% url 'admin:judge_databasechange_sql' %}?sql={{ alter|urlencode }}"><i class="fa-solid fa-terminal" aria-hidden="true"></i>{% trans 'Change with SQL' %}</a></div>
+{% endblock %}
+
+{% block table_content %}
+<div class="list-table">
+    <table class="table-base">
+        <thead><tr><th scope="col">{% trans 'Column' %}</th><th scope="col">{% trans 'Type' %}</th><th scope="col">NULL</th><th scope="col">{% trans 'Default' %}</th><th scope="col">{% trans 'Points to' %}</th></tr></thead>
+        <tbody>
+            {% for item in columns %}
+            <tr>
+                <td><code>{{ item.column.name }}</code>{% if item.column.name in table.key %} <span class="status-badge status-badge-info">{% trans 'primary key' %}</span>{% endif %}{% if item.column.label %} <small>{{ item.column.label }}</small>{% endif %}</td>
+                <td class="nowrap"><code>{{ item.column.full_type }}</code>{% if item.column.extra %} <small>{{ item.column.extra }}</small>{% endif %}</td>
+                <td class="nowrap">{% if item.column.nullable %}{% trans 'allowed' %}{% else %}<span class="db-null">{% trans 'no' %}</span>{% endif %}</td>
+                <td>{% if item.column.has_default %}<code>{{ item.column.default }}</code>{% endif %}</td>
+                <td>{% if item.url %}<a class="text-link" href="{{ item.url }}">{{ item.column.points_to.0 }}</a>.{{ item.column.points_to.1 }}{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div class="db-pair">
+    <section class="panel db-panel">
+        <h2 class="section-heading">{% trans 'Indexes' %}</h2>
+        {% if indexes %}
+        <ul class="db-list">{% for index in indexes %}<li><span>{{ index.columns|join:", " }}{% if index.unique %} <span class="status-badge status-badge-info">{% trans 'unique' %}</span>{% endif %}</span><small>{{ index.name }}</small></li>{% endfor %}</ul>
+        {% else %}<p class="row-note">{% trans 'None' %}</p>{% endif %}
+    </section>
+    <section class="panel db-panel">
+        <h2 class="section-heading">{% trans 'Tables that point here' %}</h2>
+        {% if pointers %}
+        <ul class="db-list">{% for pointer in pointers %}<li><a class="text-link" href="{{ pointer.url }}">{{ pointer.table }}</a><small>{{ pointer.column }}</small></li>{% endfor %}</ul>
+        {% else %}<p class="row-note">{% trans 'None' %}</p>{% endif %}
+    </section>
+</div>
+<details class="db-more"><summary>{% trans 'The statement that makes this table' %}</summary><pre class="panel db-statement">{{ statement }}</pre></details>
+{% endblock %}

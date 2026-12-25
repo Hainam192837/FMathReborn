@@ -1,0 +1,25 @@
+{% load i18n %}
+{% if list %}
+<div class="list-table">
+    <table class="table-base db-tables">
+        <thead>
+            <tr>
+                <th scope="col">{% trans 'Table' %}</th>
+                <th scope="col">{% trans 'What is in it' %}</th>
+                <th scope="col" class="is-number">{% trans 'Rows' %}</th>
+                <th scope="col" class="is-number">{% trans 'Size' %}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for table in list %}
+            <tr data-table="{{ table.name }} {{ table.title }}">
+                <td><a href="{% url 'admin:judge_databasechange_rows' table.name %}"><code>{{ table.name }}</code></a></td>
+                <td class="db-tables__title">{{ table.title }}</td>
+                <td class="is-number">{% if table.is_estimate %}≈ {% endif %}{{ table.rows }}</td>
+                <td class="is-number nowrap">{{ table.size|filesizeformat }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}

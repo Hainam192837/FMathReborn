@@ -1,0 +1,77 @@
+{% extends "admin/judge/databasechange/table_base.html" %}
+{% load i18n %}
+
+{% block object-tools %}
+<div class="adm-head__tools">
+    {% if table.can_change %}<a class="btn-primary" href="{% url 'admin:judge_databasechange_add' table.name %}"><i class="fa-solid fa-plus" aria-hidden="true"></i>{% trans 'Add a row' %}</a>{% endif %}
+    <a class="btn-secondary" href="{% url 'admin:judge_databasechange_sql' %}?sql={{ select|urlencode }}"><i class="fa-solid fa-terminal" aria-hidden="true"></i>SQL</a>
+    <a class="btn-secondary" href="{{ csv_url }}"><i class="fa-solid fa-file-csv" aria-hidden="true"></i>{% trans 'Download CSV' %}</a>
+</div>
+{% endblock %}
+
+{% block table_content %}
+<div class="list-tools db-tools">
+    <form class="list-search" method="get" role="search">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" name="q" value="{{ search }}" placeholder="{% trans 'Search all columns' %}" aria-label="{% trans 'Search all columns' %}">
+        {% include "admin/judge/databasechange/kept.html" %}
+        <button type="submit" class="btn-secondary">{% trans 'Search' %}</button>
+    </form>
+    <form class="db-filter" method="get" data-db-filter>
+        {% if search %}<input type="hidden" name="q" value="{{ search }}">{% endif %}
+        {% include "admin/judge/databasechange/kept.html" %}
+        <select name="f" aria-label="{% trans 'Column' %}">{% for column in table.columns %}<option>{{ column.name }}</option>{% endfor %}</select>
+        <select name="o" aria-label="{% trans 'Condition' %}">{% for value, name in operators.items %}<option value="{{ value }}"{% if value == "null" or value == "set" %} data-no-value{% endif %}>{{ name }}</option>{% endfor %}</select>
+        <input type="text" name="v" autocomplete="off" aria-label="{% trans 'Value' %}">
+        <button type="submit" class="btn-secondary">{% trans 'Filter' %}</button>
+    </form>
+</div>
+{% if filters %}
+<ul class="db-chips" aria-label="{% trans 'Filters' %}">
+    {% for filter in filters %}<li><a href="{{ filter.without }}" title="{% trans 'Remove this filter' %}">{{ filter.text }}<i class="fa-solid fa-xmark" aria-hidden="true"></i></a></li>{% endfor %}
+</ul>
+{% endif %}
+{% if problem %}<p class="errornote" role="alert">{{ problem }}</p>{% endif %}
+
+{% if rows %}
+<form method="post" action="{% url 'admin:judge_databasechange_delete' table.name %}">{% csrf_token %}
+    <div class="list-table db-rows">
+        <table class="table-base">
+            <thead>
+                <tr>
+                    {% if table.can_change %}<th scope="col" class="db-rows__open"><input type="checkbox" data-tick-all aria-label="{% trans 'Select all rows on this page' %}"></th>{% endif %}
+                    {% for header in headers %}
+                    <th scope="col"{% if header.sort %} aria-sort="{{ header.sort }}"{% endif %}><a href="{{ header.url }}" title="{{ header.column.full_type }}">{{ header.column.name }}{% if header.sort %}<i class="fa-solid {% if header.sort == 'ascending' %}fa-arrow-up{% else %}fa-arrow-down{% endif %}" aria-hidden="true"></i>{% endif %}</a></th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                <tr>
+                    {% if table.can_change %}<td class="db-rows__open"><input type="checkbox" class="action-select" name="row" value="{{ row.key }}" aria-label="{% blocktrans with name=row.name %}Select row {{ name }}{% endblocktrans %}"><a class="row-icon" href="{% url 'admin:judge_databasechange_row' table.name %}?{{ row.key }}" title="{% trans 'Edit' %}" aria-label="{% blocktrans with name=row.name %}Edit row {{ name }}{% endblocktrans %}"><i class="fa-solid fa-pen" aria-hidden="true"></i></a></td>{% endif %}
+                    {% for cell in row.cells %}<td{% if cell.is_number %} class="is-number"{% endif %}>{% include "admin/judge/databasechange/cell.html" %}</td>{% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if table.can_change %}
+    <footer class="adm-save adm-save--list" data-db-chosen>
+        <span><b data-chosen-count>0</b> {% trans 'rows chosen' %}</span>
+        <button type="submit" class="btn-danger">{% trans 'Delete' %}…</button>
+    </footer>
+    {% endif %}
+</form>
+{% include "admin/judge/databasechange/pages.html" %}
+{% elif not problem %}
+<div class="panel list-none">
+    {% if search or filters %}
+    <p>{% trans 'Nothing matches this search.' %}</p>
+    <a class="btn-secondary" href="?">{% trans 'Show everything' %}</a>
+    {% else %}
+    <p>{% trans 'This table is empty.' %}</p>
+    {% endif %}
+</div>
+{% endif %}
+{% if not table.can_change %}<p class="row-note db-below">{% trans 'This table has no primary key, so its rows can only be changed with SQL.' %}</p>{% endif %}
+{% endblock %}

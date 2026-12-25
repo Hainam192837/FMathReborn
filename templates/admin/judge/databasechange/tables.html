@@ -1,0 +1,30 @@
+{% extends "admin/judge/databasechange/base.html" %}
+{% load i18n %}
+
+{% block breadcrumbs %}{% endblock %}
+{% block content_title %}<h1 class="page-title">{% trans 'Database' %} <span class="adm-head__count">{% blocktrans count n=total %}{{ n }} table{% plural %}{{ n }} tables{% endblocktrans %}, {{ size|filesizeformat }}</span></h1>{% endblock %}
+
+{% block object-tools %}
+<div class="adm-head__tools">
+    <a class="btn-primary" href="{% url 'admin:judge_databasechange_sql' %}"><i class="fa-solid fa-terminal" aria-hidden="true"></i>{% trans 'Run SQL' %}</a>
+    <a class="btn-secondary" href="{% url 'admin:judge_databasechange_log' %}"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>{% trans 'Changes made here' %}</a>
+    <form method="post" action="{% url 'admin:judge_databasechange_lock' %}">{% csrf_token %}<button type="submit" class="btn-ghost"><i class="fa-solid fa-lock" aria-hidden="true"></i>{% trans 'Lock' %}</button></form>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="list-tools">
+    <div class="list-search">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" data-find-table autocomplete="off" spellcheck="false" placeholder="{% trans 'Find a table' %}" aria-label="{% trans 'Find a table' %}">
+    </div>
+</div>
+<div data-tables>
+    {% include "admin/judge/databasechange/table_list.html" with list=tables %}
+</div>
+<details class="db-more" data-tables{% if not tables %} open{% endif %}>
+    <summary>{% blocktrans count n=empty_tables|length %}{{ n }} empty table{% plural %}{{ n }} empty tables{% endblocktrans %}</summary>
+    {% include "admin/judge/databasechange/table_list.html" with list=empty_tables %}
+</details>
+<p class="panel list-none" data-no-table hidden>{% trans 'No table has this in its name.' %}</p>
+{% endblock %}

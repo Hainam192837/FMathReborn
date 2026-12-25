@@ -1,0 +1,35 @@
+{% extends "admin/judge/databasechange/base.html" %}
+{% load i18n %}
+
+{% block db_path %}<li><a href="{% url 'admin:judge_databasechange_log' %}">{% trans 'Changes made here' %}</a></li>{% endblock %}
+{% block content_title %}<h1 class="page-title">{% if change.table %}{{ change.get_action_display }}: {{ change.table }} {{ change.key|join:", " }}{% else %}{% trans 'SQL statement' %}{% endif %}</h1>{% endblock %}
+{% block object-tools %}
+<div class="adm-head__tools">
+    {% if row_url %}<a class="btn-secondary" href="{{ row_url }}">{% trans 'Open the row' %}</a>{% endif %}
+    {% if change.can_be_undone %}<form method="post" action="{% url 'admin:judge_databasechange_undo' change.pk %}">{% csrf_token %}<button type="submit" class="btn-primary"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>{% if change.action == "A" %}{% trans 'Delete the row again' %}{% elif change.action == "D" %}{% trans 'Put the row back' %}{% else %}{% trans 'Put the old values back' %}{% endif %}</button></form>{% endif %}
+</div>
+{% endblock %}
+
+{% block content %}
+<p class="adm-lead">{{ change.user.username|default:"?" }}, {{ change.time|date:"H:i:s d/m/Y" }}{% if change.undone_on %}. {% blocktrans with time=change.undone_on|date:"H:i d/m/Y" %}Undone at {{ time }}.{% endblocktrans %}{% endif %}</p>
+{% if change.statement %}
+<pre class="panel db-statement">{{ change.statement }}</pre>
+{% if change.row_count %}<p class="db-below">{% blocktrans count n=change.row_count %}{{ n }} row affected{% plural %}{{ n }} rows affected{% endblocktrans %}</p>{% endif %}
+<p class="db-below"><a class="btn-secondary" href="{% url 'admin:judge_databasechange_sql' %}?sql={{ change.statement|urlencode }}">{% trans 'Open in Run SQL' %}</a></p>
+{% else %}
+<div class="list-table">
+    <table class="table-base db-diff">
+        <thead><tr><th scope="col">{% trans 'Column' %}</th>{% if change.before %}<th scope="col">{% trans 'Before' %}</th>{% endif %}{% if change.after %}<th scope="col">{% trans 'After' %}</th>{% endif %}</tr></thead>
+        <tbody>
+            {% for column in columns %}
+            <tr>
+                <td><code>{{ column.name }}</code></td>
+                {% if change.before %}<td>{% include "admin/judge/databasechange/cell.html" with cell=column.before %}</td>{% endif %}
+                {% if change.after %}<td>{% include "admin/judge/databasechange/cell.html" with cell=column.after %}</td>{% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

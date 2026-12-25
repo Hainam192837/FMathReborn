@@ -1,0 +1,11 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block bodyclass %}adm-db{% endblock %}
+{% block breadcrumbs %}
+<ol>
+    <li><a href="{% url 'admin:judge_databasechange_changelist' %}">{% trans 'Database' %}</a></li>
+    {% if table and not on_table %}<li><a href="{% url 'admin:judge_databasechange_rows' table.name %}">{{ table.name }}</a></li>{% endif %}
+    {% block db_path %}{% endblock %}
+</ol>
+{% endblock %}

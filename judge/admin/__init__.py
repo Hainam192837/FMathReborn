@@ -16,6 +16,7 @@ from judge.admin.backup import TelegramBackupAdmin
 from judge.admin.comments import CommentAdmin
 from judge.admin.contest import ContestAdmin, ContestParticipationAdmin, ContestSubmissionAdmin, ContestTagAdmin
 from judge.admin.curriculum import CurriculumAdmin
+from judge.admin.database import DatabaseAdmin
 from judge.admin.interface import (
     BlogPostAdmin,
     CourseAdmin,
@@ -46,6 +47,7 @@ from judge.models import (
     ContestTag,
     CourseModel,
     Curriculum,
+    DatabaseChange,
     Judge,
     Language,
     License,
@@ -84,6 +86,7 @@ admin.site.register(Judge, JudgeAdmin)
 admin.site.register(Language, LanguageAdmin)
 admin.site.register(License, LicenseAdmin)
 admin.site.register(SiteTheme, SiteThemeAdmin)
+admin.site.register(DatabaseChange, super_admin_only(DatabaseAdmin))
 admin.site.register(TelegramBackup, super_admin_only(TelegramBackupAdmin))
 admin.site.register(NavigationBar, NavigationBarAdmin)
 admin.site.register(Organization, OrganizationAdmin)

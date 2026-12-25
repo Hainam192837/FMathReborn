@@ -425,6 +425,102 @@
         });
     });
 
+    // ---------- Database ----------
+
+    var findTable = one('[data-find-table]');
+
+    if (findTable) {
+        var tableRows = all('[data-table]').map(function (row) { return { row: row, name: plain(row.dataset.table) }; });
+        var showTables = function () {
+            var words = plain(findTable.value).split(/\s+/);
+            var found = false;
+            tableRows.forEach(function (table) {
+                var fits = words.every(function (word) { return table.name.indexOf(word) !== -1; });
+                table.row.hidden = !fits;
+                found = found || fits;
+            });
+            all('[data-tables]').forEach(function (group) {
+                group.hidden = !one('[data-table]:not([hidden])', group);
+                if (group.tagName === 'DETAILS' && words[0]) { group.open = true; }
+            });
+            one('[data-no-table]').hidden = found;
+        };
+        findTable.addEventListener('input', showTables);
+        findTable.addEventListener('keydown', function (event) {
+            var first = one('[data-table]:not([hidden]) a');
+            if (event.key === 'Enter' && findTable.value.trim() && first) { first.click(); }
+        });
+        showTables();
+    }
+
+    // The value of a filter such as "is NULL" stays empty
+    all('[data-db-filter]').forEach(function (form) {
+        var operator = form.elements.o[form.elements.o.length - 1] || form.elements.o;
+        var value = form.elements.v[form.elements.v.length - 1] || form.elements.v;
+        // Without other filters, elements.o is the select itself, whose items are its options
+        if (operator.tagName === 'OPTION') { operator = form.elements.o; }
+        var showValue = function () {
+            value.hidden = 'noValue' in operator.options[operator.selectedIndex].dataset;
+            if (value.hidden) { value.value = ''; }
+        };
+        operator.addEventListener('change', showValue);
+        showValue();
+    });
+
+    all('[data-reveal]').forEach(function (button) {
+        var cover = button.textContent;
+        button.addEventListener('click', function () {
+            button.textContent = button.textContent === cover ? button.dataset.reveal : cover;
+        });
+    });
+
+    all('[data-nullable]').forEach(function (field) {
+        var box = one('.db-field__null input', field);
+        var value = one('[name^="v-"]', field);
+        var showNull = function () { field.classList.toggle('is-null', box.checked); };
+        box.addEventListener('change', showNull);
+        // Whoever types a value does not mean NULL any more
+        ['input', 'change'].forEach(function (name) {
+            value.addEventListener(name, function () {
+                box.checked = false;
+                showNull();
+            });
+        });
+        showNull();
+    });
+
+    all('[data-db-chosen]').forEach(function (bar) {
+        var boxes = all('.action-select', bar.closest('form'));
+        var ticks = one('[data-tick-all]', bar.closest('form'));
+        var showChosen = function () {
+            var chosen = boxes.filter(function (box) { return box.checked; }).length;
+            boxes.forEach(function (box) { box.closest('tr').classList.toggle('grp-selected', box.checked); });
+            bar.classList.toggle('is-needed', chosen > 0);
+            one('[data-chosen-count]', bar).textContent = chosen;
+            ticks.checked = chosen === boxes.length;
+            ticks.indeterminate = chosen > 0 && chosen < boxes.length;
+        };
+        ticks.addEventListener('change', function () {
+            boxes.forEach(function (box) { box.checked = ticks.checked; });
+            showChosen();
+        });
+        boxes.forEach(function (box) { box.addEventListener('change', showChosen); });
+        window.addEventListener('pageshow', showChosen);
+        showChosen();
+    });
+
+    var sql = document.getElementById('db-sql');
+
+    if (sql) {
+        sql.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+                event.preventDefault();
+                sql.form.requestSubmit(one('.btn-primary', sql.form));
+            }
+        });
+        if (document.activeElement === sql) { sql.setSelectionRange(sql.value.length, sql.value.length); }
+    }
+
     // ---------- Theme samples ----------
 
     var samples = all('.theme-card__sample iframe');

@@ -1,0 +1,19 @@
+{% extends "admin/judge/databasechange/base.html" %}
+{% load i18n %}
+
+{% block content_title %}
+<h1 class="page-title db-name">{{ table.name }}{% if page %} <span class="adm-head__count">{{ page.paginator.count }}</span>{% endif %}</h1>
+{% if table_title %}<p class="db-title">{{ table_title }}</p>{% endif %}
+{% endblock %}
+
+{% block content %}
+{% url 'admin:judge_databasechange_rows' table.name as rows_url %}
+{% url 'admin:judge_databasechange_structure' table.name as structure_url %}
+<nav class="tab-strip db-tabs" aria-label="{% trans 'About this table' %}">
+    <ul>
+        <li><a class="tab-link{% if request.path == rows_url %} tab-link-active{% endif %}" href="{{ rows_url }}"{% if request.path == rows_url %} aria-current="page"{% endif %}>{% trans 'Rows' %}</a></li>
+        <li><a class="tab-link{% if request.path == structure_url %} tab-link-active{% endif %}" href="{{ structure_url }}"{% if request.path == structure_url %} aria-current="page"{% endif %}>{% trans 'Structure' %}</a></li>
+    </ul>
+</nav>
+{% block table_content %}{% endblock %}
+{% endblock %}

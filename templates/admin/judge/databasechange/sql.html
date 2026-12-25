@@ -1,0 +1,63 @@
+{% extends "admin/judge/databasechange/base.html" %}
+{% load i18n %}
+
+{% block content_title %}<h1 class="page-title">{% trans 'Run SQL' %}</h1>{% endblock %}
+{% block object-tools %}<div class="adm-head__tools"><a class="btn-secondary" href="{% url 'admin:judge_databasechange_log' %}"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>{% trans 'Changes made here' %}</a></div>{% endblock %}
+
+{% block content %}
+<form class="form-card db-sql" method="post" action="{% url 'admin:judge_databasechange_sql' %}">{% csrf_token %}
+    <textarea name="sql" id="db-sql" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="{% trans 'SQL statement' %}" placeholder="SELECT id, code, name FROM judge_problem ORDER BY id DESC LIMIT 20"{% if not result %} autofocus{% endif %}>
+{{ sql }}</textarea>
+    <div class="db-sql__end">
+        <button type="submit" class="btn-primary">{% trans 'Run' %}</button>
+        <button type="submit" class="btn-secondary" name="_csv" value="1">{% trans 'Download CSV' %}</button>
+        <p class="row-note">{% blocktrans %}Ctrl Enter runs it. One statement at a time, {{ seconds }} seconds at most. What changes something asks first.{% endblocktrans %}</p>
+    </div>
+</form>
+
+<div role="status">
+{% if problem %}<p class="errornote db-error">{{ problem }}</p>{% endif %}
+
+{% if result.kind == "change" and not result.saved %}
+<form class="panel confirm" method="post" action="{% url 'admin:judge_databasechange_sql' %}">{% csrf_token %}
+    <input type="hidden" name="sql" value="{{ sql }}">
+    <input type="hidden" name="_agreed" value="{{ result.row_count }}">
+    {% if result.row_count %}
+    <h2 class="section-heading">{% blocktrans count n=result.row_count %}This affects {{ n }} row{% plural %}This affects {{ n }} rows{% endblocktrans %}</h2>
+    <p>{% trans 'It was only tried out: nothing has been saved yet. What a statement changes is not kept row by row, so it cannot be undone here.' %}</p>
+    <div class="confirm__buttons">
+        <button type="submit" class="btn-danger">{% trans 'Save the change' %}</button>
+        <a class="btn-ghost" href="{% url 'admin:judge_databasechange_sql' %}?sql={{ sql|urlencode }}">{% trans 'Do nothing' %}</a>
+    </div>
+    {% else %}
+    <h2 class="section-heading">{% trans 'This affects nothing' %}</h2>
+    <p>{% trans 'No row matches the statement.' %}</p>
+    {% endif %}
+</form>
+{% elif result.kind == "other" and not result.saved %}
+<form class="panel confirm" method="post" action="{% url 'admin:judge_databasechange_sql' %}">{% csrf_token %}
+    <input type="hidden" name="sql" value="{{ sql }}">
+    <input type="hidden" name="_agreed" value="yes">
+    <h2 class="section-heading">{% trans 'This cannot be tried out or taken back' %}</h2>
+    <p>{% trans 'It has not been run yet. The site’s code expects the tables as they are now: pages can stop working when a table or column goes.' %}</p>
+    <p>{% if dumped_on %}{% blocktrans with time=dumped_on|date:"H:i d/m/Y" %}The newest dump of the database is from {{ time }}.{% endblocktrans %}{% else %}{% trans 'There is no dump of the database on this server.' %}{% endif %} {% trans 'For a new one, run this on the server first:' %} <code>sudo fmath-dump</code></p>
+    <div class="confirm__buttons">
+        <button type="submit" class="btn-danger">{% trans 'Run it' %}</button>
+        <a class="btn-ghost" href="{% url 'admin:judge_databasechange_sql' %}?sql={{ sql|urlencode }}">{% trans 'Do nothing' %}</a>
+    </div>
+</form>
+{% endif %}
+
+{% if result.columns %}
+<p class="db-sum">{% if result.has_more %}{% blocktrans with n=result.rows|length %}The first {{ n }} rows. Download the CSV for all of them.{% endblocktrans %}{% else %}{% blocktrans count n=result.rows|length %}{{ n }} row{% plural %}{{ n }} rows{% endblocktrans %}{% endif %} {% if result.seconds >= 0.01 %}<small>{% blocktrans with s=result.seconds|floatformat:2 %}{{ s }} seconds{% endblocktrans %}</small>{% endif %}</p>
+{% if rows %}
+<div class="list-table db-rows">
+    <table class="table-base">
+        <thead><tr>{% for name in result.columns %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for row in rows %}<tr>{% for cell in row %}<td>{% include "admin/judge/databasechange/cell.html" %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table>
+</div>
+{% endif %}
+{% endif %}
+</div>
+{% endblock %}

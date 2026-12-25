@@ -1,0 +1,10 @@
+{% load i18n %}
+{% if page.paginator.num_pages > 1 %}
+<nav class="list-pages" aria-label="{% trans 'Pages' %}">
+    <ul>
+        {% for item in pages %}
+        {% if not item %}<li class="list-pages__gap">…</li>{% elif item.number == page.number %}<li><span class="this-page" aria-current="page">{{ item.number }}</span></li>{% else %}<li><a href="{{ item.url }}">{{ item.number }}</a></li>{% endif %}
+        {% endfor %}
+    </ul>
+</nav>
+{% endif %}

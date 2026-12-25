@@ -73,6 +73,7 @@ MENU = (
     ),
     (),
     (("judge.SiteTheme", _("Site theme"), "fa-palette"),),
+    (("judge.DatabaseChange", _("Database"), "fa-database"),),
     (("judge.TelegramBackup", _("Backups by Telegram"), "fa-box-archive"),),
     (
         ("judge.MiscConfig", _("System settings"), "fa-gear"),
