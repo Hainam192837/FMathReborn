@@ -1,3 +1,5 @@
+import threading
+
 from django.test import SimpleTestCase
 from lxml import html
 
@@ -125,6 +127,16 @@ class TestMarkdown(SimpleTestCase):
         self.assertHTMLEqual(markdown(MATHML_N, self.BLEACHED_STYLE), MATHML_N)
         cleaner = get_cleaner(self.BLEACHED_STYLE, None)
         self.assertHTMLEqual(cleaner.clean(MATHML_CHUDNOVSKY), MATHML_CHUDNOVSKY)
+
+    def test_threads_do_not_share_a_cleaner(self):
+        # Two pages rendered at once by the same one lose parts to each other
+        others = []
+        thread = threading.Thread(target=lambda: others.append(get_cleaner(self.BLEACHED_STYLE, None)))
+        thread.start()
+        thread.join()
+        own = get_cleaner(self.BLEACHED_STYLE, None)
+        self.assertIs(get_cleaner(self.BLEACHED_STYLE, None), own)
+        self.assertIsNot(others[0], own)
 
     def test_no_bleach(self):
         self.assertHTMLEqual(markdown("<script>void(0)</script>", self.UNBLEACHED_STYLE), "<script>void(0)</script>")

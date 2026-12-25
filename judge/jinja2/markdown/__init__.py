@@ -1,4 +1,5 @@
 import logging
+import threading
 
 import markdown as md
 from bleach.css_sanitizer import CSSSanitizer
@@ -18,12 +19,19 @@ logger = logging.getLogger("judge.html")
 NOFOLLOW_WHITELIST = settings.NOFOLLOW_EXCLUDED
 
 
-cleaner_cache = {}
+class CleanerCache(threading.local):
+    """A cleaner keeps its state in itself while it works. Shared by threads, it mixes their pages."""
+
+    def __init__(self):
+        self.by_name = {}
+
+
+cleaner_cache = CleanerCache()
 
 
 def get_cleaner(name, params):
-    if name in cleaner_cache:
-        return cleaner_cache[name]
+    if name in cleaner_cache.by_name:
+        return cleaner_cache.by_name[name]
 
     params = (params or {}).copy()
 
@@ -35,7 +43,7 @@ def get_cleaner(name, params):
         params["attributes"] = params.get("attributes", {}).copy()
         params["attributes"].update(mathml_attrs)
 
-    cleaner = cleaner_cache[name] = Cleaner(**params)
+    cleaner = cleaner_cache.by_name[name] = Cleaner(**params)
     return cleaner
 
 
