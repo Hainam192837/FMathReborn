@@ -26,13 +26,14 @@ const DEBUGGER = '127.0.0.1:18766';
  */
 async function open(program, args) {
   const child = spawn(program, args, { stdio: 'ignore' });
-  for (let tries = 0; tries < 120; tries += 1) {
-    const answer = await fetch(`http://${DEBUGGER}/json/version`).catch(() => null);
+  // The first window after a build took more than 30 seconds on GitHub once
+  for (const end = Date.now() + 90000; Date.now() < end; await pause(250)) {
+    const answer = await fetch(`http://${DEBUGGER}/json/version`, { signal: AbortSignal.timeout(5000) }).catch(() => null);
     if (answer?.ok) return child;
     if (child.exitCode !== null) throw new Error(`The program ended by itself with code ${child.exitCode}`);
-    await pause(250);
   }
-  const list = "Get-CimInstance Win32_Process | Where-Object Name -match 'fmath|webview' | Select-Object -First 2 | ForEach-Object CommandLine";
+  const list = "Get-CimInstance Win32_Process | Where-Object Name -match 'fmath|webview' | Select-Object -First 2 | ForEach-Object CommandLine; "
+    + "Get-NetTCPConnection -LocalPort 18766 -ErrorAction SilentlyContinue | ForEach-Object { \"$($_.LocalAddress) $($_.State)\" }";
   throw new Error(`The program shows no page:\n${execFileSync('powershell', ['-Command', list], { encoding: 'utf8' })}`);
 }
 
