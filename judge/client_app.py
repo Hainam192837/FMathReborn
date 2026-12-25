@@ -4,7 +4,7 @@ RELEASES = "https://github.com/Hainam192837/FMathReborn/releases"
 
 # Raise LATEST after GitHub has released a new version, because /download links to its files from then on.
 # Programs older than OLDEST ask to be updated before they go on.
-LATEST = "1.1.1"
+LATEST = "1.1.2"
 OLDEST = "1.0.0"
 
 # The names of the files are made in .github/workflows/client.yml
