@@ -4,10 +4,12 @@ import itertools
 import json
 import os
 from datetime import datetime, timedelta
+from math import isfinite
 from operator import attrgetter, itemgetter
 
 from django import forms
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import Permission, User
@@ -15,7 +17,7 @@ from django.contrib.auth.views import LoginView, PasswordChangeView, redirect_to
 from django.contrib.auth.views import LogoutView as BaseLogoutView
 from django.contrib.contenttypes.models import ContentType
 from django.core.cache import cache
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Count, Max, Min
 from django.db.models.fields import DateField
@@ -40,6 +42,7 @@ from judge.models.profile import Organization
 from judge.performance_points import get_pp_breakdown
 from judge.ratings import rating_class, rating_progress
 from judge.tasks import prepare_user_data
+from judge.utils.avatar import make_avatar
 from judge.utils.celery import task_status_by_id, task_status_url_by_id
 from judge.utils.problems import contest_completed_ids, user_completed_ids
 from judge.utils.ranker import ranker
@@ -64,6 +67,7 @@ __all__ = [
     "UserPrepareData",
     "users",
     "edit_profile",
+    "edit_avatar",
     "EditProfile",
     "CreateCSVUser",
     "ConfirmCSVUser",
@@ -521,6 +525,31 @@ def edit_profile(request):
 
 @require_POST
 @login_required
+def edit_avatar(request):
+    if request.profile.mute:
+        raise Http404()
+    if "remove" in request.POST:
+        request.profile.set_avatar(None)
+        messages.success(request, _("Your picture has been removed."))
+    elif "picture" not in request.FILES:
+        messages.error(request, _("Choose a picture first."))
+    else:
+        try:
+            crop = [float(number) for number in request.POST.get("crop", "").split(",")]
+            crop = crop if len(crop) == 3 and all(map(isfinite, crop)) else None
+        except ValueError:
+            crop = None
+        try:
+            request.profile.set_avatar(make_avatar(request.FILES["picture"], crop))
+        except ValidationError as error:
+            messages.error(request, error.message)
+        else:
+            messages.success(request, _("Your new picture is in use."))
+    return HttpResponseRedirect(reverse("user_edit_profile"))
+
+
+@require_POST
+@login_required
 def generate_api_token(request):
     profile = request.profile
     with revisions.create_revision(atomic=True):
@@ -567,7 +596,20 @@ class UserList(QueryStringSortMixin, DiggPaginatorMixin, TitleMixin, SafeListVie
             Profile.objects.filter(is_unlisted=False, user__is_active=True)
             .order_by(self.order)
             .select_related("user")
-            .only("display_rank", "user__username", "points", "rating", "performance_points", "problem_count")
+            .only(
+                "display_rank",
+                "user__username",
+                "user__email",
+                "points",
+                "rating",
+                "performance_points",
+                "problem_count",
+                "name",
+                "verified",
+                "super_admin",
+                "avatar",
+                "mute",
+            )
         )
 
     def get_context_data(self, **kwargs):

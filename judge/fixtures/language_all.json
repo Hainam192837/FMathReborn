@@ -974,5 +974,21 @@
         "description": "",
         "extension": "cpp"
     }
+},
+{
+    "model": "judge.language",
+    "pk": 77,
+    "fields": {
+        "key": "CPPTHEMIS",
+        "name": "C++ Themis",
+        "short_name": "C++ Themis",
+        "common_name": "C++",
+        "ace": "c_cpp",
+        "pygments": "cpp",
+        "template": "#include <bits/stdc++.h>\r\n\r\nusing namespace std;\r\n\r\nint main() {\r\n    return 0;\r\n}",
+        "info": "",
+        "description": "Compile options, the same as in Themis: `g++ -std=c++14 -pipe -O2 -s -static -lm -x c++ -Wl,-z,stack-size=66060288`",
+        "extension": "cpp"
+    }
 }
 ]

@@ -33,6 +33,7 @@ from judge.admin.submission import SubmissionAdmin
 from judge.admin.taxon import ProblemClassAdmin, ProblemGroupAdmin, ProblemTypeAdmin, SchoolYearAdmin
 from judge.admin.theme import SiteThemeAdmin
 from judge.admin.ticket import TicketAdmin
+from judge.admin.wiki import WikiPageAdmin
 from judge.models import (
     Achievement,
     BlogPost,
@@ -63,6 +64,7 @@ from judge.models import (
     Submission,
     TelegramBackup,
     Ticket,
+    WikiPage,
 )
 from judge.models.problem_data import LogDownloadTestCase, PublicSolution
 from judge.utils.super_admin import super_admin_only
@@ -94,6 +96,7 @@ admin.site.register(Profile, ProfileAdmin)
 admin.site.register(SchoolYear, SchoolYearAdmin)
 admin.site.register(Submission, SubmissionAdmin)
 admin.site.register(Ticket, TicketAdmin)
+admin.site.register(WikiPage, WikiPageAdmin)
 admin.site.register(CourseModel, CourseAdmin)
 admin.site.register(PublicSolution, PublicSolutionAdmin)
 admin.site.register(Curriculum, CurriculumAdmin)

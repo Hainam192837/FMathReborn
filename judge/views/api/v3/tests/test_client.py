@@ -471,6 +471,14 @@ class ClientTestCase(CommonDataMixin, TestCase):
         self.assertNotIn("email", data)
         self.assertEqual(self.ask("/client/me", self.other).json()["ratings"], [])
 
+    def test_own_picture_has_a_full_address(self):
+        # The client is not on this site, so it can do nothing with "/avatars/..."
+        profile = self.student.profile
+        profile.avatar = "anh.webp"
+        profile.save()
+        address = self.ask("/client/me").json()["avatar"]
+        self.assertRegex(address, r"^https?://[^/]+/avatars/anh\.webp$")
+
     def test_people(self):
         self.other.profile.performance_points = 50
         self.other.profile.save()

@@ -3,7 +3,7 @@ from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 from django.utils import timezone
 
-from judge.models import BlogPost, Contest, Organization, Problem, Solution
+from judge.models import BlogPost, Contest, Organization, Problem, Solution, WikiPage
 
 
 class ProblemSitemap(Sitemap):
@@ -74,6 +74,17 @@ class SolutionSitemap(Sitemap):
 
     def location(self, obj):
         return reverse("problem_editorial", args=obj)
+
+
+class WikiSitemap(Sitemap):
+    changefreq = "monthly"
+    priority = 0.7
+
+    def items(self):
+        return WikiPage.objects.filter(visible=True)
+
+    def lastmod(self, page):
+        return page.updated_on
 
 
 class HomePageSitemap(Sitemap):

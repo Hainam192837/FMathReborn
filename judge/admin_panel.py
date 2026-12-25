@@ -61,6 +61,7 @@ MENU = (
     (),
     (
         ("judge.BlogPost", _("Posts"), "fa-newspaper"),
+        ("judge.WikiPage", _("Wiki pages")),
         ("judge.Comment", _("Comments")),
         ("judge.CommentLock", _("Comment locks")),
         ("flatpages.FlatPage", _("Static pages")),

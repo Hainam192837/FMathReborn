@@ -33,6 +33,7 @@ Repo này xuất phát từ nhánh DMOJ trước đây nhưng hiện đã đư�
 - `judge/`: app chính chứa models, views, bridge, API, tasks, admin.
 - `templates/`: giao diện người dùng và admin.
 - `resources/`: CSS, JS, assets tĩnh, submodule frontend.
+- `wiki/`: các bài viết ban đầu của trang Wiki, dạng Markdown.
 - `tempdata/`: static/media/cache/problem data khi chạy local.
 - `.devcontainer/`: môi trường dev bằng container.
 
@@ -128,7 +129,10 @@ python manage.py compilejsi18n
 
 ```bash
 python manage.py migrate
+python manage.py load_wiki
 ```
+
+`load_wiki` đưa các bài trong thư mục `wiki/` lên trang Wiki. Từ đó bài được sửa trong trang quản trị, nên bài nào đã có trên web thì lệnh này để nguyên. Thêm `--overwrite` nếu muốn ghi đè bằng bản trong thư mục.
 
 ### 8. Tạo tài khoản quản trị
 
@@ -246,6 +250,7 @@ sudo systemctl enable --now fmath-dump.timer
 - Chạy riêng các process: web, celery worker, bridge, websocket server.
 - Cấu hình lại Redis/MySQL theo hạ tầng thật, không dùng `host.docker.internal`.
 - Kiểm tra lại static/media path trong `tempdata/` trước khi triển khai lâu dài.
+- Cho Nginx phục vụ `/avatars/` từ `MEDIA_ROOT/avatars/`, đó là ảnh đại diện mà thành viên tải lên.
 
 ## Dev Container
 

@@ -1228,6 +1228,154 @@
     }
   }
 
+  /* ---------- Wiki ---------- */
+
+  .wiki-find {
+    @apply max-w-md;
+  }
+
+  .wiki-section {
+    scroll-margin-top: 5rem;
+    @apply mt-10;
+  }
+
+  .wiki-section[hidden],
+  .wiki-topic[hidden],
+  .wiki-topic li[hidden] {
+    display: none;
+  }
+
+  /* Như mục lục sách: chủ đề đứng bên trái, các trang của nó bên phải */
+  .wiki-topic {
+    border-top: 1px solid var(--app-border);
+    @apply mt-3 grid gap-x-10 gap-y-1 py-3 lg:grid-cols-[13rem_minmax(0,1fr)];
+  }
+
+  .wiki-topic__name {
+    color: var(--app-text-secondary);
+    @apply pt-2 font-semibold;
+  }
+
+  .wiki-topic__pages {
+    @apply -mx-3 grid gap-x-6 sm:grid-cols-2;
+  }
+
+  .wiki-topic__pages a {
+    @apply block h-full rounded-xl px-3 py-2;
+  }
+
+  .wiki-topic__pages a:hover {
+    background: var(--app-accent-soft);
+  }
+
+  .wiki-topic__title {
+    @apply block text-[1.05rem] font-semibold;
+  }
+
+  .wiki-topic__summary {
+    color: var(--app-text-secondary);
+    @apply block leading-snug;
+  }
+
+  .wiki-page {
+    @apply grid grid-cols-[minmax(0,1fr)] gap-x-16 lg:grid-cols-[minmax(0,1fr)_14rem];
+  }
+
+  .wiki-contents {
+    @apply hidden self-start lg:sticky lg:top-24 lg:block;
+  }
+
+  .wiki-contents a {
+    border-left: 2px solid var(--app-border);
+    color: var(--app-text-secondary);
+    @apply block py-1.5 pl-3 leading-snug;
+  }
+
+  .wiki-contents ul {
+    @apply mt-2;
+  }
+
+  .wiki-contents a:hover {
+    color: var(--app-text);
+  }
+
+  .wiki-contents a[aria-current] {
+    border-left-color: var(--app-accent);
+    color: var(--app-text);
+    @apply font-semibold;
+  }
+
+  .wiki-turn {
+    border-top: 1px solid var(--app-border);
+    @apply mt-12 flex flex-wrap justify-between gap-x-8 gap-y-4 pt-5;
+  }
+
+  .wiki-turn a {
+    @apply font-semibold;
+  }
+
+  .wiki-turn a:hover {
+    color: var(--app-accent);
+  }
+
+  .wiki-turn span {
+    color: var(--app-text-secondary);
+    @apply block text-sm font-normal;
+  }
+
+  .wiki-turn__next {
+    @apply ml-auto text-right;
+  }
+
+  /* ---------- Chọn file, chọn ảnh ---------- */
+
+  input[type='file']:focus-visible + label {
+    outline: 2px solid var(--app-accent);
+    outline-offset: 2px;
+  }
+
+  #editor.is-drop-target #ace_source {
+    outline: 2px dashed var(--app-accent);
+    outline-offset: 3px;
+  }
+
+  .avatar-dialog {
+    background: var(--app-panel-solid, var(--app-panel));
+    border: 1px solid var(--app-border-strong);
+    color: var(--app-text);
+    width: min(23rem, calc(100vw - 2rem));
+    @apply m-auto rounded-2xl p-6;
+  }
+
+  .avatar-dialog::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+
+  /* Hình tròn cho thấy phần còn lại khi ảnh hiện tròn, hình vuông là phần được giữ */
+  .avatar-dialog__stage {
+    background: var(--app-panel-strong);
+    touch-action: none;
+    @apply relative mt-4 aspect-square w-full cursor-grab overflow-hidden rounded-xl;
+  }
+
+  .avatar-dialog__stage:active {
+    @apply cursor-grabbing;
+  }
+
+  .avatar-dialog__stage::after {
+    border-radius: 50%;
+    box-shadow: 0 0 0 20rem rgb(0 0 0 / 0.38);
+    content: '';
+    @apply pointer-events-none absolute inset-0;
+  }
+
+  .avatar-dialog__stage img {
+    height: auto;
+    max-width: none;
+    transform-origin: 0 0;
+    @apply pointer-events-none absolute top-0 left-0 select-none;
+  }
+
   /* ---------- Trang tải FMath Code ---------- */
 
   .download {
@@ -2370,6 +2518,36 @@
     @apply text-target;
   }
 
+  /* Tên của super admin: dải cầu vồng trôi qua chữ. Mỗi màu đều đủ đậm để đọc trên nền của mọi theme. */
+  .super-admin {
+    --rainbow: #c81d3c, #b04a00, #856200, #187532, #00718a, #2c57e0, #8a35d6, #c01a86, #c81d3c;
+  }
+
+  .dark .super-admin {
+    --rainbow: #ff8a94, #ffab66, #ffd957, #7be592, #55d9ec, #9bb8ff, #cda4ff, #ff93d4, #ff8a94;
+  }
+
+  .super-admin a,
+  .super-admin:not(:has(a)) {
+    animation: rainbow 7s linear infinite;
+    background: linear-gradient(90deg, var(--rainbow)) 0 0 / 9em 100%;
+    background-clip: text;
+    font-weight: 700;
+    -webkit-text-fill-color: transparent;
+  }
+
+  @keyframes rainbow {
+    to { background-position: 9em 0; }
+  }
+
+  @media (forced-colors: active) {
+    .super-admin a,
+    .super-admin:not(:has(a)) {
+      background: none;
+      -webkit-text-fill-color: currentColor;
+    }
+  }
+
   .rate-box {
     @apply w-5;
   }
@@ -2624,6 +2802,45 @@
 
 .custom-typography :where(h1, h2, h3, h4) {
   scroll-margin-top: 5rem;
+}
+
+/* Code trong wiki: từ khoá theo màu nhấn, chú thích lùi lại phía sau */
+.wiki-article > :first-child {
+  margin-top: 0;
+}
+
+.wiki-article .highlight {
+  tab-size: 4;
+}
+
+.wiki-article .highlight :is(.k, .kd, .kr, .kn, .kt, .nb, .cp, .ow) {
+  color: var(--app-accent);
+}
+
+.wiki-article .highlight :is(.k, .kd, .kr, .kn, .ow) {
+  font-weight: 650;
+}
+
+.wiki-article .highlight :is(.c, .c1, .cm, .cpf, .ch) {
+  color: var(--app-text-muted);
+}
+
+.wiki-article table code {
+  white-space: nowrap;
+}
+
+/* Trên điện thoại, bảng rộng tự cuộn chứ không đẩy cả trang */
+@media (max-width: 47.99rem) {
+  .wiki-article table {
+    display: block;
+    overflow-x: auto;
+    /* Giữ lại cả phần chữ mà KaTeX giấu cho máy đọc màn hình */
+    position: relative;
+  }
+
+  .wiki-article :is(th, td) {
+    min-width: 8.5rem;
+  }
 }
 
 .comment-body.custom-typography {

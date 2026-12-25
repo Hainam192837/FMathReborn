@@ -12,7 +12,7 @@ from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
-from django.db import models
+from django.db import models, transaction
 from django.db.models import F, Max
 from django.urls import reverse
 from django.utils import timezone
@@ -29,6 +29,7 @@ from judge.models.runtime import Language
 
 # from judge.models.contest import RATE, NEWBIE
 from judge.ratings import rating_class
+from judge.utils.avatar import get_avatar_storage, new_avatar_name
 from judge.utils.two_factor import webauthn_decode
 
 # from sortedm2m.fields import SortedManyToManyField
@@ -240,6 +241,9 @@ class Profile(models.Model):
     expiration_date = models.DateTimeField(null=True, blank=True)
     super_admin = models.BooleanField(_("super admin"), default=False)
     can_download_all_testcases = models.BooleanField(_("can download all testcases"), default=False)
+    avatar = models.ImageField(
+        _("avatar"), storage=get_avatar_storage, upload_to=new_avatar_name, blank=True, default="", editable=False
+    )
 
     @cached_property
     def organization(self):
@@ -338,14 +342,28 @@ class Profile(models.Model):
         return self.user.username
 
     @classmethod
-    def get_user_css_class(cls, display_rank, rating, rating_colors=settings.DMOJ_RATING_COLORS):
+    def get_user_css_class(cls, display_rank, rating, rating_colors=settings.DMOJ_RATING_COLORS, super_admin=False):
+        css_class = display_rank
         if rating_colors:
-            return "rating %s %s" % (rating_class(rating) if rating is not None else "rate-none", display_rank)
-        return display_rank
+            css_class = "rating %s %s" % (rating_class(rating) if rating is not None else "rate-none", display_rank)
+        return "%s super-admin" % css_class if super_admin else css_class
 
     @cached_property
     def css_class(self):
-        return self.get_user_css_class(self.display_rank, self.rating)
+        return self.get_user_css_class(self.display_rank, self.rating, super_admin=self.super_admin)
+
+    def set_avatar(self, picture):
+        """Takes a picture from make_avatar, or None to go back to the one from Gravatar."""
+        old = self.avatar.name
+        if picture is None:
+            self.avatar = ""
+        else:
+            self.avatar.save("", picture, save=False)
+        self.save(update_fields=["avatar"])
+        if old:
+            transaction.on_commit(lambda: self.avatar.storage.delete(old))
+
+    set_avatar.alters_data = True
 
     @cached_property
     def webauthn_id(self):

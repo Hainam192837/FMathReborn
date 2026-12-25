@@ -1,4 +1,5 @@
 import re
+from urllib.parse import urljoin
 
 from judge.jinja2.gravatar import gravatar
 from judge.views.api.v3.serializers.users import serialize_profile_summary
@@ -64,7 +65,7 @@ def serialize_own_profile(profile, base_url):
     ratings = profile.ratings.select_related("contest").order_by("contest__end_time", "contest_id")
     return {
         **serialize_person(profile),
-        "avatar": gravatar(profile, 176),
+        "avatar": urljoin(base_url, gravatar(profile, 176)),
         "about": about,
         "organizations": [organization.name for organization in profile.organizations.all()],
         "contest_count": profile.contest_history.filter(virtual=0).count(),

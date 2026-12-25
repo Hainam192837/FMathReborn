@@ -107,3 +107,10 @@ class SuperAdminAccountTestCase(TestCase):
                     self.assertContains(response, "field-error")
         self.assertTrue(User.objects.filter(pk=self.owner.pk).exists())
         self.assertFalse(User.objects.filter(pk=self.member.pk).exists())
+
+    def test_only_the_name_of_the_super_admin_is_a_rainbow(self):
+        self.assertIn("super-admin", Profile.objects.get(user=self.owner).css_class.split())
+        for user in (self.superuser, self.member):
+            self.assertNotIn("super-admin", Profile.objects.get(user=user).css_class)
+        for page, times in ((reverse("user_list"), 1), (reverse("user_page", args=[self.owner.username]), 1)):
+            self.assertContains(self.client.get(page), " super-admin", msg_prefix=page)

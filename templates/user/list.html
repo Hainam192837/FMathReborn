@@ -10,8 +10,8 @@
 
 {% macro podium(place, profile) %}
     <li class="podium__place podium__place--{{ place }}">
-        <img src="{{ gravatar(profile.user, 176) }}" width="88" height="88" alt="" class="podium__avatar">
-        <a href="{{ url('user_page', profile.username) }}" class="podium__name {{ rating_class(profile.rating) if profile.rating else '' }}">{{ profile.name or profile.username }}</a>
+        <img src="{{ gravatar(profile, 176) }}" width="88" height="88" alt="" class="podium__avatar">
+        <a href="{{ url('user_page', profile.username) }}" class="podium__name {% if profile.super_admin %}super-admin{% elif profile.rating %}{{ rating_class(profile.rating) }}{% endif %}">{{ profile.name or profile.username }}</a>
         <p class="text-app-text-secondary dark:text-app-dark-text-secondary">{{ _('%(points)s points', points=profile.performance_points|floatformat(0)) }}</p>
         <div class="podium__step"><span class="sr-only">{{ _('Rank') }}</span> {{ place }}</div>
     </li>

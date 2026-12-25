@@ -22,7 +22,8 @@ def get_user(username, data):
         element.text = username
         return element
 
-    element = Element("span", {"class": Profile.get_user_css_class(*data)})
+    rank, rating, super_admin = data
+    element = Element("span", {"class": Profile.get_user_css_class(rank, rating, super_admin=super_admin)})
     link = Element("a", {"href": reverse("user_page", args=[username])})
     link.text = username
     element.append(link)
@@ -52,9 +53,9 @@ def get_user_rating(username, data):
 
 def get_user_info(usernames):
     return {
-        name: (rank, rating)
-        for name, rank, rating in Profile.objects.filter(user__username__in=usernames).values_list(
-            "user__username", "display_rank", "rating"
+        name: data
+        for name, *data in Profile.objects.filter(user__username__in=usernames).values_list(
+            "user__username", "display_rank", "rating", "super_admin"
         )
     }
 

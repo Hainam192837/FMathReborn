@@ -22,7 +22,9 @@ from judge.sitemap import (
     SolutionSitemap,
     UrlSitemap,
     UserSitemap,
+    WikiSitemap,
 )
+from judge.utils.avatar import get_avatar_storage
 from judge.views import (
     TitledTemplateView,
     about,
@@ -46,6 +48,7 @@ from judge.views import (
     two_factor,
     user,
     widgets,
+    wiki,
 )
 from judge.views.api import sync_api
 from judge.views.api.v3 import api as api_v3
@@ -234,6 +237,8 @@ urlpatterns = [
         name="about_codes",
     ),
     path("download/", about.download, name="download"),
+    path("wiki/", wiki.wiki, name="wiki"),
+    path("wiki/<slug:slug>/", wiki.wiki_page, name="wiki_page"),
     path("500/", exception),
     path("admin/", admin.site.urls),
     path("i18n/", include("django.conf.urls.i18n")),
@@ -348,6 +353,7 @@ urlpatterns = [
     ),
     path("user", user.UserAboutPage.as_view(), name="user_page"),
     path("edit/profile/", user.edit_profile, name="user_edit_profile"),
+    path("edit/profile/avatar/", user.edit_avatar, name="user_edit_avatar"),
     path("edit/<int:user>", user.EditProfile.as_view(), name="edit_profile"),
     path("data/prepare/", user.UserPrepareData.as_view(), name="user_prepare_data"),
     path("data/download/", user.UserDownloadData.as_view(), name="user_download_data"),
@@ -703,10 +709,12 @@ urlpatterns = [
                 "organization": OrganizationSitemap,
                 "blog": BlogPostSitemap,
                 "solutions": SolutionSitemap,
+                "wiki": WikiSitemap,
                 "pages": UrlSitemap(
                     [
                         {"location": "/about/", "priority": 0.9},
                         {"location": "/download/", "priority": 0.8},
+                        {"location": "/wiki/", "priority": 0.8},
                     ]
                 ),
             }
@@ -805,3 +813,4 @@ if "impersonate" in settings.INSTALLED_APPS:
 if settings.DEBUG:
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    urlpatterns += static("/avatars/", document_root=get_avatar_storage().location)

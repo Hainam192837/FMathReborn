@@ -129,7 +129,7 @@ class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
     ordering = ("user__username",)
     search_fields = ("user__username", "ip", "user__email")
     list_filter = ("language", TimezoneFilter)
-    actions = ("recalculate_points",)
+    actions = ("recalculate_points", "remove_avatars")
     actions_on_top = True
     actions_on_bottom = True
     form = ProfileForm
@@ -215,6 +215,15 @@ class ProfileAdmin(NoBatchDeleteMixin, VersionAdmin):
         )
 
     recalculate_points.short_description = _("Recalculate scores")
+
+    @admin.action(permissions=["change"], description=_("Remove their pictures"))
+    def remove_avatars(self, request, queryset):
+        profiles = [profile for profile in queryset.exclude(avatar="") if self.has_change_permission(request, profile)]
+        for profile in profiles:
+            profile.set_avatar(None)
+        self.message_user(
+            request, ngettext("%d picture removed.", "%d pictures removed.", len(profiles)) % len(profiles)
+        )
 
     def get_form(self, request, obj=None, **kwargs):
         form = super(ProfileAdmin, self).get_form(request, obj, **kwargs)

@@ -19,7 +19,7 @@
             <td class="pl-0! text-right text-lg font-bold">{{ rank }}</td>
             <td class="w-full pl-5!">
                 <div class="flex min-w-0 items-center gap-3">
-                    <img loading="lazy" src="{{ gravatar(user.user, 80) }}" width="40" height="40" class="size-10 shrink-0 rounded-full" alt="">
+                    <img loading="lazy" src="{{ gravatar(user, 80) }}" width="40" height="40" class="size-10 shrink-0 rounded-full" alt="">
                     <div class="min-w-0 leading-snug wrap-anywhere">
                         {{ link_user(user) }}
                         {% if user.name %}<span class="block text-sm text-app-text-secondary dark:text-app-dark-text-secondary">@{{ user.user.username }}</span>{% endif %}

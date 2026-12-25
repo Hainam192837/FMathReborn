@@ -439,6 +439,11 @@
 
   /* Chế độ sáng: khung lọc xanh da trời, cuộc thi đang chạy màu hồng */
   .modern[data-theme='pop']:not(.dark) {
+    /* Tên super admin đứng trên nền xanh trời của trang cá nhân nên cần màu đậm hơn */
+    .super-admin {
+      --rainbow: #b11935, #994000, #755600, #15692c, #006379, #284fcb, #7d30c2, #a91776, #b11935;
+    }
+
     .filter-panel {
       --app-border: rgb(26 18 48 / 0.25);
       --app-text-secondary: #32274a;

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title_row %}
+<div class="page-head">
+    <p class="mb-2"><a href="{{ url('wiki') }}#{{ page.section }}" class="text-link">{{ page.get_section_display() }}</a></p>
+    <div class="page-head__row">
+        <h1 class="page-title">{{ page.title }}</h1>
+        {% if perms.judge.change_wikipage %}
+        <a href="{{ url('admin:judge_wikipage_change', page.id) }}" class="btn-secondary">{{ _('Edit') }}</a>
+        {% endif %}
+    </div>
+    <p class="mt-3 max-w-[62ch] text-[1.15rem] leading-relaxed text-app-text-secondary dark:text-app-dark-text-secondary">{{ page.summary }}</p>
+</div>
+{% endblock %}
+
+{% block body %}
+{% if not page.visible %}
+<p class="form-note">{{ _('Visitors do not see this page yet.') }}</p>
+{% endif %}
+<div class="wiki-page">
+    <div class="min-w-0">
+        <article class="custom-typography wiki-article">{{ html|safe }}</article>
+
+        {% if problems %}
+        <section class="mt-12" aria-labelledby="practice">
+            <h2 id="practice" class="section-heading">{{ _('Practise on') }}</h2>
+            <ul class="list">
+                {% for id, code, name in problems %}
+                <li class="flex items-baseline justify-between gap-4 py-3">
+                    <a href="{{ url('problem_detail', code) }}" class="font-semibold hover:text-app-accent dark:hover:text-app-dark-accent">{{ name }}</a>
+                    {% if id in completed_problem_ids %}<span class="shrink-0 text-(--app-success)"><i class="fa-solid fa-check" aria-hidden="true"></i> {{ _('Solved') }}</span>{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+
+        {% if before or after %}
+        <nav class="wiki-turn" aria-label="{{ _('Other pages') }}">
+            {% if before %}<a href="{{ before.get_absolute_url() }}" rel="prev"><span>{{ _('Previous page') }}</span>{{ before.title }}</a>{% endif %}
+            {% if after %}<a href="{{ after.get_absolute_url() }}" rel="next" class="wiki-turn__next"><span>{{ _('Next page') }}</span>{{ after.title }}</a>{% endif %}
+        </nav>
+        {% endif %}
+    </div>
+
+    {% if headings|length > 1 %}
+    <nav class="wiki-contents" aria-labelledby="contents">
+        <h2 id="contents" class="section-title">{{ _('On this page') }}</h2>
+        <ul>
+            {% for anchor, text in headings %}
+            <li><a href="#{{ anchor }}">{{ text }}</a></li>
+            {% endfor %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block bodyend %}
+{{ super() }}
+{% include "mathjax-load.html" %}
+{% include "copybuttonload.html" %}
+<script>
+    (function () {
+        var links = document.querySelectorAll('.wiki-contents a');
+        if (!links.length) return;
+        function mark() {
+            var now = links[0], root = document.documentElement;
+            // The last headings cannot reach the top: at the end of the page the one that was clicked counts
+            var atEnd = root.scrollHeight - window.innerHeight - window.scrollY < 2;
+            links.forEach(function (link) {
+                var top = document.getElementById(link.hash.slice(1)).getBoundingClientRect().top;
+                if (top < 140 || (atEnd && top > 0 && link.hash === location.hash)) now = link;
+            });
+            links.forEach(function (link) {
+                if (link === now) link.setAttribute('aria-current', 'true');
+                else link.removeAttribute('aria-current');
+            });
+        }
+        window.addEventListener('scroll', mark, {passive: true});
+        window.addEventListener('hashchange', mark);
+        mark();
+    })();
+</script>
+{% endblock %}

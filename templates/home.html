@@ -171,7 +171,7 @@
                 <ul class="list">
                     {% for comment in comments[:5] %}
                     <li class="flex items-start gap-3 py-3">
-                        <img loading="lazy" class="mt-0.5 size-8 rounded-full" src="{{ gravatar(comment.author.user, 80) }}" alt="">
+                        <img loading="lazy" class="mt-0.5 size-8 rounded-full" src="{{ gravatar(comment.author, 80) }}" alt="">
                         <div class="min-w-0">
                             <a href="{{ comment.link }}#comment-{{ comment.id }}" class="line-clamp-1 font-semibold hover:text-app-accent dark:hover:text-app-dark-accent">{{ comment.page_title }}</a>
                             <div class="text-app-text-muted dark:text-app-dark-text-muted">{{ link_user(comment.author) }}, {{ relative_time(comment.time) }}</div>

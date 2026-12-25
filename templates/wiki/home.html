@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title_row %}
+<div class="page-head">
+    <div class="page-head__row">
+        <h1 class="page-title">Wiki</h1>
+        {% if perms.judge.add_wikipage %}
+        <a href="{{ url('admin:judge_wikipage_add') }}" class="btn-secondary">{{ _('Write a page') }}</a>
+        {% endif %}
+    </div>
+    <p class="mt-3 max-w-[62ch] text-[1.2rem] leading-relaxed text-app-text-secondary dark:text-app-dark-text-secondary">
+        {{ _('Algorithms, tips and functions to remember, with code that has been run.') }}
+    </p>
+</div>
+{% endblock %}
+
+{% block body %}
+<div class="wiki-find">
+    <label for="wiki-find" class="sr-only">{{ _('Find a page') }}</label>
+    <input type="search" id="wiki-find" class="input-base" placeholder="{{ _('Find a page, for example: knapsack, bfs, lower_bound') }}" autocomplete="off">
+</div>
+<p id="wiki-nothing" class="mt-8" role="status" hidden>{{ _('No page matches. Try a shorter word.') }}</p>
+
+{% for section, name, topics in sections %}
+<section class="wiki-section" aria-labelledby="{{ section }}">
+    <h2 id="{{ section }}" class="section-heading">{{ name }}</h2>
+    {% for topic, pages in topics %}
+    <div class="wiki-topic">
+        <h3 class="wiki-topic__name">{{ topic }}</h3>
+        <ul class="wiki-topic__pages">
+            {% for page in pages %}
+            <li data-find="{{ page.title }} {{ topic }} {{ page.summary }} {{ page.keywords }}">
+                <a href="{{ page.get_absolute_url() }}">
+                    <span class="wiki-topic__title">{{ page.title }}{% if not page.visible %} <i class="fa-solid fa-eye-slash text-xs" title="{{ _('Hidden from visitors') }}"></i>{% endif %}</span>
+                    <span class="wiki-topic__summary">{{ page.summary }}</span>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endfor %}
+</section>
+{% else %}
+<p class="mt-8">{{ _('Nothing has been written yet.') }}</p>
+{% endfor %}
+{% endblock %}
+
+{% block bodyend %}
+{{ super() }}
+<script>
+    (function () {
+        var input = document.getElementById('wiki-find'), nothing = document.getElementById('wiki-nothing');
+        // "quy hoach dong" finds "Quy hoạch động"
+        function plain(text) {
+            return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+        }
+        var items = [].map.call(document.querySelectorAll('.wiki-topic li'), function (item) {
+            return {item: item, text: plain(item.dataset.find)};
+        });
+        function find() {
+            var words = plain(input.value).split(/\s+/), found = 0;
+            items.forEach(function (entry) {
+                entry.item.hidden = !words.every(function (word) { return entry.text.includes(word); });
+                found += !entry.item.hidden;
+            });
+            document.querySelectorAll('.wiki-topic, .wiki-section').forEach(function (group) {
+                group.hidden = !group.querySelector('li:not([hidden])');
+            });
+            nothing.hidden = found > 0 || !items.length;
+        }
+        input.addEventListener('input', find);
+        // The browser may put the old words back after "Back"
+        window.addEventListener('pageshow', find);
+    })();
+</script>
+{% endblock %}

@@ -120,6 +120,8 @@ def profile_update(sender, instance, **kwargs):
 
 @receiver(post_delete, sender=Profile)
 def profile_delete(sender, instance, **kwargs):
+    if instance.avatar:
+        instance.avatar.storage.delete(instance.avatar.name)
     bump_api_metadata_prefix(
         "api:v3:users:list:",
         f"api:v3:users:{instance.user.username}:",

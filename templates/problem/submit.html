@@ -15,7 +15,12 @@
 
                 function update_language_template() {
                     var source = $('textarea#id_source');
-                    if (source.val() == window.previous_template.replace(/\r/g, '') || source.val() == '') {
+
+                    function is_untouched() {
+                        return source.val() == window.previous_template.replace(/\r/g, '') || source.val() == '';
+                    }
+
+                    if (is_untouched()) {
                         var lang_id = $('#id_language').val();
                         var code = localStorage.getItem('submit:' + $('#id_language').val());
 
@@ -31,7 +36,8 @@
                             $.get('{{ url('language_template_ajax') }}', {
                                 id: lang_id
                             }).done(function (template) {
-                                update_submit_area(template);
+                                // The person may have opened a file or picked another language meanwhile
+                                if (is_untouched() && $('#id_language').val() == lang_id) update_submit_area(template);
                             });
                         }
                     }
@@ -77,14 +83,18 @@
                     });
                 }
 
-                $('#id_language').change(function () {
+                function follow_language() {
                     var lang = $("#id_language").find("option:selected").attr('data-ace');
                     window.ace_source.getSession().setMode("ace/mode/" + lang);
                     update_language_template();
+                }
+
+                $('#id_language').change(function () {
+                    if (hasEditor()) follow_language();
                 });
 
-                $('#ace_source').on('ace_load', function (e, editor) {
-                    update_language_template();
+                function start_editor(editor) {
+                    follow_language();
                     editor.commands.addCommand({
                         name: 'save',
                         bindKey: {win: 'Ctrl-S', mac: 'Command-S'},
@@ -92,35 +102,22 @@
                             localStorage.setItem('submit:' + $('#id_language').val(), editor.getSession().getValue());
                         }
                     });
-                    /*
                     editor.commands.addCommand({
                         name: 'open',
                         bindKey: {win: 'Ctrl-O', mac: 'Command-O'},
                         exec: function () {
-                            $('#file_select').click();
+                            $('#source_file').click();
                         }
                     });
-                    */
                     editor.getSession().setUseWrapMode(true);
                     editor.setFontSize(15);
                     editor.setPrintMarginColumn(100);
                     editor.focus();
-                    /*
-                    $(editor.container).on('dragover', function (e) {
-                        var types = e.originalEvent.dataTransfer.types;
-                        if (types && Array.prototype.indexOf.call(types, 'Files') !== -1) {
-                            e.stopPropagation();
-                            e.preventDefault();
-                        }
-                    });
+                }
 
-                    $(editor.container).on('drop', function (e) {
-                        e.preventDefault();
-                        $('#file_select').prop('files', e.originalEvent.dataTransfer.files);
-                        handleFileSelect();
-                    });
-                    */
-                });
+                // The editor is made when the window has loaded, sometimes before this function runs
+                if (hasEditor()) start_editor(window.ace_source);
+                else $('#ace_source').on('ace_load', function (e, editor) { start_editor(editor); });
 
                 $(window).resize(function () {
                     $('#ace_source').height(Math.max($(window).height() - 400, 300));
@@ -186,31 +183,94 @@
                     handleFileChange()
                 }
 
+                $('#source_file').on('change', function () {
+                    openSourceFile(this.files[0]);
+                    // So that the same file can be opened again after a change
+                    this.value = '';
+                });
+
+                // Ace takes a dropped file for text to move, so catch it on the way down
+                function dropOnEditor(e) {
+                    if (!e.dataTransfer || Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') === -1) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    $('#editor').toggleClass('is-drop-target', e.type === 'dragover');
+                    if (e.type === 'drop') openSourceFile(e.dataTransfer.files[0]);
+                }
+
+                ['dragover', 'dragleave', 'drop'].forEach(function (type) {
+                    document.getElementById('editor').addEventListener(type, dropOnEditor, true);
+                });
+
                 $('#file_drag').on('dragover', fileDragHover);
                 $('#file_drag').on('dragleave', fileDragHover);
                 $('#file_drag').on('drop', fileDropHandler);
             });
 
-            function handleFileSelect() {
-                var file = $('#file_select')[0].files[0];
-                if (file && window.FileReader) {
-                    var reader = new FileReader();
-                    reader.onload = function () {
-                        ace_source.session.setValue(reader.result);
+            // Before there is an editor, the browser gives this name to the element around it
+            function hasEditor() {
+                return Boolean(window.ace_source && window.ace_source.getSession);
+            }
 
-                        if (file.name.search('.') != -1) {
-                            var ext = file.name.split('.').pop();
-                            var languages = $('#id_language')[0].options;
-                            for (var i = languages.length - 1; i >= 0; i--) {
-                                if (languages[i].getAttribute('data-fileonly') === 'False' && languages[i].getAttribute('data-ext') === ext) {
-                                    $('#id_language').val(languages[i].value).change();
-                                    break;
-                                }
-                            }
-                        }
-                    };
-                    reader.readAsText(file);
+            // Other names that people give to files of a language
+            var SAME_EXTENSION = {cc: 'cpp', cxx: 'cpp', 'c++': 'cpp', pyw: 'py', pp: 'pas', dpr: 'pas', lpr: 'pas'};
+
+            function sayAboutFile(text, failed) {
+                $('#source_file_status').text(text).toggleClass('field-error mt-0!', failed);
+            }
+
+            function decodeSource(buffer) {
+                var bytes = new Uint8Array(buffer);
+                if (bytes[0] === 0xFF && bytes[1] === 0xFE) return new TextDecoder('utf-16le').decode(buffer);
+                if (bytes[0] === 0xFE && bytes[1] === 0xFF) return new TextDecoder('utf-16be').decode(buffer);
+                // A program, a picture or an archive, not text
+                if (bytes.indexOf(0) !== -1) return null;
+                try {
+                    return new TextDecoder('utf-8', {fatal: true}).decode(buffer);
+                } catch (error) {
+                    // Old Vietnamese comments from Windows
+                    return new TextDecoder('windows-1258').decode(buffer);
                 }
+            }
+
+            // The language chosen now wins, then the newest one with this extension (they are in order of name)
+            function chooseLanguageFor(name) {
+                var ext = name.indexOf('.') === -1 ? '' : name.split('.').pop().toLowerCase();
+                ext = SAME_EXTENSION[ext] || ext;
+                var select = document.getElementById('id_language');
+                var fits = Array.prototype.filter.call(select.options, function (option) {
+                    return option.getAttribute('data-fileonly') === 'False' && option.getAttribute('data-ext') === ext;
+                });
+                if (fits.length && fits.indexOf(select.options[select.selectedIndex]) === -1) {
+                    $(select).val(fits[fits.length - 1].value).change();
+                }
+            }
+
+            function openSourceFile(file) {
+                if (!file) return;
+                // No character takes more than four bytes
+                if (file.size > 4 * 65536) {
+                    sayAboutFile('{{ _('This file is too large. Your source code must contain at most 65536 characters.')|escapejs }}', true);
+                    return;
+                }
+                file.arrayBuffer().then(function (buffer) {
+                    var code = decodeSource(buffer);
+                    if (code === null) {
+                        sayAboutFile('{{ _('This file is not source code. Choose the file you wrote, such as bai1.cpp, not the compiled program.')|escapejs }}', true);
+                    } else if (!code.trim()) {
+                        sayAboutFile('{{ _('This file is empty.')|escapejs }}', true);
+                    } else if (code.length > 65536) {
+                        sayAboutFile('{{ _('This file is too large. Your source code must contain at most 65536 characters.')|escapejs }}', true);
+                    } else {
+                        // The editor starts with what is in here
+                        $('#id_source').val(code);
+                        if (hasEditor()) window.ace_source.getSession().setValue(code);
+                        chooseLanguageFor(file.name);
+                        sayAboutFile('{{ _('Opened %(name)s. Look it over, then press Submit.', name='{name}')|escapejs }}'.replace('{name}', function () { return file.name; }), false);
+                    }
+                }, function () {
+                    sayAboutFile('{{ _('This file could not be read. Choose it again.')|escapejs }}', true);
+                });
             }
 
             function handleFileChange() {
@@ -274,6 +334,11 @@
         </div>
 
         <div id="editor">
+            <div class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <input id="source_file" type="file" class="sr-only" aria-describedby="source_file_status">
+                <label for="source_file" class="btn-secondary cursor-pointer"><i class="fa-solid fa-file-code" aria-hidden="true"></i>{{ _('Choose a file') }}</label>
+                <p id="source_file_status" class="min-w-0 wrap-anywhere text-app-text-secondary dark:text-app-dark-text-secondary" role="status">{{ _('Or drop a file into the box below, or write your code there.') }}</p>
+            </div>
             {{ form.source.errors }}
             {{ form.source }}
         </div>

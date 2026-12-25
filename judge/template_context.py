@@ -62,6 +62,7 @@ def __nav_tab(request):
         ("user", reverse("user_list"), _("Users")),
         ("organization", reverse("organization_list"), _("Organizations")),
         ("contest", reverse("contest_list"), _("Contests")),
+        ("wiki", reverse("wiki"), _("Wiki")),
         ("about", reverse("about"), _("About")),
         ("download", reverse("download"), _("Download FMath Code")),
     ]

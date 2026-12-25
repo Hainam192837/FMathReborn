@@ -60,6 +60,7 @@ from judge.models.profile import (
 from judge.models.runtime import Judge, Language, RuntimeVersion
 from judge.models.submission import SUBMISSION_RESULT, Submission, SubmissionSource, SubmissionTestCase
 from judge.models.ticket import Ticket, TicketMessage
+from judge.models.wiki import WikiPage
 
 revisions.register(Achievement)
 revisions.register(Profile, exclude=["points", "last_access", "ip", "rating"])

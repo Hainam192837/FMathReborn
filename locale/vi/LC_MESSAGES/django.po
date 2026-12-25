@@ -11459,3 +11459,165 @@ msgstr "Lưu rồi gửi thử"
 
 msgid "Download FMath Code"
 msgstr "Tải FMath Code"
+
+msgid "Remove their pictures"
+msgstr "Gỡ ảnh đại diện"
+
+msgid "Wiki pages"
+msgstr "Trang wiki"
+
+msgid "Wiki"
+msgstr "Wiki"
+
+msgid "avatar"
+msgstr "ảnh đại diện"
+
+msgid "Your picture has been removed."
+msgstr "Đã gỡ ảnh của bạn."
+
+msgid "Choose a picture first."
+msgstr "Hãy chọn ảnh trước."
+
+msgid "Your new picture is in use."
+msgstr "Đã đổi sang ảnh mới."
+
+msgid "This file is too large. Your source code must contain at most 65536 characters."
+msgstr "File này quá lớn. Bài làm có tối đa 65536 ký tự."
+
+msgid "This file is not source code. Choose the file you wrote, such as bai1.cpp, not the compiled program."
+msgstr "File này không phải mã nguồn. Hãy chọn file bạn đã viết, ví dụ bai1.cpp, không phải chương trình đã dịch."
+
+msgid "This file is empty."
+msgstr "File này trống."
+
+#, python-format
+msgid "Opened %(name)s. Look it over, then press Submit."
+msgstr "Đã mở %(name)s. Xem lại rồi bấm Nộp bài."
+
+msgid "This file could not be read. Choose it again."
+msgstr "Không đọc được file này. Hãy chọn lại."
+
+msgid "Choose a file"
+msgstr "Chọn file"
+
+msgid "Or drop a file into the box below, or write your code there."
+msgstr "Hoặc kéo file thả vào khung bên dưới, hay viết code ngay trong đó."
+
+msgid "This picture is larger than 10 MB. Choose a smaller one."
+msgstr "Ảnh này lớn hơn 10 MB. Hãy chọn ảnh nhỏ hơn."
+
+msgid "This file is not a picture that can be used. Choose a JPG, PNG, WebP or GIF."
+msgstr "File này không phải ảnh dùng được. Hãy chọn ảnh JPG, PNG, WebP hoặc GIF."
+
+msgid "This picture has too many pixels. Make it smaller and try again."
+msgstr "Ảnh này có quá nhiều điểm ảnh. Hãy thu nhỏ rồi thử lại."
+
+msgid "Choose a picture"
+msgstr "Chọn ảnh"
+
+msgid "Remove this picture"
+msgstr "Gỡ ảnh này"
+
+msgid "JPG, PNG, WebP or GIF, up to 10 MB."
+msgstr "JPG, PNG, WebP hoặc GIF, tối đa 10 MB."
+
+msgid "Without a picture here, the one from <a href=\"https://www.gravatar.com/\" target=\"_blank\" rel=\"noopener\" class=\"text-link\">Gravatar</a> is shown."
+msgstr "Chưa có ảnh ở đây thì web dùng ảnh từ <a href=\"https://www.gravatar.com/\" target=\"_blank\" rel=\"noopener\" class=\"text-link\">Gravatar</a>."
+
+msgid "Place your picture"
+msgstr "Căn ảnh"
+
+msgid "Drag the picture, or move it with the arrow keys"
+msgstr "Kéo ảnh, hoặc dùng các phím mũi tên"
+
+msgid "Zoom"
+msgstr "Phóng to"
+
+msgid "Use this picture"
+msgstr "Dùng ảnh này"
+
+msgid "Write a page"
+msgstr "Viết trang mới"
+
+msgid "Algorithms, tips and functions to remember, with code that has been run."
+msgstr "Các thuật toán, mẹo và hàm đáng nhớ, kèm code đã chạy thử."
+
+msgid "Find a page"
+msgstr "Tìm trang"
+
+msgid "Find a page, for example: knapsack, bfs, lower_bound"
+msgstr "Tìm trang, ví dụ: cái túi, bfs, lower_bound"
+
+msgid "No page matches. Try a shorter word."
+msgstr "Không có trang nào khớp. Thử từ ngắn hơn."
+
+msgid "Hidden from visitors"
+msgstr "Người xem chưa thấy"
+
+msgid "Nothing has been written yet."
+msgstr "Chưa có trang nào."
+
+msgid "Visitors do not see this page yet."
+msgstr "Người xem chưa thấy trang này."
+
+msgid "Practise on"
+msgstr "Bài để luyện"
+
+msgid "Other pages"
+msgstr "Các trang khác"
+
+msgid "Algorithms"
+msgstr "Thuật toán"
+
+msgid "Tips"
+msgstr "Mẹo"
+
+msgid "Functions to remember"
+msgstr "Hàm đáng nhớ"
+
+msgid "The end of the page's address. Leave it empty to make it from the title."
+msgstr "Phần cuối trong địa chỉ của trang. Để trống thì web tự đặt theo tiêu đề."
+
+msgid "No address can be made from this title. Write one yourself."
+msgstr "Không tạo được địa chỉ từ tiêu đề này. Hãy tự viết."
+
+msgid "section"
+msgstr "phần"
+
+msgid "topic"
+msgstr "chủ đề"
+
+msgid "Pages of a section with the same topic stand together, in the order of their numbers."
+msgstr "Các trang cùng phần, cùng chủ đề sẽ đứng cạnh nhau, xếp theo số thứ tự."
+
+msgid "summary"
+msgstr "tóm tắt"
+
+msgid "One sentence for the list of pages."
+msgstr "Một câu, hiện ở danh sách các trang."
+
+msgid "other names"
+msgstr "tên gọi khác"
+
+msgid "Words the search also finds the page by, e.g. \"bfs\"."
+msgstr "Những từ khác để tìm ra trang này, ví dụ \"bfs\"."
+
+msgid "content"
+msgstr "nội dung"
+
+msgid "problems to practise on"
+msgstr "bài để luyện"
+
+msgid "last change"
+msgstr "lần sửa cuối"
+
+msgid "wiki page"
+msgstr "trang wiki"
+
+msgid "wiki pages"
+msgstr "trang wiki"
+
+#, python-format
+msgid "%d picture removed."
+msgid_plural "%d pictures removed."
+msgstr[0] "Đã gỡ %d ảnh."

@@ -148,16 +148,6 @@
       @apply h-14 items-center px-4 md:px-5;
     }
 
-    @media (min-width: 80rem) {
-      .site-bar nav {
-        @apply absolute left-1/2 -translate-x-1/2 gap-0.5;
-      }
-
-      .site-bar__inner {
-        @apply relative;
-      }
-    }
-
     .site-bar__link {
       border-radius: 999px;
       @apply px-3.5 py-1.5 font-normal;
