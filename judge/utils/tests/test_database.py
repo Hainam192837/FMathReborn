@@ -63,7 +63,7 @@ class DatabasePagesTestCase(PagesMixin, TestCase):
         cls.superuser.save()
         cls.staff = create_user(username="db_staff", is_staff=True)
         cls.member = create_user(username="db_member")
-        cls.config = MiscConfig.objects.create(key="db_key", value="one\r\ntwo")
+        cls.config = MiscConfig.objects.create(key="db_key", value="one\r\nline two")
 
     def setUp(self):
         cache.clear()
@@ -95,7 +95,7 @@ class DatabasePagesTestCase(PagesMixin, TestCase):
                 with self.subTest(user=user and user.username, url=url):
                     self.assertEqual(self.client.get(url).status_code, status)
                     self.assertEqual(self.client.post(url, sent).status_code, status)
-        self.assertEqual(MiscConfig.objects.get(pk=self.config.pk).value, "one\r\ntwo")
+        self.assertEqual(MiscConfig.objects.get(pk=self.config.pk).value, "one\r\nline two")
 
     def test_only_the_super_admin_sees_it_in_the_menu(self):
         for user, times in ((self.owner, 1), (self.superuser, 0), (self.staff, 0)):
@@ -109,7 +109,7 @@ class DatabasePagesTestCase(PagesMixin, TestCase):
             with self.subTest(url=url):
                 for response in (self.client.get(url), self.client.post(url, {"v-value": "x", "_delete": "1"})):
                     self.assertContains(response, 'name="_password"')
-                    self.assertNotContains(response, "two")
+                    self.assertNotContains(response, "line two")
         self.assertTrue(MiscConfig.objects.filter(pk=self.config.pk).exists())
         self.open()
         for url in self.get_urls():
@@ -143,7 +143,7 @@ class DatabasePagesTestCase(PagesMixin, TestCase):
         self.assertContains(response, escape("<new>"))
         hidden = dict(response.context["hidden"])
         self.assertEqual(hidden, form)
-        self.assertEqual(MiscConfig.objects.get(pk=self.config.pk).value, "one\r\ntwo")
+        self.assertEqual(MiscConfig.objects.get(pk=self.config.pk).value, "one\r\nline two")
         response = self.client.post(url, {**hidden, "_resend": "1", "_password": "x"})
         self.assertEqual(dict(response.context["hidden"]), form)
         self.assertTrue(response.context["resend"])
@@ -236,12 +236,12 @@ class DatabasePagesTestCase(PagesMixin, TestCase):
         self.client.post(url, {**self.read_form(url), "v-value": "one\r\n100% 'three'\r\n"})
         change = DatabaseChange.objects.get()
         self.assertEqual((change.user, change.action, change.key), (self.owner, "C", [str(self.config.pk)]))
-        self.assertEqual(change.before, {"value": "one\r\ntwo"})
+        self.assertEqual(change.before, {"value": "one\r\nline two"})
         self.assertEqual(change.after, {"value": "one\r\n100% 'three'\r\n"})
         self.assertEqual(MiscConfig.objects.get(pk=self.config.pk).value, "one\r\n100% 'three'\r\n")
 
         self.client.post(page("undo", change.pk))
-        self.assertEqual(MiscConfig.objects.get(pk=self.config.pk).value, "one\r\ntwo")
+        self.assertEqual(MiscConfig.objects.get(pk=self.config.pk).value, "one\r\nline two")
         # That was a change too, and the first one is used up
         self.assertEqual(DatabaseChange.objects.count(), 2)
         self.client.post(page("undo", change.pk))
@@ -260,7 +260,7 @@ class DatabasePagesTestCase(PagesMixin, TestCase):
         change.refresh_from_db()
         self.assertTrue(change.can_be_undone)
         database.undo(self.owner, change)
-        self.assertEqual(MiscConfig.objects.get(pk=self.config.pk).value, "one\r\ntwo")
+        self.assertEqual(MiscConfig.objects.get(pk=self.config.pk).value, "one\r\nline two")
 
     def test_somebody_else_was_faster(self):
         self.open()
@@ -274,7 +274,7 @@ class DatabasePagesTestCase(PagesMixin, TestCase):
         texts = {field["column"].name: field["text"] for field in response.context["fields"]}
         self.assertEqual((texts["value"], texts["key"]), ("mine", "new_key"))
         # Columns that the person did not touch are not in the way, and stay as they are
-        MiscConfig.objects.filter(pk=self.config.pk).update(value="one\r\ntwo", key="newer_key")
+        MiscConfig.objects.filter(pk=self.config.pk).update(value="one\r\nline two", key="newer_key")
         self.assertRedirects(self.client.post(url, form), url)
         config = MiscConfig.objects.get(pk=self.config.pk)
         self.assertEqual((config.value, config.key), ("mine", "newer_key"))
@@ -293,7 +293,7 @@ class DatabasePagesTestCase(PagesMixin, TestCase):
         # A column without NULL does not take one, whatever the form says
         url = page("row", "judge_miscconfig", k=self.config.pk)
         self.client.post(url, {**self.read_form(url), "n-value": "on"})
-        self.assertEqual(MiscConfig.objects.get(pk=self.config.pk).value, "one\r\ntwo")
+        self.assertEqual(MiscConfig.objects.get(pk=self.config.pk).value, "one\r\nline two")
 
     def test_errors_of_the_server_are_shown(self):
         self.open()
@@ -323,7 +323,7 @@ class DatabasePagesTestCase(PagesMixin, TestCase):
         change = DatabaseChange.objects.get(action="D", key=[str(self.config.pk)])
         self.client.post(page("undo", change.pk))
         config = MiscConfig.objects.get(pk=self.config.pk)
-        self.assertEqual((config.key, config.value), ("db_key", "one\r\ntwo"))
+        self.assertEqual((config.key, config.value), ("db_key", "one\r\nline two"))
 
     def test_rows_that_others_belong_to_stay(self):
         self.open()
