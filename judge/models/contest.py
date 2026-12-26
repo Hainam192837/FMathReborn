@@ -1311,20 +1311,14 @@ class ContestProblem(models.Model):
             kwargs={"contest": self.contest.key, "problem": self.order},
         )
 
+    def is_open_to(self, user, participation):
+        if participation is not None and participation.contest_id == self.contest_id:
+            if participation.virtual >= 1 or self.is_enough_problem(participation):
+                return True
+        return user.is_superuser or user.has_perm("judge.view_all_contest_problem") or self.contest.is_editable_by(user)
+
     def can_view(self, request):
-        if not request.user.is_authenticated:
-            return False
-        if request.user.is_superuser or self.contest.is_editable_by(request.user):
-            return True
-        if request.user.has_perm("judge.view_all_contest_problem"):
-            return True
-        if not request.participation or not request.participation.contest == self.contest:
-            return False
-        if request.participation.virtual >= 1:
-            return True
-        if self.is_enough_problem(request.participation):
-            return True
-        return False
+        return request.user.is_authenticated and self.is_open_to(request.user, request.participation)
 
     class Meta:
         unique_together = ("problem", "contest")

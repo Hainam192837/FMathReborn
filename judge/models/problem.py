@@ -367,19 +367,28 @@ class Problem(models.Model):
         # Don't need to check for ProblemTestcaseAccess.AUTHOR_ONLY
         return False
 
+    def is_open_in_contest(self, user):
+        """
+        Whether the contest the person is in lets them open this problem: False while they have to solve others first,
+        None when they are in no contest or in one without this problem.
+        """
+        if not user.is_authenticated or user.profile.current_contest_id is None:
+            return None
+
+        from judge.models import ContestProblem
+
+        participation = user.profile.current_contest
+        contest_problem = ContestProblem.objects.filter(problem_id=self.pk, contest_id=participation.contest_id).first()
+        return None if contest_problem is None else contest_problem.is_open_to(user, participation)
+
     def can_submitted_by(self, user, skip_contest_problem_check=False):
         # If we don't want to check if the user is in a contest containing that problem.
-        if not skip_contest_problem_check and user.is_authenticated:
-            # If user is currently in a contest containing that problem.
-            current = user.profile.current_contest_id
-            if current is not None:
-                from judge.models import ContestProblem
+        is_open = None if skip_contest_problem_check else self.is_open_in_contest(user)
+        if is_open:
+            return True
 
-                if ContestProblem.objects.filter(problem_id=self.pk, contest__users__id=current).exists():
-                    return True
-
-        # Problem is public.
-        if self.is_public:
+        # Problem is public. A contest that still keeps it closed goes first, as on the page of the contest.
+        if self.is_public and is_open is None:
             # Problem is not private to an organization.
             if not self.is_organization_private:
                 return True
@@ -415,7 +424,7 @@ class Problem(models.Model):
         return False
 
     def is_accessible_by(self, user, skip_contest_problem_check=False):
-        if self.public_description:
+        if self.public_description and (skip_contest_problem_check or self.is_open_in_contest(user) is not False):
             return True
 
         return self.can_submitted_by(user, skip_contest_problem_check)

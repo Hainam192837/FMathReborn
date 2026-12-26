@@ -13,7 +13,7 @@ from ninja.security import HttpBearer
 from judge.jinja2.markdown import markdown
 from judge.models import Contest, ContestParticipation, ContestSubmission
 from judge.views.api.auth import get_jwt_secret, get_token_owner, log_in, password_stamp
-from judge.views.api.v3.services.submissions import submit_to_contest
+from judge.views.api.v3.services.submissions import require_open_problem, submit_to_contest
 
 router = Router(tags=["app"])
 
@@ -179,6 +179,7 @@ def get_contest_problem_detail(request, contest_key: str, problem_code: str):
     if contest_problem is None:
         raise HttpError(404, "Problem not found in contest")
 
+    require_open_problem(contest_problem, request.auth)
     problem = contest_problem.problem
     rendered_statement = str(markdown(problem.description, problem.markdown_style))
 

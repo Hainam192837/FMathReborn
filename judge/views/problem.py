@@ -977,7 +977,7 @@ class PublicSolutionCreateView(LoginRequiredMixin, TitleMixin, CreateView):
         if profile.current_contest is None:
             raise Http404()
         self.contest: Contest = profile.current_contest.contest
-        if self.problem not in self.contest.problems.all():
+        if not self.problem.is_open_in_contest(request.user):
             raise Http404()
         num_solution = PublicSolution.objects.filter(contest=self.contest, problem=self.problem, author=profile).count()
         if num_solution >= self.contest.limit_solution:

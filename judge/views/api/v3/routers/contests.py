@@ -29,6 +29,7 @@ from judge.views.api.v3.services.contests import (
     require_contest_access,
     require_contest_problems,
 )
+from judge.views.api.v3.services.submissions import require_open_problem
 
 router = Router(tags=["contests"])
 
@@ -121,6 +122,7 @@ def get_contest_problem_detail(request, contest_key: str, problem_code: str):
 
     contest = require_contest_problems(get_contest_or_404(contest_key), user)
     contest_problem = get_contest_problem_or_404(contest, problem_code, with_languages=True)
+    require_open_problem(contest_problem, user)
     problem = contest_problem.problem
 
     participation = user.profile.current_contest

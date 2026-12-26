@@ -49,7 +49,7 @@ from judge.views.api.v3.serializers.client import (
 from judge.views.api.v3.serializers.users import serialize_profile_summary
 from judge.views.api.v3.services.contests import enter_contest, exit_contest, get_visible_ranking
 from judge.views.api.v3.services.statements import render_statement
-from judge.views.api.v3.services.submissions import can_open_contest_problem, submissions_left, submit_solution
+from judge.views.api.v3.services.submissions import require_open_problem, submissions_left, submit_solution
 
 router = Router(tags=["client"])
 
@@ -361,10 +361,8 @@ def find_contest_problem(key, order, user):
         raise ApiProblem(404, "no_problem", "Problem not found")
     if not contest.can_read_problems(user):
         raise ApiProblem(403, "join_first", "Join the contest to see its problems")
-    participation = current_participation(contest, user)
-    if not can_open_contest_problem(contest_problem, participation, user):
-        raise ApiProblem(403, "locked", "Solve more problems first", needed=contest_problem.limit_problem)
-    return contest_problem, participation
+    require_open_problem(contest_problem, user)
+    return contest_problem, current_participation(contest, user)
 
 
 @router.get("/contests/{key}/problems/{order}")

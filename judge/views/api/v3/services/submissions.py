@@ -39,6 +39,15 @@ def can_open_contest_problem(contest_problem, participation, user):
     return contest_problem.is_enough_problem(participation)
 
 
+def require_open_problem(contest_problem, user):
+    """For everything that hands out a statement. Call it after can_read_problems()."""
+    participation = user.profile.current_contest
+    if participation is not None and participation.contest_id != contest_problem.contest_id:
+        participation = None
+    if not can_open_contest_problem(contest_problem, participation, user):
+        raise ApiProblem(403, "locked", "Solve more problems first", needed=contest_problem.limit_problem)
+
+
 def _check_source(source, language, contest):
     if not source.strip():
         raise ApiProblem(400, "empty_source", "The source code is empty")
@@ -103,8 +112,8 @@ def submit_solution(user, problem, language_key, source, contest_problem=None):
         raise ApiProblem(403, "not_in_contest", "Join the contest before submitting")
     if participation is not None and participation.contest.start_time > timezone.now():
         raise ApiProblem(403, "not_started", "The contest has not started yet")
-    if contest is not None and not can_open_contest_problem(contest_problem, participation, user):
-        raise ApiProblem(403, "locked", "Solve more problems first", needed=contest_problem.limit_problem)
+    if contest is not None:
+        require_open_problem(contest_problem, user)
 
     language = get_usable_languages(problem, contest).filter(key=language_key).first()
     if language is None:

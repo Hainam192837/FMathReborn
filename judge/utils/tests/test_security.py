@@ -224,6 +224,101 @@ class ReadingSecretsTestCase(AttackTestCase):
             response = client.get(reverse(name, args=args), follow=True)
             self.assertNotContains(response, STATEMENT, status_code=response.status_code)
 
+    def lock_the_secret(self):
+        """In the running contest the secret problem opens after the other one is solved."""
+        self.running.contest_problems.update(limit_problem=1)
+        other = create_problem(code="mokhoa", name="Bài mở khóa")
+        self.key = create_contest_problem(contest=self.running, problem=other, order=2)
+
+    def unlock_the_secret(self, participation):
+        submission = Submission.objects.create(
+            user=participation.user, problem=self.key.problem, language=self.python, status="D", result="AC"
+        )
+        ContestSubmission.objects.create(
+            submission=submission, problem=self.key, participation=participation, points=self.key.points
+        )
+
+    def read_the_secret(self, user):
+        """Where the statement can be read, by everything that shows one."""
+        client = self.enter(user)
+        pages = {name: reverse(name, args=("kin",)) for name in ("problem_detail", "problem_raw", "problem_submit")}
+        pages["contest_raw"] = reverse("contest_raw", args=("dangthi",))
+        pages["contest_problem_detail"] = reverse("contest_problem_detail", args=("dangthi", 1))
+        found = set()
+        for name, page in pages.items():
+            cache.clear()
+            if STATEMENT in client.get(page, follow=True).content.decode():
+                found.add(name)
+        with patch("judge.views.problem.HAS_PDF", True), patch("judge.views.problem.DefaultPdfMaker") as maker:
+            maker.side_effect = InterruptedError
+            try:
+                client.get(reverse("problem_pdf", args=("kin",)))
+            except InterruptedError:
+                found.add("problem_pdf")
+        for name, page, token in (
+            ("api_1", "/api/app/contest/dangthi/problems/kin/", api_app._create_access_token(user, 60)),
+            ("api_2", "/api/app/v2/contest/dangthi/problems/kin/", api_app_v2._create_token(user, 60, "access")),
+            ("api_3", "/api/v3/contests/dangthi/problems/kin", api_v3_token._create_token(user, 60, "access")),
+            ("client", "/api/v3/client/contests/dangthi/problems/1", api_v3_token._create_token(user, 60, "access")),
+        ):
+            answer = self.client_class().get(page, HTTP_AUTHORIZATION="Bearer " + token)
+            if STATEMENT in json.dumps(answer.json(), ensure_ascii=False):
+                found.add(name)
+            else:
+                self.assertEqual((name, answer.status_code), (name, 403))
+        return found
+
+    def test_a_locked_problem_opens_nowhere(self):
+        self.lock_the_secret()
+        participation = self.join(self.attacker, self.running)
+        self.assertEqual(self.read_the_secret(self.attacker), set())
+        client = self.enter(self.attacker)
+        for name in ("chronological_submissions", "ranked_submissions", "public_solution", "new_problem_ticket"):
+            with self.subTest(page=name):
+                cache.clear()
+                self.assertNotContains(client.get(reverse(name, args=("kin",))), "Bài kín", status_code=404)
+
+        # A contest may also lock a problem that everybody else can read
+        for field in ("is_public", "public_description"):
+            with self.subTest(field=field):
+                setattr(self.secret, field, True)
+                self.secret.save()
+                self.assertEqual(self.read_the_secret(self.attacker), set())
+                setattr(self.secret, field, False)
+                self.secret.save()
+
+        self.unlock_the_secret(participation)
+        everywhere = {"contest_raw", "contest_problem_detail", "api_1", "api_2", "api_3", "client"}
+        self.assertEqual(self.read_the_secret(self.attacker), everywhere | {"problem_raw", "problem_pdf"})
+
+    def test_a_lock_does_not_stop_those_who_made_the_problem(self):
+        self.lock_the_secret()
+        self.join(self.attacker, self.running)
+        self.secret.testers.add(self.attacker.profile)
+        self.assertIn("problem_raw", self.read_the_secret(self.attacker))
+
+        self.join(self.boss, self.running)
+        self.assertIn("contest_problem_detail", self.read_the_secret(self.boss))
+
+    def test_a_lock_ends_with_the_contest(self):
+        self.lock_the_secret()
+        now = timezone.now()
+        Contest.objects.filter(pk=self.running.pk).update(
+            start_time=now - timedelta(days=2), end_time=now - timedelta(days=1)
+        )
+        self.running.refresh_from_db()
+        for virtual in (0, 1):
+            with self.subTest(virtual=virtual):
+                profile = self.attacker.profile
+                profile.current_contest = None
+                if virtual:
+                    profile.current_contest = create_contest_participation(
+                        contest=self.running, user=profile, virtual=virtual
+                    )
+                profile.save()
+                found = self.read_the_secret(self.attacker)
+                self.assertLessEqual({"contest_raw", "api_1", "api_2", "api_3", "client"}, found)
+
     def test_the_problems_of_a_past_contest_stay_open(self):
         client = self.enter(self.attacker)
         self.assertEqual(client.get(reverse("contest_problem_list", args=("daxong",))).status_code, 200)

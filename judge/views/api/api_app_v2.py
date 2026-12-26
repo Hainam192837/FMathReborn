@@ -15,7 +15,7 @@ from ninja.security import HttpBearer
 from judge.jinja2.markdown import markdown
 from judge.models import Contest, ContestParticipation, ContestSubmission, Submission
 from judge.views.api.auth import get_jwt_secret, get_token_owner, log_in, password_stamp, token_blacklist_key
-from judge.views.api.v3.services.submissions import submit_to_contest
+from judge.views.api.v3.services.submissions import require_open_problem, submit_to_contest
 from judge.views.contest.ranking import get_contest_ranking_list
 
 router = Router(tags=["app-v2"])
@@ -621,6 +621,7 @@ def get_contest_leaderboard(request, contest_key: str):
 def get_contest_problem_detail(request, contest_key: str, problem_code: str):
     contest = _require_contest_problems(_get_contest_or_404(contest_key), request.auth)
     contest_problem = _get_contest_problem_or_404(contest, problem_code, with_languages=True)
+    require_open_problem(contest_problem, request.auth)
     problem = contest_problem.problem
     rendered_statement = str(markdown(problem.description, problem.markdown_style))
 
