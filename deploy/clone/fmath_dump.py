@@ -6,7 +6,7 @@
 the database that was there is dumped first: it comes back if the file cannot be loaded.
 
 Every night fmath-dump.timer runs `fmath-dump --hang-ngay`, which also sends the dump by Telegram once that is
-set up in the admin area of the site (judge/backup.py).
+set up in the admin area of the site (judge/backup.py), and deletes old files of judge/site_copy.py.
 """
 
 import argparse
@@ -15,6 +15,7 @@ import re
 import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -145,7 +146,16 @@ def dump():
     say(f"Khi cần nạp lại: sudo fmath-dump --khoi-phuc {path}")
 
 
+def delete_site_copies():
+    """The super admin can download the whole site as one file for a day, with every password in it."""
+    for path in server.COPIES.glob("fmath-*"):
+        with contextlib.suppress(FileNotFoundError):  # the page deletes them too
+            if time.time() - path.stat().st_mtime > 24 * 60 * 60:
+                path.unlink()
+
+
 def daily():
+    delete_site_copies()
     if server.is_closed():
         closed = server.CLOSED.stat().st_mtime
         if any(path.stat().st_mtime > closed for path in server.DUMPS.glob("*.sql.gz")):

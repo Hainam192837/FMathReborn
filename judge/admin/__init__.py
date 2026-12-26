@@ -30,6 +30,7 @@ from judge.admin.organization import OrganizationAdmin, OrganizationRequestAdmin
 from judge.admin.problem import LogDownloadTestCaseAdmin, ProblemAdmin, PublicSolutionAdmin
 from judge.admin.profile import ProfileAdmin, UserAdmin
 from judge.admin.runtime import JudgeAdmin, LanguageAdmin
+from judge.admin.site_copy import SiteCopyAdmin
 from judge.admin.submission import SubmissionAdmin
 from judge.admin.taxon import ProblemClassAdmin, ProblemGroupAdmin, ProblemTypeAdmin, SchoolYearAdmin
 from judge.admin.theme import SiteThemeAdmin
@@ -62,6 +63,7 @@ from judge.models import (
     ProblemType,
     Profile,
     SchoolYear,
+    SiteCopy,
     SiteTheme,
     Submission,
     TelegramBackup,
@@ -88,6 +90,7 @@ admin.site.register(License, LicenseAdmin)
 admin.site.register(SiteTheme, SiteThemeAdmin)
 admin.site.register(DatabaseChange, super_admin_only(DatabaseAdmin))
 admin.site.register(TelegramBackup, super_admin_only(TelegramBackupAdmin))
+admin.site.register(SiteCopy, super_admin_only(SiteCopyAdmin))
 admin.site.register(NavigationBar, NavigationBarAdmin)
 admin.site.register(Organization, OrganizationAdmin)
 admin.site.register(OrganizationRequest, OrganizationRequestAdmin)

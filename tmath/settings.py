@@ -92,6 +92,10 @@ DMOJ_USER_MAX_ORGANIZATION_COUNT = 3
 DMOJ_USER_DATA_DOWNLOAD = False
 DMOJ_USER_DATA_CACHE = ""
 DMOJ_USER_DATA_DOWNLOAD_RATELIMIT = datetime.timedelta(days=1)
+# Where the files with the whole site wait until the super admin downloads them (judge/site_copy.py), and the internal
+# location of nginx for this folder. Without the location Django sends the file itself.
+SITE_COPY_ROOT = BASE_DIR / "tmpdata" / "site-copies"
+SITE_COPY_INTERNAL = None
 DMOJ_COMMENT_VOTE_HIDE_THRESHOLD = -5
 PDF_PROBLEM_CACHE = ""
 PDF_CONTEST_CACHE = ""

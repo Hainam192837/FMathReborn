@@ -3040,6 +3040,60 @@ body.adm > .select2-container {
   margin-bottom: 0.5rem;
 }
 
+/* Trang tải toàn bộ web (/admin/judge/sitecopy/) */
+.copy-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.copy-parts {
+  margin-bottom: 1.2rem;
+}
+
+.copy-parts li + li {
+  border-top: 1px solid var(--app-border);
+}
+
+.copy-parts label {
+  cursor: pointer;
+  display: grid;
+  gap: 0 0.9rem;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding: 0.75rem 0;
+}
+
+.copy-parts label:has(:disabled) {
+  cursor: default;
+}
+
+.copy-parts input {
+  margin-top: 0.25rem;
+}
+
+.copy-parts input:disabled {
+  opacity: 0.45;
+}
+
+.copy-parts :is(strong, small) {
+  display: block;
+}
+
+.copy-parts small {
+  color: var(--app-text-secondary);
+  font-size: 0.95rem;
+  max-width: 70ch;
+}
+
+.copy-parts__size {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.copy-log {
+  margin: 2rem 0 0.9rem;
+}
+
 /* Trang chọn theme */
 .themes__top {
   align-items: center;

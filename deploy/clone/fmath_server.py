@@ -18,6 +18,7 @@ OWNER = "ubuntu"
 UNITS = ["fmath-web", "fmath-ws", "fmath-celery", "fmath-bridge"]
 SITE = Path("/etc/nginx/sites-available/fmath")
 DUMPS = APP.with_name("fmath-db")
+COPIES = WWW / "ban-sao"  # with files of the whole site for the super admin, see judge/site_copy.py
 RUN = Path("/run/fmath-clone")
 
 PAGE = WWW / "bao-tri.html"

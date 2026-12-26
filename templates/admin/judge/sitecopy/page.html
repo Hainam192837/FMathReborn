@@ -1,0 +1,74 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block object-tools %}
+<div class="adm-head__tools">
+    <form method="post" action="{% url 'admin:judge_sitecopy_lock' %}">{% csrf_token %}<button type="submit" class="btn-ghost"><i class="fa-solid fa-lock" aria-hidden="true"></i>{% trans 'Lock' %}</button></form>
+</div>
+{% endblock %}
+
+{% block content %}
+{% if running %}
+<section class="form-card">
+    <h2 class="section-heading">{% trans 'The site is being packed' %}</h2>
+    <p class="form-card__note">{% blocktrans with time=running.started_on|date:"H:i" %}It goes on since {{ time }} and does not need this page to stay open.{% endblocktrans %}</p>
+    <div class="copy-buttons">
+        <a class="btn-primary" href="{{ progress_url }}">{% trans 'Show the progress' %}</a>
+        <form method="post" action="{% url 'admin:judge_sitecopy_delete' running.pk %}">{% csrf_token %}<button type="submit" class="btn-secondary">{% trans 'Stop' %}</button></form>
+    </div>
+</section>
+{% elif ready %}
+<section class="form-card">
+    <h2 class="section-heading">{% trans 'Ready to download' %}</h2>
+    <p class="form-card__note">{% blocktrans with name=ready.name size=ready.size|filesizeformat %}{{ name }}.zip, {{ size }}. You can download it for a day, then the server deletes it.{% endblocktrans %}</p>
+    {% if ready.problem %}<p class="adm-note adm-note--warning">{{ ready.problem }}</p>{% endif %}
+    <div class="copy-buttons">
+        <a class="btn-primary" href="{{ file_url }}"><i class="fa-solid fa-download" aria-hidden="true"></i>{% trans 'Download' %}</a>
+        <form method="post" action="{% url 'admin:judge_sitecopy_delete' ready.pk %}">{% csrf_token %}<button type="submit" class="btn-secondary">{% trans 'Delete from the server' %}</button></form>
+    </div>
+</section>
+{% endif %}
+
+{% if not running %}
+<form class="form-card" method="post" action="{% url 'admin:judge_sitecopy_make' %}">{% csrf_token %}
+    <h2 class="section-heading">{% if ready %}{% trans 'Pack it again' %}{% else %}{% trans 'What goes into the file' %}{% endif %}</h2>
+    <p class="form-card__note">{% trans 'One zip file with everything the site has on this server. Packing takes a few minutes, and the site stays open.' %}</p>
+    <ul class="copy-parts">
+        {% for part in parts %}
+        <li><label>
+            <input type="checkbox" {% if part.key == "code" %}disabled{% else %}name="part" value="{{ part.key }}"{% endif %} checked>
+            <span><strong>{{ part.name }}</strong><small>{{ part.text }}</small></span>
+            <span class="copy-parts__size">{{ part.size|filesizeformat }}</span>
+        </label></li>
+        {% endfor %}
+    </ul>
+    <p class="adm-note adm-note--warning">{% trans 'The file holds the password of the database, all secret keys and the tests. Whoever has it can get into everything, so give it to nobody.' %}</p>
+    <button type="submit" class="{% if ready %}btn-secondary{% else %}btn-primary{% endif %}">{% trans 'Pack' %}</button>
+</form>
+{% endif %}
+
+{% if copies %}
+<h2 class="section-heading copy-log">{% trans 'Files so far' %}</h2>
+<div class="list-table">
+    <table class="table-base">
+        <thead><tr><th scope="col">{% trans 'Time' %}</th><th scope="col">{% trans 'Who' %}</th><th scope="col">{% trans 'In the file' %}</th><th scope="col" class="is-number">{% trans 'Size' %}</th><th scope="col">{% trans 'Status' %}</th></tr></thead>
+        <tbody>
+            {% for copy in copies %}
+            <tr>
+                <td class="nowrap">{{ copy.started_on|date:"H:i d/m/Y" }}</td>
+                <td>{{ copy.user.username|default:"?" }}</td>
+                <td>{% if copy.part_names|length == parts|length %}{% trans 'Everything' %}{% else %}{{ copy.part_names|join:", " }}{% endif %}</td>
+                <td class="nowrap is-number">{% if copy.size is not None %}{{ copy.size|filesizeformat }}{% endif %}</td>
+                <td>
+                    {% if copy.is_running %}{% trans 'Being packed' %}
+                    {% elif copy.size is None %}{% trans 'Not finished' %}{% if copy.problem %}: {{ copy.problem }}{% endif %}
+                    {% elif copy.downloaded_on %}{% blocktrans with time=copy.downloaded_on|date:"H:i d/m/Y" %}Downloaded at {{ time }}{% endblocktrans %}
+                    {% else %}{% trans 'Never downloaded' %}{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

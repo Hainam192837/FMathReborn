@@ -59,6 +59,7 @@ from judge.models.profile import (
     WebAuthnCredential,
 )
 from judge.models.runtime import Judge, Language, RuntimeVersion
+from judge.models.site_copy import SiteCopy
 from judge.models.submission import SUBMISSION_RESULT, Submission, SubmissionSource, SubmissionTestCase
 from judge.models.ticket import Ticket, TicketMessage
 from judge.models.wiki import WikiPage

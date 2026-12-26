@@ -258,6 +258,12 @@ DMOJ_HTTPS = 2
 # How often a user can download their data.
 #DMOJ_USER_DATA_DOWNLOAD_RATELIMIT = datetime.timedelta(days=1)
 
+# Files with the whole site for the super admin (/admin/judge/sitecopy/). They hold every secret, so the folder must not
+# be one that the web server shows. nginx has to be able to read it (owner ubuntu, group www-data, mode 2750) and needs:
+#   location ^~ /ban-sao/ { internal; alias /var/www/fmath/ban-sao/; }
+SITE_COPY_ROOT = '/var/www/fmath/ban-sao'
+SITE_COPY_INTERNAL = '/ban-sao/'
+
 
 ## ======== Logging Settings ========
 # Documentation: https://docs.djangoproject.com/en/3.2/ref/settings/#logging

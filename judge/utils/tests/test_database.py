@@ -9,7 +9,7 @@ from django.urls import reverse
 from django.utils.html import escape
 from django.utils.http import urlencode
 
-from judge.admin.database import OPEN, OPEN_SECONDS, TRIES
+from judge.admin.locked import OPEN, OPEN_SECONDS, TRIES
 from judge.models import DatabaseChange, Language, License, MiscConfig, Profile
 from judge.models.tests.util import create_problem, create_user
 from judge.utils import database

@@ -1,34 +1,26 @@
 import csv
 from datetime import UTC, datetime
-from functools import wraps
-from time import time
 
-from django.contrib import admin, messages
-from django.core.cache import cache
-from django.core.exceptions import PermissionDenied
+from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import DatabaseError
 from django.http import Http404, HttpResponseRedirect, QueryDict, StreamingHttpResponse
 from django.shortcuts import get_object_or_404
 from django.template.defaultfilters import date
-from django.template.response import TemplateResponse
-from django.urls import NoReverseMatch, path, reverse
+from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.http import urlencode
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
-from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
 
+from judge.admin.locked import LockedAdmin
 from judge.admin_panel import MODEL_NAMES
 from judge.backup import newest_dump
 from judge.models import DatabaseChange
 from judge.utils import database
 
-OPEN = "database_open"  # in the session: when the person last did something here after giving the password
-OPEN_SECONDS = 30 * 60
-TRIES, TRIES_SECONDS = 5, 15 * 60
 PAGE_ROWS = 50
 CELL_TEXT = 80
 MAX_KEYS = 200
@@ -62,30 +54,21 @@ def table_title(model):
     return name[:1].upper() + name[1:]
 
 
-class DatabaseAdmin(admin.ModelAdmin):
+class DatabaseAdmin(LockedAdmin):
     """
     Every table of the database, for the super admin only (see super_admin_only). The model is the log of what is
     changed here.
     """
 
-    # ---------- Who gets in ----------
-
-    def has_add_permission(self, request):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
-    def has_view_permission(self, request, obj=None):
-        return request.user.is_active and request.user.is_superuser
-
-    has_module_permission = has_change_permission = has_view_permission
+    title = gettext_lazy("Database")
+    unlock_reason = gettext_lazy(
+        "Whoever gets in here can change everything on the site, so it asks for your password again. It closes after "
+        "30 minutes without use."
+    )
+    unlock_button = gettext_lazy("Open the database")
 
     def get_urls(self):
-        def page(route, view, name, **kwargs):
-            view = self.admin_site.admin_view(self.guard(view, **kwargs))
-            return path(route, view, name=f"judge_databasechange_{name}")
-
+        page = self.locked_path
         # The usual edit pages stay out on purpose: nobody may rewrite the log
         return [
             page("", self.tables_view, "changelist"),
@@ -102,65 +85,7 @@ class DatabaseAdmin(admin.ModelAdmin):
             page("table/<str:name>/delete/", self.delete_view, "delete"),
         ]
 
-    def guard(self, view, ask=True):
-        @wraps(view)
-        @sensitive_post_parameters()  # or a page that fails would mail them to the admins
-        def guarded(request, *args, **kwargs):
-            if not self.has_change_permission(request):
-                raise PermissionDenied()
-            # A script on another page of the site, planted by somebody who may write HTML, would run with the rights
-            # of whoever opens it. It can fetch pages or put them in a frame, but not pass as a page being opened.
-            if request.headers.get("Sec-Fetch-Dest", "document") != "document":
-                raise PermissionDenied()
-            idle = time() - request.session.get(OPEN, 0)
-            if ask and idle > OPEN_SECONDS:
-                answer = self.ask_password(request)
-                if answer is not None:
-                    return answer
-            elif ask and idle > 60:
-                request.session[OPEN] = int(time())
-            return view(request, *args, **kwargs)
-
-        return guarded
-
-    def ask_password(self, request):
-        """
-        The page that asks for the password again. It sends along whatever was posted, so that a form that was open for
-        too long is not lost. Returns None if the page that the person wanted can go ahead.
-        """
-        problem = ""
-        if not request.user.has_usable_password():
-            problem = _("Your account has no password yet. Set one first.")
-        elif "_password" in request.POST:
-            tries = f"database:tries:{request.user.pk}"
-            cache.add(tries, 0, TRIES_SECONDS)
-            if cache.incr(tries) > TRIES:
-                problem = _("Too many wrong passwords. Try again in 15 minutes.")
-            elif request.user.check_password(request.POST["_password"]):
-                cache.delete(tries)
-                request.session[OPEN] = int(time())
-                return None if "_resend" in request.POST else HttpResponseRedirect(request.get_full_path())
-            else:
-                problem = _("That is not your password.")
-        hidden = [
-            (name, value)
-            for name, values in request.POST.lists()
-            for value in values
-            if name not in ("csrfmiddlewaretoken", "_password", "_resend")
-        ]
-        resend = request.method == "POST" and ("_password" not in request.POST or "_resend" in request.POST)
-        return self.render(request, "unlock", title=_("Database"), problem=problem, hidden=hidden, resend=resend)
-
-    @method_decorator(require_POST)
-    def lock_view(self, request):
-        request.session.pop(OPEN, None)
-        return HttpResponseRedirect(reverse("admin:index"))
-
     # ---------- Helpers ----------
-
-    def render(self, request, template, **context):
-        context = {**self.admin_site.each_context(request), "opts": self.model._meta, **context}
-        return TemplateResponse(request, f"admin/judge/databasechange/{template}.html", context)
 
     def get_table(self, name):
         table = database.get_table(name)

@@ -12046,3 +12046,135 @@ msgstr "Không có cuộc thi nào khớp với “%(query)s”. Thử gõ ít t
 
 msgid "Show all contests"
 msgstr "Xem tất cả cuộc thi"
+
+msgid "Download the whole site"
+msgstr "Tải toàn bộ web"
+
+msgid "Source code and settings"
+msgstr "Mã nguồn và cấu hình"
+
+msgid "The project folder as it runs here, with secret_settings.py, the model solutions and everything else that git ignores. Also the settings of nginx, systemd and the judge."
+msgstr "Cả thư mục mã nguồn đang chạy, có secret_settings.py, lời giải mẫu và mọi thứ khác mà git bỏ qua. Kèm cấu hình nginx, systemd và máy chấm."
+
+msgid "Tests of the problems"
+msgstr "Bộ test của các bài"
+
+msgid "The folder tmpdata/problems."
+msgstr "Thư mục tmpdata/problems."
+
+msgid "Git history"
+msgstr "Lịch sử git"
+
+msgid "The folder .git, also with what was never pushed to GitHub."
+msgstr "Thư mục .git, có cả phần chưa bao giờ đẩy lên GitHub."
+
+msgid "Installed libraries"
+msgstr "Thư viện đã cài"
+
+msgid "The folders .venv and node_modules. They can be installed again."
+msgstr "Thư mục .venv và node_modules, cài lại được."
+
+msgid "Database and uploaded files"
+msgstr "Database và ảnh đã tải lên"
+
+msgid "As they are at that moment, with the email addresses and encrypted passwords of the members."
+msgstr "Chụp lại lúc đóng gói, có email và mật khẩu đã mã hoá của thành viên."
+
+msgid "Whoever gets in here can take along everything on the site, passwords and keys too, so it asks for your password again. It closes after 30 minutes without use."
+msgstr "Vào được đây là lấy được mọi thứ của web, kể cả mật khẩu và khoá bí mật, nên cần nhập lại mật khẩu. 30 phút không dùng thì tự khoá."
+
+msgid "Packing the whole site"
+msgstr "Đóng gói toàn bộ web"
+
+msgid "Stopped."
+msgstr "Đã dừng."
+
+msgid "Packing has been stopped."
+msgstr "Đã dừng đóng gói."
+
+msgid "The file has been deleted from the server."
+msgstr "Đã xoá tệp khỏi máy chủ."
+
+msgid "This file has been deleted from the server. Pack a new one."
+msgstr "Tệp này đã bị xoá khỏi máy chủ. Hãy đóng gói lại."
+
+msgid "Megabytes that have been packed"
+msgstr "Số MB đã đóng gói"
+
+#, python-format
+msgid "Not in the file, because only root may read it: %s"
+msgstr "Không có trong gói vì chỉ root mới đọc được: %s"
+
+#, python-format
+msgid "There is not enough room on the disk of the server for %s."
+msgstr "Ổ đĩa của máy chủ không đủ chỗ cho gói %s."
+
+#, python-format
+msgid "The database could not be dumped: %s"
+msgstr "Không sao chép được database: %s"
+
+msgid "The site is being packed"
+msgstr "Đang đóng gói"
+
+#, python-format
+msgid "It goes on since %(time)s and does not need this page to stay open."
+msgstr "Bắt đầu lúc %(time)s. Đóng trang này thì máy chủ vẫn làm tiếp."
+
+msgid "Show the progress"
+msgstr "Xem tiến độ"
+
+msgid "Stop"
+msgstr "Dừng lại"
+
+msgid "Ready to download"
+msgstr "Gói đã sẵn sàng"
+
+#, python-format
+msgid "%(name)s.zip, %(size)s. You can download it for a day, then the server deletes it."
+msgstr "%(name)s.zip, %(size)s. Tải được trong một ngày, sau đó máy chủ tự xoá."
+
+msgid "Delete from the server"
+msgstr "Xoá khỏi máy chủ"
+
+msgid "Pack it again"
+msgstr "Đóng gói lại"
+
+msgid "What goes into the file"
+msgstr "Trong gói có gì"
+
+msgid "One zip file with everything the site has on this server. Packing takes a few minutes, and the site stays open."
+msgstr "Một tệp .zip chứa mọi thứ của web trên máy chủ này. Đóng gói mất vài phút, web vẫn chạy bình thường."
+
+msgid "The file holds the password of the database, all secret keys and the tests. Whoever has it can get into everything, so give it to nobody."
+msgstr "Trong gói có mật khẩu database, mọi khoá bí mật và bộ test. Ai có nó là vào được mọi thứ, nên đừng đưa cho ai."
+
+msgid "Pack"
+msgstr "Đóng gói"
+
+msgid "Files so far"
+msgstr "Các lần đóng gói"
+
+msgid "Being packed"
+msgstr "Đang đóng gói"
+
+msgid "Not finished"
+msgstr "Không xong"
+
+msgid "copy of the site"
+msgstr "bản sao của web"
+
+msgid "copies of the site"
+msgstr "bản sao của web"
+
+msgid "In the file"
+msgstr "Trong gói"
+
+msgid "Everything"
+msgstr "Tất cả"
+
+#, python-format
+msgid "Downloaded at %(time)s"
+msgstr "Tải về lúc %(time)s"
+
+msgid "Never downloaded"
+msgstr "Chưa tải lần nào"

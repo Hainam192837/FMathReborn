@@ -1,11 +1,9 @@
-{% extends "admin/judge/databasechange/base.html" %}
+{% extends "admin/base_site.html" %}
 {% load i18n %}
-
-{% block breadcrumbs %}{% endblock %}
 
 {% block content %}
 <form class="panel confirm db-unlock" method="post" action="{{ request.get_full_path }}">{% csrf_token %}
-    <p class="confirm__lead">{% trans 'Whoever gets in here can change everything on the site, so it asks for your password again. It closes after 30 minutes without use.' %}</p>
+    <p class="confirm__lead">{{ reason }}</p>
     {% if problem %}<p class="errornote" role="alert">{{ problem }}</p>{% endif %}
     {% for name, value in hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
     {% if resend %}
@@ -14,6 +12,6 @@
     {% endif %}
     <label for="db-password">{% blocktrans with username=user.get_username %}Password of {{ username }}{% endblocktrans %}</label>
     <input type="password" name="_password" id="db-password" class="input-base" autocomplete="current-password" required autofocus>
-    <div class="confirm__buttons"><button type="submit" class="btn-primary">{% trans 'Open the database' %}</button></div>
+    <div class="confirm__buttons"><button type="submit" class="btn-primary">{{ button }}</button></div>
 </form>
 {% endblock %}

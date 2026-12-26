@@ -41,7 +41,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import fmath_server as server
-from fmath_server import APP, OWNER, RUN, SITE, WWW, Failure, run, say, sql
+from fmath_server import APP, COPIES, OWNER, RUN, SITE, WWW, Failure, run, say, sql
 
 JUDGE = "fmath-judge"
 NGINX = Path("/etc/nginx/fmath-clone.conf")
@@ -222,7 +222,7 @@ class Session:
             "CODE": megabytes(APP, ".git", ".venv"),
             "VENV": megabytes(APP / ".venv"),
             "GIT": megabytes(APP / ".git"),
-            "WWW": megabytes(WWW),
+            "WWW": megabytes(WWW, COPIES.name),
             "JUDGE": self.judge["megabytes"],
         }
         self.libraries = libraries()
@@ -257,6 +257,7 @@ class Session:
         """The command that writes one part to its standard output."""
         tar = ["tar", "--create", "--file=-", "--warning=no-file-changed", "--warning=no-file-removed", "--anchored"]
         code = ["--exclude=./.git", "--exclude=./.venv", "-C", APP, "."]
+        www = [f"--exclude=./{COPIES.name}/*", "-C", WWW, "."]  # the empty folder goes along, with its rights
         if part in ("code", "www"):
             self.copied_from.setdefault(part, int(time.time()) - 5)
         if part == "config":
@@ -274,10 +275,10 @@ class Session:
             "code": [*tar, *code],
             "venv": [*tar, "-C", APP, ".venv"],
             "git": [*tar, "-C", APP, ".git"],
-            "www": [*tar, "-C", WWW, "."],
+            "www": [*tar, *www],
             # what changed between the copy of the files and the one of the database
             "code-changes": [*tar, f"--newer=@{self.copied_from.get('code', 0)}", "-C", APP, "."],
-            "www-changes": [*tar, f"--newer=@{self.copied_from.get('www', 0)}", "-C", WWW, "."],
+            "www-changes": [*tar, f"--newer=@{self.copied_from.get('www', 0)}", *www],
             "database": ["zcat", self.dump],
             "judge": ["docker", "save", self.judge["image"]],
         }.get(part)
