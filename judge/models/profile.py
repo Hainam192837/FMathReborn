@@ -246,6 +246,10 @@ class Profile(models.Model):
     def username(self):
         return self.user.username
 
+    @property
+    def is_expired(self):
+        return self.expiration_date is not None and self.expiration_date < timezone.now()
+
     @cached_property
     def has_any_solves(self):
         return self.submission_set.filter(points=F("problem__points")).exists()

@@ -1,5 +1,3 @@
-import json
-
 from asgiref.sync import async_to_sync
 from channels.generic.websocket import AsyncJsonWebsocketConsumer, JsonWebsocketConsumer
 
@@ -14,16 +12,8 @@ class SubmissionConsumer(JsonWebsocketConsumer):
         # Leave room group
         pass
 
-    def receive(self, text_data):
-        message = json.loads(text_data)
-
-        # Send message to room group
-        async_to_sync(
-            self.channel_layer.group_send(
-                self.group_name,
-                message,
-            ),
-        )
+    def receive(self, text_data=None, bytes_data=None):
+        """See AsyncDetailSubmission.receive."""
 
     def done_submission(self, event):
         self.send_json(
@@ -66,16 +56,8 @@ class DetailSubmission(JsonWebsocketConsumer):
             ),
         )
 
-    def receive(self, text_data):
-        message = json.loads(text_data)
-
-        # Send message to room group
-        async_to_sync(
-            self.channel_layer.group_send(
-                self.room_group_name,
-                message,
-            ),
-        )
+    def receive(self, text_data=None, bytes_data=None):
+        """See AsyncDetailSubmission.receive."""
 
     def compile_message(self, event):
         self.send_json(
@@ -140,8 +122,8 @@ class DetailSubmission(JsonWebsocketConsumer):
 class AsyncSubmissionConsumer(AsyncJsonWebsocketConsumer):
     groups = ["async_submissions"]
 
-    async def send(self, *args, **kwargs):
-        await super().send(*args, **kwargs)
+    async def receive(self, text_data=None, bytes_data=None):
+        """See AsyncDetailSubmission.receive."""
 
     async def done_submission(self, event):
         await self.send_json(
@@ -180,14 +162,8 @@ class AsyncDetailSubmission(AsyncJsonWebsocketConsumer):
             self.channel_name,
         )
 
-    async def receive(self, text_data):
-        message = json.loads(text_data)
-
-        # Send message to room group
-        await self.channel_layer.group_send(
-            self.room_group_name,
-            message,
-        )
+    async def receive(self, text_data=None, bytes_data=None):
+        """Only the site sends results. Passing on what a viewer sends would let anybody make up results for others."""
 
     async def compile_message(self, event):
         await self.send_json(

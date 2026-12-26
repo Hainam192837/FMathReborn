@@ -269,7 +269,7 @@ Query params:
 - `group: string | null`
 - `type: string | null`
 - `page: int = 1`
-- `page_size: int = 20`
+- `page_size: int = 20` (từ 1 đến 100)
 
 Response 200:
 
@@ -381,7 +381,7 @@ Query params:
 
 - `tag: string | null`
 - `page: int = 1`
-- `page_size: int = 20`
+- `page_size: int = 20` (từ 1 đến 100)
 
 Response 200:
 
@@ -489,7 +489,7 @@ Query params:
 
 - `organization: int | null`
 - `page: int = 1`
-- `page_size: int = 20`
+- `page_size: int = 20` (từ 1 đến 100)
 
 Response 200:
 
@@ -616,7 +616,7 @@ Query params:
 
 - `is_open: bool | null`
 - `page: int = 1`
-- `page_size: int = 20`
+- `page_size: int = 20` (từ 1 đến 100)
 
 Response 200:
 
@@ -719,7 +719,7 @@ Query params:
 - `problem: string | null`
 - `result: string | null`
 - `page: int = 1`
-- `page_size: int = 20`
+- `page_size: int = 20` (từ 1 đến 100)
 
 Response 200:
 

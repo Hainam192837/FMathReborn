@@ -25,6 +25,7 @@ from judge.highlight_code import highlight_code
 from judge.models import Log, Problem, ProblemData, ProblemTestCase, Submission, problem_data_storage
 from judge.models.problem_data import IO_METHODS, LogDownloadTestCase
 from judge.utils.problem_data import ProblemDataCompiler
+from judge.utils.script_json import script_json
 from judge.utils.unicode import utf8text
 from judge.utils.views import TitleMixin, add_file_response
 from judge.views.problem import ProblemMixin
@@ -246,7 +247,7 @@ class ProblemDataView(TitleMixin, ProblemManagerMixin):
             valid_files = context["valid_files"] = self.get_valid_files(context["data_form"].instance)
             context["data_form"].zip_valid = valid_files is not False
             context["cases_formset"] = self.get_case_formset(valid_files)
-        context["valid_files_json"] = mark_safe(json.dumps(context["valid_files"]))
+        context["valid_files_json"] = script_json(context["valid_files"])
         context["valid_files"] = set(context["valid_files"])
         context["all_case_forms"] = chain(context["cases_formset"], [context["cases_formset"].empty_form])
         return context

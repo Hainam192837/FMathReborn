@@ -3,7 +3,7 @@
 
 {% block object-tools-items %}
     {% if not is_popup and perms.judge.contest_rating %}
-    <a class="btn-ghost" href="{% url 'admin:judge_contest_rate_all' %}"><i class="fa-solid fa-signal" aria-hidden="true"></i>{% trans "Rate all ratable contests" %}</a>
+    <button type="button" class="btn-ghost" data-post="{% url 'admin:judge_contest_rate_all' %}"><i class="fa-solid fa-signal" aria-hidden="true"></i>{% trans "Rate all ratable contests" %}</button>
     {% endif %}
     {{ block.super }}
 {% endblock %}

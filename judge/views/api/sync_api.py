@@ -33,9 +33,9 @@ class ProblemExportData(ModelSchema):
 
 @api.get("/problem/{problem_code}/", response=ProblemExportData)
 def export_problem(request, problem_code: str):
-    try:
-        problem = Problem.objects.get(code=problem_code)
-    except Problem.DoesNotExist:
+    problem = Problem.objects.filter(code=problem_code).first()
+    # All fields go out, so this is only for those who could open the problem in the editor
+    if problem is None or not problem.is_editable_by(request.auth):
         raise HttpError(404, "Problem not found")
     return problem
 
@@ -88,6 +88,10 @@ def export_problem(request, problem_code: str):
 @api.get("/organization-fixtures/")
 def export_problem_groups_as_fixtures(request):
     from judge.models import Organization
+
+    # The access codes are among the fields
+    if not request.auth.is_superuser:
+        raise HttpError(403, "Permission denied")
 
     objs = Organization.objects.filter(is_hidden=False)
 

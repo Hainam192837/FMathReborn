@@ -46,6 +46,7 @@ from judge.utils.avatar import make_avatar
 from judge.utils.celery import task_status_by_id, task_status_url_by_id
 from judge.utils.problems import contest_completed_ids, user_completed_ids
 from judge.utils.ranker import ranker
+from judge.utils.script_json import script_json
 from judge.utils.subscription import Subscription
 from judge.utils.super_admin import may_change_account
 from judge.utils.unicode import utf8text
@@ -201,23 +202,21 @@ class UserAboutPage(UserPage):
             self.object.ratings.order_by("-contest__end_time").select_related("contest").defer("contest__description")
         )
 
-        context["rating_data"] = mark_safe(
-            json.dumps(
-                [
-                    {
-                        "label": rating.contest.name,
-                        "rating": rating.rating,
-                        "ranking": rating.rank,
-                        "link": "%s#!%s"
-                        % (reverse("contest_ranking", args=(rating.contest.key,)), self.object.user.username),
-                        "timestamp": (rating.contest.end_time - EPOCH).total_seconds() * 1000,
-                        "date": date_format(rating.contest.end_time, _("M j, Y, G:i")),
-                        "class": rating_class(rating.rating),
-                        "height": "%.3fem" % rating_progress(rating.rating),
-                    }
-                    for rating in ratings
-                ]
-            )
+        context["rating_data"] = script_json(
+            [
+                {
+                    "label": rating.contest.name,
+                    "rating": rating.rating,
+                    "ranking": rating.rank,
+                    "link": "%s#!%s"
+                    % (reverse("contest_ranking", args=(rating.contest.key,)), self.object.user.username),
+                    "timestamp": (rating.contest.end_time - EPOCH).total_seconds() * 1000,
+                    "date": date_format(rating.contest.end_time, _("M j, Y, G:i")),
+                    "class": rating_class(rating.rating),
+                    "height": "%.3fem" % rating_progress(rating.rating),
+                }
+                for rating in ratings
+            ]
         )
 
         if ratings:
@@ -666,7 +665,16 @@ class UserLogoutView(TitleMixin, BaseLogoutView):
         return super().dispatch(request, *args, **kwargs)
 
 
-class CreateManyUser(TitleMixin, FormView):
+class SuperuserOnlyMixin:
+    """For every step of making accounts in bulk, also the later ones: they can be opened without the first."""
+
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_superuser:
+            raise Http404()
+        return super().dispatch(request, *args, **kwargs)
+
+
+class CreateManyUser(SuperuserOnlyMixin, TitleMixin, FormView):
     form_class = CreateManyUserForm
     template_name: str = "user/manyuserform.html"
     title = gettext_lazy("Create accounts in bulk")
@@ -675,11 +683,6 @@ class CreateManyUser(TitleMixin, FormView):
         context = super().get_context_data(**kwargs)
         context["all_organization"] = Organization.objects.all().values_list("id", "name")
         return context
-
-    def dispatch(self, request, *args, **kwargs):
-        if not request.user.is_superuser:
-            raise Http404()
-        return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form: CreateManyUserForm) -> HttpResponse:
         prefix = form.cleaned_data["prefix_user"]
@@ -727,7 +730,7 @@ class CreateCSVUserForm(forms.Form):
         return csv_file
 
 
-class CreateCSVUser(TitleMixin, FormView):
+class CreateCSVUser(SuperuserOnlyMixin, TitleMixin, FormView):
     form_class = CreateCSVUserForm
     template_name: str = "user/csvuserform.html"
     title = gettext_lazy("Create accounts from a CSV file")
@@ -744,11 +747,6 @@ class CreateCSVUser(TitleMixin, FormView):
         name = "".join(names[i][0] for i in range(n - 1))
         name = names[-1] + name
         return name + index
-
-    def dispatch(self, request, *args, **kwargs):
-        if not request.user.is_superuser:
-            raise Http404()
-        return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form: CreateCSVUserForm) -> HttpResponse:
         org_id = form.cleaned_data["organization"]
@@ -788,7 +786,7 @@ class ConfirmCSVUserForm(forms.Form):
         return username
 
 
-class ConfirmCSVUser(TitleMixin, FormView):
+class ConfirmCSVUser(SuperuserOnlyMixin, TitleMixin, FormView):
     template_name: str = "user/confirm_csv_user.html"
     # model = None
     title = gettext_lazy("Check the new accounts")
@@ -872,7 +870,7 @@ class ConfirmCSVUser(TitleMixin, FormView):
         return super().form_valid(formset)
 
 
-class SuccessCSVUser(TitleMixin, TemplateView):
+class SuccessCSVUser(SuperuserOnlyMixin, TitleMixin, TemplateView):
     template_name: str = "user/success_csv_user.html"
     title = gettext_lazy("Accounts created")
 

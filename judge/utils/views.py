@@ -1,4 +1,6 @@
-from django.http import HttpResponse
+from functools import wraps
+
+from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import render
 from django.utils.decorators import method_decorator
 from django.views.generic import FormView, ListView
@@ -20,6 +22,22 @@ def class_view_decorator(function_decorator):
         return View
 
     return simple_decorator
+
+
+def opened_as_page(view):
+    """
+    For addresses that do something as soon as they are opened, such as logging out. Without this, a picture in a
+    comment that points there would do it to everybody who reads the comment. Old browsers do not say what they load a
+    page for.
+    """
+
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if request.headers.get("Sec-Fetch-Dest", "document") != "document":
+            return HttpResponseForbidden()
+        return view(request, *args, **kwargs)
+
+    return wrapper
 
 
 def verify_admin(request):

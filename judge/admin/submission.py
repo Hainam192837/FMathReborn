@@ -8,12 +8,13 @@ from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404
-from django.urls import path
+from django.urls import path, reverse
 from django.utils.html import format_html
 from django.utils.translation import gettext, ngettext, pgettext
 from django.utils.translation import gettext_lazy as _
 
 from django_ace import AceWidget
+from judge.admin.actions import action_button, action_view
 from judge.admin.cells import kilobytes, result_cell, seconds
 from judge.admin_panel import get_result_code
 from judge.models import (
@@ -354,18 +355,13 @@ class SubmissionAdmin(admin.ModelAdmin):
     def judge_column(self, obj):
         if obj.is_locked:
             return format_html('<span class="row-note">{}</span>', gettext("Locked"))
-        # A button and not a link, because opening the address already judges again.
-        return format_html(
-            '<button type="button" class="row-btn" onclick="location.href=\'{}/judge/\'">{}</button>',
-            obj.id,
-            gettext("Rejudge"),
-        )
+        return action_button(reverse("admin:judge_submission_rejudge", args=(obj.id,)), gettext("Rejudge"))
 
     judge_column.short_description = ""
 
     def get_urls(self):
         return [
-            path("<int:id>/judge/", self.judge_view, name="judge_submission_rejudge"),
+            path("<int:id>/judge/", action_view(self, self.judge_view), name="judge_submission_rejudge"),
         ] + super(SubmissionAdmin, self).get_urls()
 
     def judge_view(self, request, id):

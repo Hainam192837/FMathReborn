@@ -64,6 +64,30 @@ def _check_queue(user):
         raise ApiProblem(429, "queue_full", "Your previous submissions are still being judged")
 
 
+def submit_to_contest(user, contest_key, problem_code, language_key, source):
+    """
+    For the older addresses of the API, which name the contest and the problem. Returns the submission and whether it
+    took the place of an earlier one.
+    """
+    participation = user.profile.current_contest
+    if participation is None or participation.contest.key != contest_key:
+        raise ApiProblem(403, "not_in_contest", 'You are not in contest "%s"' % contest_key)
+    contest_problem = (
+        participation.contest.contest_problems.select_related("contest", "problem")
+        .filter(problem__code=problem_code)
+        .first()
+    )
+    if contest_problem is None:
+        raise ApiProblem(404, "no_such_problem", "Problem not found in contest")
+    earlier = set(
+        ContestSubmission.objects.filter(participation=participation, problem=contest_problem).values_list(
+            "submission_id", flat=True
+        )
+    )
+    submission = submit_solution(user, contest_problem.problem, language_key, source, contest_problem)
+    return submission, submission.id in earlier
+
+
 def submit_solution(user, problem, language_key, source, contest_problem=None):
     """
     Create a submission and send it to the judges. A problem of the contest the person is in counts for the contest,

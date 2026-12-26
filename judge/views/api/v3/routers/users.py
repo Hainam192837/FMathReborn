@@ -1,4 +1,4 @@
-from ninja import Query, Router, Schema
+from ninja import Field, Query, Router, Schema
 from ninja.errors import HttpError
 
 from judge.models import Profile
@@ -13,7 +13,7 @@ router = Router(tags=["users"])
 class UserListFilters(Schema):
     organization: int | None = None
     page: int = 1
-    page_size: int = 20
+    page_size: int = Field(20, ge=1, le=100)
 
 
 @router.get("/users", response=list[UserSummarySchema])

@@ -25,6 +25,7 @@ from judge.sitemap import (
     WikiSitemap,
 )
 from judge.utils.avatar import get_avatar_storage
+from judge.utils.views import opened_as_page
 from judge.views import (
     TitledTemplateView,
     about,
@@ -140,7 +141,7 @@ register_patterns = [
         name="registration_disallowed",
     ),
     path("login/", user.CustomLoginView.as_view(), name="auth_login"),
-    path("logout/", user.UserLogoutView.as_view(), name="auth_logout"),
+    path("logout/", opened_as_page(user.UserLogoutView.as_view()), name="auth_logout"),
     path("password/change/", user.CustomPasswordChangeView.as_view(), name="password_change"),
     path(
         "password/change/done/",
@@ -807,7 +808,11 @@ handler500 = "judge.views.error.error500"
 if "newsletter" in settings.INSTALLED_APPS:
     urlpatterns.append(path("newsletter/", include("newsletter.urls")))
 if "impersonate" in settings.INSTALLED_APPS:
-    urlpatterns.append(path("impersonate/", include("impersonate.urls")))
+    from impersonate.urls import urlpatterns as impersonate_urls
+
+    for pattern in impersonate_urls:
+        pattern.callback = opened_as_page(pattern.callback)
+    urlpatterns.append(path("impersonate/", include(impersonate_urls)))
 
 if settings.DEBUG:
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

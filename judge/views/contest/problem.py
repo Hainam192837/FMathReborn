@@ -1,13 +1,12 @@
 import logging
 
 from django.conf import settings
-from django.contrib import messages
 from django.contrib.auth.mixins import AccessMixin, LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Count, Prefetch
 from django.http import Http404, HttpResponse, HttpResponseForbidden
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.functional import cached_property
@@ -29,7 +28,7 @@ from judge.models import (
 )
 from judge.utils.views import SingleObjectFormView, TitleMixin, generic_message
 from judge.views.contest.base import ContestMixin, PrivateContestError
-from judge.views.problem import SolvedProblemMixin
+from judge.views.problem import SolvedProblemMixin, redirect_limit_problem_denied
 
 user_logger = logging.getLogger("judge.user")
 
@@ -41,19 +40,6 @@ def get_contest_submission_count(problem: ContestProblem, profile, virtual):
         .filter(problem=problem, participation__virtual=virtual)
         .count()
     )
-
-
-def redirect_limit_problem_denied(request, contest, problem, participation):
-    accepted_problem_count = problem.get_accepted_problem_count(participation)
-    missing_problem_count = max(problem.limit_problem - accepted_problem_count, 0)
-    messages.error(
-        request,
-        _(
-            "You need %(missing)d more accepted problems to access this problem."
-        )
-        % {"missing": missing_problem_count},
-    )
-    return redirect("contest_problem_list", contest.key)
 
 
 class ContestProblemListView(LoginRequiredMixin, ContestMixin, TitleMixin, SolvedProblemMixin, DetailView):

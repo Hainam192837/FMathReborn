@@ -1,5 +1,5 @@
 from django.db.models import Count
-from ninja import Query, Router, Schema
+from ninja import Field, Query, Router, Schema
 from ninja.errors import HttpError
 
 from judge.models import Organization
@@ -17,7 +17,7 @@ router = Router(tags=["organizations"])
 class OrganizationListFilters(Schema):
     is_open: bool | None = None
     page: int = 1
-    page_size: int = 20
+    page_size: int = Field(20, ge=1, le=100)
 
 
 @router.get("/organizations", response=list[OrganizationListItemSchema])

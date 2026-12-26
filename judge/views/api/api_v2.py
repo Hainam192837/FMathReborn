@@ -693,7 +693,8 @@ class APIOrganizationList(APIListView):
     basic_filters = (("is_open", "is_open"),)
 
     def get_unfiltered_queryset(self):
-        return Organization.objects.annotate(member_count=Count("member")).order_by("id")
+        organizations = Organization.objects.annotate(member_count=Count("member")).order_by("id")
+        return organizations if self.request.user.is_superuser else organizations.filter(is_hidden=False)
 
     def get_object_data(self, organization):
         return {

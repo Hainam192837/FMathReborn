@@ -1,4 +1,5 @@
 import logging
+import re
 import threading
 
 import markdown as md
@@ -19,6 +20,24 @@ logger = logging.getLogger("judge.html")
 NOFOLLOW_WHITELIST = settings.NOFOLLOW_EXCLUDED
 
 
+# What the Markdown extensions themselves write: formulas, highlighted code, emoji and footnotes. "unveil" is from
+# lazy_load(), which has already run by then.
+EXTENSION_CLASS = re.compile(
+    r"arithmatex|highlight|linenos|unveil|language-[\w+-]+|\w*emoji\w*|footnote[a-z-]*|[a-z][a-z0-9]{0,2}"
+)
+EXTENSION_ID = re.compile(r"fn(ref)?\d*:.+")
+
+
+def is_from_extension(tag, name, value):
+    """
+    Whether an attribute that every tag may have was not made up by the writer. With the classes of the site itself
+    somebody could lay a link over the whole page.
+    """
+    if name == "class":
+        return all(EXTENSION_CLASS.fullmatch(part) for part in value.split())
+    return name == "id" and EXTENSION_ID.fullmatch(value) is not None
+
+
 class CleanerCache(threading.local):
     """A cleaner keeps its state in itself while it works. Shared by threads, it mixes their pages."""
 
@@ -37,6 +56,9 @@ def get_cleaner(name, params):
 
     allowed_styles = all_styles if params.pop("styles", False) is True else []
     params["css_sanitizer"] = CSSSanitizer(allowed_css_properties=allowed_styles)
+
+    if not params.pop("own_classes", True):
+        params["attributes"] = {**params["attributes"], "*": is_from_extension}
 
     if params.pop("mathml", False):
         params["tags"] = params.get("tags", []) + mathml_tags

@@ -1,14 +1,11 @@
-import hashlib
 import time
 import uuid
-from pathlib import Path
 from typing import List, Optional
 
 import jwt
 from django.conf import settings
-from django.contrib.auth import get_user_model
 from django.core.cache import cache
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError
 from django.db.models import Max
 from django.utils import timezone
 from ninja import Router, Schema
@@ -16,9 +13,9 @@ from ninja.errors import HttpError
 from ninja.security import HttpBearer
 
 from judge.jinja2.markdown import markdown
-from judge.models import Contest, ContestParticipation, ContestSubmission, Language, Submission
-from judge.models.submission import SubmissionSource
-from judge.views.api.auth import get_jwt_secret, log_in
+from judge.models import Contest, ContestParticipation, ContestSubmission, Submission
+from judge.views.api.auth import get_jwt_secret, get_token_owner, log_in, password_stamp, token_blacklist_key
+from judge.views.api.v3.services.submissions import submit_to_contest
 from judge.views.contest.ranking import get_contest_ranking_list
 
 router = Router(tags=["app-v2"])
@@ -189,6 +186,7 @@ def _create_token(user, expires_in: int, token_type: str) -> str:
         "username": user.username,
         "is_staff": user.is_staff,
         "type": token_type,
+        "pwd": password_stamp(user),
         # Two logins in the same second must not get the same token: logging out of one would revoke the other
         "jti": uuid.uuid4().hex,
         "iat": now,
@@ -198,32 +196,7 @@ def _create_token(user, expires_in: int, token_type: str) -> str:
 
 
 def _verify_token(token: str, expected_type: str):
-    if _is_token_blacklisted(token):
-        return None
-
-    try:
-        payload = jwt.decode(token, get_jwt_secret(), algorithms=["HS256"])
-    except jwt.InvalidTokenError:
-        return None
-
-    if payload.get("type") != expected_type:
-        return None
-
-    user_id = payload.get("sub")
-    if user_id is None:
-        return None
-
-    User = get_user_model()
-    return User.objects.filter(id=user_id, is_active=True).select_related("profile").first()
-
-
-def _token_blacklist_key(token: str) -> str:
-    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
-    return f"api_app_v2:blacklist:{token_hash}"
-
-
-def _is_token_blacklisted(token: str) -> bool:
-    return bool(cache.get(_token_blacklist_key(token)))
+    return get_token_owner(token, expected_type, get_jwt_secret())
 
 
 def _blacklist_token(token: str) -> None:
@@ -242,7 +215,7 @@ def _blacklist_token(token: str) -> None:
         return
 
     ttl = max(int(exp - time.time()), 1)
-    cache.set(_token_blacklist_key(token), 1, ttl)
+    cache.set(token_blacklist_key("api_app_v2", token), 1, ttl)
 
 
 class AccessJWTAuth(HttpBearer):
@@ -715,106 +688,9 @@ def get_contest_problem_submission_source(request, contest_key: str, problem_cod
     auth=AccessJWTAuth(),
 )
 def submit_contest_problem(request, contest_key: str, problem_code: str, payload: SubmitRequestSchema):
-    user = request.auth
-    profile = user.profile
-    participation = _get_current_participation_or_403(user, contest_key)
-    contest = participation.contest
-
-    if contest.start_time > timezone.now():
-        raise HttpError(403, "Contest has not started yet")
-
-    contest_problem = (
-        contest.contest_problems.select_related("problem")
-        .prefetch_related("problem__allowed_languages", "problem__banned_users")
-        .filter(problem__code=problem_code)
-        .first()
+    submission, replaced_existing = submit_to_contest(
+        request.auth, contest_key, problem_code, payload.language_key, payload.source
     )
-    if contest_problem is None:
-        raise HttpError(404, "Problem not found in contest")
-
-    problem = contest_problem.problem
-
-    try:
-        language = Language.objects.get(key=payload.language_key)
-    except Language.DoesNotExist:
-        raise HttpError(400, "Language '%s' not found" % payload.language_key)
-
-    if not problem.allowed_languages.filter(id=language.id).exists():
-        raise HttpError(400, "Language '%s' is not allowed for this problem" % payload.language_key)
-
-    if (
-        not user.has_perm("judge.spam_submission")
-        and Submission.objects.filter(user=profile, rejudged_date__isnull=True)
-        .exclude(contest_object__isnull=False, contest_object__delay_contest=True)
-        .exclude(status__in=["D", "IE", "CE", "AB"])
-        .count()
-        >= settings.DMOJ_SUBMISSION_LIMIT
-    ):
-        raise HttpError(429, "Too many pending submissions")
-
-    existing_cs = (
-        ContestSubmission.objects.select_related("submission", "submission__source")
-        .filter(participation=participation, problem=contest_problem)
-        .first()
-    )
-
-    replaced_existing = existing_cs is not None
-
-    with transaction.atomic():
-        if existing_cs is not None:
-            submission = existing_cs.submission
-            source_obj = submission.source
-
-            try:
-                backup_dir = Path("/tmp") / contest_key / user.username
-                backup_dir.mkdir(parents=True, exist_ok=True)
-                ts = int(time.time())
-                backup_path = backup_dir / f"{problem_code}_{ts}.{language.extension}"
-                backup_path.write_text(source_obj.source, encoding="utf-8")
-            except OSError:
-                pass
-
-            submission.language = language
-            submission.status = "QU"
-            submission.result = None
-            submission.error = None
-            submission.time = None
-            submission.memory = None
-            submission.points = None
-            submission.case_points = 0
-            submission.case_total = 0
-            submission.current_testcase = 0
-            submission.rejudged_date = None
-            if participation.live:
-                submission.locked_after = contest.locked_after
-            submission.save()
-
-            source_obj.source = payload.source
-            source_obj.save(update_fields=["source"])
-        else:
-            submission = Submission(
-                user=profile,
-                problem=problem,
-                language=language,
-                contest_object=contest,
-            )
-            if participation.live:
-                submission.locked_after = contest.locked_after
-            submission.save()
-
-            SubmissionSource.objects.create(
-                submission=submission,
-                source=payload.source,
-            )
-            ContestSubmission.objects.create(
-                submission=submission,
-                problem=contest_problem,
-                participation=participation,
-            )
-
-    if not contest.delay_contest:
-        submission.judge(force_judge=True)
-
     return {
         "detail": "Submitted successfully",
         "submission_id": submission.id,

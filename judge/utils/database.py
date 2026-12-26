@@ -35,7 +35,7 @@ READ, CHANGE, OTHER = "read", "change", "other"
 
 # Only the logout list of the API and the counts of wrong passwords and codes have to survive: nothing else in the
 # cache guards anything.
-KEEP_CACHED = (b":blacklist:", b":database:", b":two-factor:")
+KEEP_CACHED = (b":blacklist:", b":database:", b":login:", b":two-factor:")
 
 
 class Refused(Exception):

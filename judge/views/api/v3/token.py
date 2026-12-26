@@ -1,4 +1,3 @@
-import hashlib
 import time
 import uuid
 from pathlib import Path
@@ -6,11 +5,10 @@ from typing import Optional
 
 import jwt
 from django.conf import settings
-from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.exceptions import ImproperlyConfigured
 
-from judge.views.api.auth import get_jwt_secret
+from judge.views.api.auth import get_jwt_secret, get_token_owner, password_stamp, token_blacklist_key
 
 HMAC_JWT_ALGORITHMS = frozenset(("HS256", "HS384", "HS512"))
 ASYMMETRIC_JWT_ALGORITHMS = frozenset(("RS256", "RS384", "RS512", "ES256", "ES384", "ES512"))
@@ -75,11 +73,6 @@ def _get_key_from_file(setting_name: str) -> Optional[str]:
         raise ImproperlyConfigured(f"{setting_name} points to an unreadable key file: {path}") from exc
 
 
-def _password_stamp(user) -> str:
-    """Changes with the password, so that a new password also ends the sessions of programs that kept a token."""
-    return user.get_session_auth_hash()[:16]
-
-
 def _create_token(user, expires_in: int, token_type: str) -> str:
     now = int(time.time())
     payload = {
@@ -87,7 +80,7 @@ def _create_token(user, expires_in: int, token_type: str) -> str:
         "username": user.username,
         "is_staff": user.is_staff,
         "type": token_type,
-        "pwd": _password_stamp(user),
+        "pwd": password_stamp(user),
         # Two logins in the same second must not get the same token: logging out of one would revoke the other
         "jti": uuid.uuid4().hex,
         "iat": now,
@@ -119,26 +112,7 @@ def _extract_bearer_token(request) -> Optional[str]:
 
 
 def _verify_token(token: str, expected_type: str):
-    if _is_token_blacklisted(token):
-        return None
-
-    try:
-        payload = jwt.decode(token, _get_jwt_verification_key(), algorithms=[_get_jwt_algorithm()])
-    except jwt.InvalidTokenError:
-        return None
-
-    if payload.get("type") != expected_type:
-        return None
-
-    user_id = payload.get("sub")
-    if user_id is None:
-        return None
-
-    User = get_user_model()
-    user = User.objects.filter(id=user_id, is_active=True).select_related("profile").first()
-    if user is None or payload.get("pwd") != _password_stamp(user):
-        return None
-    return user
+    return get_token_owner(token, expected_type, _get_jwt_verification_key(), _get_jwt_algorithm())
 
 
 def read_token_user_id(request) -> Optional[str]:
@@ -151,15 +125,6 @@ def read_token_user_id(request) -> Optional[str]:
     except (jwt.InvalidTokenError, ImproperlyConfigured):
         return None
     return payload.get("sub")
-
-
-def _token_blacklist_key(token: str) -> str:
-    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
-    return f"api_app_v3:blacklist:{token_hash}"
-
-
-def _is_token_blacklisted(token: str) -> bool:
-    return bool(cache.get(_token_blacklist_key(token)))
 
 
 def _blacklist_token(token: str) -> None:
@@ -178,4 +143,4 @@ def _blacklist_token(token: str) -> None:
         return
 
     ttl = max(int(exp - time.time()), 1)
-    cache.set(_token_blacklist_key(token), 1, ttl)
+    cache.set(token_blacklist_key("api_app_v3", token), 1, ttl)

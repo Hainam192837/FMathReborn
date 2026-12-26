@@ -233,8 +233,11 @@ MIDDLEWARE = (
 
 CACHE_MIDDLEWARE_SECONDS = 5
 
-IMPERSONATE_REQUIRE_SUPERUSER = True
-IMPERSONATE_DISABLE_LOGGING = True
+# django-impersonate reads nothing but this dictionary. Without REQUIRE_SUPERUSER all staff may become anybody.
+IMPERSONATE = {
+    "REQUIRE_SUPERUSER": True,
+    "DISABLE_LOGGING": True,
+}
 
 ACCOUNT_ACTIVATION_DAYS = 7
 # Sign-up and password reset wait for the mail server; without a limit a silent one holds the page for minutes
@@ -477,13 +480,8 @@ MARKDOWN_ADMIN_EDITABLE_STYLE = {
     "math": True,
 }
 
-MARKDOWN_DEFAULT_STYLE = {
-    "safe_mode": True,
-    "nofollow": True,
-    "use_camo": True,
-    "math": True,
-}
-
+# For everything a member can write. Only "bleach" removes what is dangerous: Markdown alone lets anybody add
+# attributes such as onerror to an image.
 MARKDOWN_USER_LARGE_STYLE = {
     "safe_mode": True,
     "nofollow": True,
@@ -493,8 +491,12 @@ MARKDOWN_USER_LARGE_STYLE = {
         "tags": BLEACH_USER_SAFE_TAGS,
         "attributes": BLEACH_USER_SAFE_ATTRS,
         "styles": False,
+        "own_classes": False,
     },
 }
+
+# Also for a style that is not in MARKDOWN_STYLES
+MARKDOWN_DEFAULT_STYLE = MARKDOWN_USER_LARGE_STYLE
 
 MARKDOWN_STYLES = {
     "default": MARKDOWN_DEFAULT_STYLE,
@@ -511,6 +513,7 @@ MARKDOWN_STYLES = {
     "judge": MARKDOWN_STAFF_EDITABLE_STYLE,
     "blog": MARKDOWN_STAFF_EDITABLE_STYLE,
     "solution": MARKDOWN_STAFF_EDITABLE_STYLE,
+    "public-solution": MARKDOWN_USER_LARGE_STYLE,
     "wiki": MARKDOWN_STAFF_EDITABLE_STYLE,
     "solution-full": MARKDOWN_ADMIN_EDITABLE_STYLE,
     "contest_tag": MARKDOWN_STAFF_EDITABLE_STYLE,
@@ -619,7 +622,7 @@ AUTHENTICATION_BACKENDS = (
     "social_core.backends.google.GoogleOAuth2",
     "social_core.backends.facebook.FacebookOAuth2",
     "judge.social_auth.GitHubSecureEmailOAuth2",
-    "django.contrib.auth.backends.ModelBackend",
+    # Not ModelBackend as well: it would let in those whom CustomAuthBackend turned down
 )
 
 SOCIAL_AUTH_PIPELINE = (
@@ -650,6 +653,11 @@ MOSS_API_KEY = None
 CELERY_WORKER_HIJACK_ROOT_LOGGER = False
 
 WEBAUTHN_RP_ID = None
+
+# The web server already finds out who is behind Cloudflare and hands that over as REMOTE_ADDR. These headers come from
+# the visitor, who could write any address into them and so escape every limit. Only for a server where REMOTE_ADDR is
+# always the address of a proxy: list the proxy here.
+TRUSTED_PROXY_IPS = []
 
 RATE_LIMIT = {
     "WINDOW_SECONDS": 10,  # cửa sổ tính

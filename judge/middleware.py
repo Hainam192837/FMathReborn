@@ -226,8 +226,13 @@ class OneSessionPerUser(object):
         self.get_response = get_response
 
     def __call__(self, request):
-        # Somebody who only has the password must not end the session of the owner either
-        if request.user.is_authenticated and not getattr(request, "two_factor_pending", False):
+        # Somebody who only has the password must not end the session of the owner, nor must an admin who looks at the
+        # site as this person
+        if (
+            request.user.is_authenticated
+            and not getattr(request, "two_factor_pending", False)
+            and not getattr(request.user, "is_impersonate", False)
+        ):
             current_session_key = request.user.logged_in_user.session_key
 
             if current_session_key and current_session_key != request.session.session_key:

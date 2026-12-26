@@ -41,6 +41,7 @@ from judge.models import (
 from judge.models.contest import SampleContest, SampleContestProblem
 from judge.models.problem import LanguageLimit, Solution
 from judge.models.problem_data import PublicSolution
+from judge.utils.login_limit import TOO_MANY, LoginTries
 from judge.utils.subscription import newsletter_id
 from judge.utils.two_factor import WrongCode, use_code
 from judge.widgets import (
@@ -227,7 +228,7 @@ class ProblemSubmitForm(ModelForm):
             (source != "" and content is not None)
             or (source == "" and content is None)
             or (source != "" and lang_obj.file_only)
-            or (content == "" and not lang_obj.file_only)
+            or (content is not None and not lang_obj.file_only)
         ):
             raise forms.ValidationError(_("Source code/file is missing or redundant. Please try again"))
 
@@ -285,6 +286,11 @@ class CustomAuthenticationForm(AuthenticationForm):
         self.has_google_auth = self._has_social_auth("GOOGLE_OAUTH2")
         self.has_facebook_auth = self._has_social_auth("FACEBOOK")
         self.has_github_auth = self._has_social_auth("GITHUB_SECURE")
+
+    def get_invalid_login_error(self):
+        if LoginTries(self.request, self.cleaned_data["username"]).are_used_up():
+            return ValidationError(TOO_MANY, code="too_many_tries")
+        return super().get_invalid_login_error()
 
     def _has_social_auth(self, key):
         return getattr(settings, "SOCIAL_AUTH_%s_KEY" % key, None) and getattr(

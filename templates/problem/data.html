@@ -4,7 +4,7 @@
 {% block js_media %}
     <script type="text/javascript">
         window.valid_files = {{valid_files_json}};
-        window.full_path = "{{ data_form.zipfile.value()|safe }}";
+        window.full_path = "{{ data_form.zipfile.value()|string|escapejs }}";
     </script>
     <script type="text/javascript" src="{{ static('libs/featherlight/featherlight.min.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>

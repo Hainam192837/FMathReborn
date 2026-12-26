@@ -9,6 +9,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ImproperlyConfigured
 from django.core.files.storage import default_storage
 from django.http import Http404, HttpResponse, HttpResponseBadRequest, HttpResponseForbidden, HttpResponseRedirect
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 from django.views.generic import View
@@ -37,7 +38,9 @@ def rejudge_submission(request):
 
     redirect = request.POST.get("path", None)
 
-    return HttpResponseRedirect(redirect) if redirect else HttpResponse("success", content_type="text/plain")
+    if redirect and url_has_allowed_host_and_scheme(redirect, {request.get_host()}, request.is_secure()):
+        return HttpResponseRedirect(redirect)
+    return HttpResponse("success", content_type="text/plain")
 
 
 class DetectTimezone(View):

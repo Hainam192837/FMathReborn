@@ -156,7 +156,7 @@ class PublicSolution(models.Model):
             return True
         if user == self.author.user:
             return True
-        return self.approved
+        return self.approved and self.problem.is_accessible_by(user)
 
     class Meta:
         ordering = ("-created",)

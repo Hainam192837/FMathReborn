@@ -1,5 +1,3 @@
-import json
-
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import ImproperlyConfigured
@@ -8,7 +6,6 @@ from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils.functional import cached_property
 from django.utils.html import format_html
-from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.generic import ListView
@@ -17,6 +14,7 @@ from judge.models import Contest, Language, Submission
 from judge.models.contest import ContestProblem
 from judge.utils.problems import get_result_data, user_completed_ids, user_editable_ids, user_tester_ids
 from judge.utils.raw_sql import use_straight_join
+from judge.utils.script_json import script_json
 from judge.utils.views import DiggPaginatorMixin, TitleMixin
 from judge.views.submission import ConditionalUserTabMixin, UserMixin, submission_related
 
@@ -81,8 +79,8 @@ class ContestSubmissionsListBase(LoginRequiredMixin, DiggPaginatorMixin, TitleMi
         context["selected_languages"] = self.selected_languages
         context["all_statuses"] = self.get_searchable_status_codes()
         context["selected_statuses"] = self.selected_statuses
-        context["results_json"] = mark_safe(json.dumps(self.get_result_data()))
-        context["results_colors_json"] = mark_safe(json.dumps(settings.DMOJ_STATS_SUBMISSION_RESULT_COLORS))
+        context["results_json"] = script_json(self.get_result_data())
+        context["results_colors_json"] = script_json(settings.DMOJ_STATS_SUBMISSION_RESULT_COLORS)
         context["page_suffix"] = suffix = ("?" + self.request.GET.urlencode()) if self.request.GET else ""
         context["first_page_href"] = (self.first_page_href or ".") + suffix
         context["my_submissions_link"] = self.get_my_submissions_page()

@@ -55,7 +55,8 @@ class UserSelect2View(Select2View):
 
 class OrganizationSelect2View(Select2View):
     def get_queryset(self):
-        return Organization.objects.filter(name__icontains=self.term)
+        organizations = Organization.objects.filter(name__icontains=self.term)
+        return organizations if self.request.user.is_staff else organizations.filter(is_hidden=False)
 
 
 class ProblemSelect2View(Select2View):

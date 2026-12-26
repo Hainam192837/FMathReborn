@@ -1,4 +1,3 @@
-import json
 import zipfile
 from collections import defaultdict
 from functools import partial
@@ -14,7 +13,6 @@ from django.db.models.expressions import CombinedExpression
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
-from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 from django.views.generic import DetailView, FormView, View
 from django.views.generic.detail import SingleObjectMixin
@@ -33,6 +31,7 @@ from judge.models.runtime import Language
 from judge.tasks import run_moss
 from judge.utils.celery import redirect_to_task_status
 from judge.utils.problems import _get_result_data
+from judge.utils.script_json import script_json
 from judge.utils.stats import get_bar_chart, get_pie_chart
 from judge.utils.views import TitleMixin, generic_message
 
@@ -120,7 +119,7 @@ class ContestStats(TitleMixin, ContestMixin, DetailView):
             ),
         }
 
-        context["stats"] = mark_safe(json.dumps(stats))
+        context["stats"] = script_json(stats)
         return context
 
 

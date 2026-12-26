@@ -1,5 +1,3 @@
-import json
-
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 
 
@@ -23,14 +21,8 @@ class TicketConsumer(AsyncJsonWebsocketConsumer):
             self.channel_name,
         )
 
-    async def receive(self, text_data):
-        message = json.loads(text_data)
-
-        # Send message to room group
-        await self.channel_layer.group_send(
-            self.room_group_name,
-            message,
-        )
+    async def receive(self, text_data=None, bytes_data=None):
+        """Only the site sends messages. Passing on what a viewer sends would let anybody make them up."""
 
     async def ticket_message(self, event):
         await self.send_json(
@@ -70,14 +62,8 @@ class DetailTicketConsumer(AsyncJsonWebsocketConsumer):
             self.channel_name,
         )
 
-    async def receive(self, text_data):
-        message = json.loads(text_data)
-
-        # Send message to room group
-        await self.channel_layer.group_send(
-            self.room_group_name,
-            message,
-        )
+    async def receive(self, text_data=None, bytes_data=None):
+        """Only the site sends messages. Passing on what a viewer sends would let anybody make them up."""
 
     async def ticket_message(self, event):
         await self.send_json(

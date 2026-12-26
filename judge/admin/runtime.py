@@ -1,3 +1,4 @@
+from django.core.exceptions import PermissionDenied
 from django.db.models import TextField
 from django.forms import ModelForm, TextInput
 from django.http import HttpResponseRedirect
@@ -10,6 +11,7 @@ from django.utils.translation import gettext_lazy as _
 from reversion.admin import VersionAdmin
 
 from django_ace import AceWidget
+from judge.admin.actions import action_view
 from judge.models import Judge
 from judge.widgets import AdminMartorWidget
 
@@ -101,20 +103,22 @@ class JudgeAdmin(VersionAdmin):
 
     def get_urls(self):
         return [
-            path("<int:id>/disconnect/", self.disconnect_view, name="judge_judge_disconnect"),
-            path("<int:id>/terminate/", self.terminate_view, name="judge_judge_terminate"),
+            path("<int:id>/disconnect/", action_view(self, self.disconnect_view), name="judge_judge_disconnect"),
+            path("<int:id>/terminate/", action_view(self, self.terminate_view), name="judge_judge_terminate"),
         ] + super(JudgeAdmin, self).get_urls()
 
-    def disconnect_judge(self, id, force=False):
+    def disconnect_judge(self, request, id, force=False):
         judge = get_object_or_404(Judge, id=id)
+        if not self.has_change_permission(request, judge):
+            raise PermissionDenied()
         judge.disconnect(force=force)
         return HttpResponseRedirect(reverse("admin:judge_judge_changelist"))
 
     def disconnect_view(self, request, id):
-        return self.disconnect_judge(id)
+        return self.disconnect_judge(request, id)
 
     def terminate_view(self, request, id):
-        return self.disconnect_judge(id, force=True)
+        return self.disconnect_judge(request, id, force=True)
 
     def get_readonly_fields(self, request, obj=None):
         if obj is not None and obj.online:

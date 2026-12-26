@@ -45,7 +45,7 @@
     <script src="{% static 'admin-ui.js' %}?v={{ frame.version }}" defer></script>
     {% block extrahead %}{% endblock %}
 </head>
-<body data-today="{% trans 'Today' %}" data-done="{% trans 'Done' %}" data-next="{% trans 'Next month' %}" data-previous="{% trans 'Previous month' %}" class="adm {% if is_popup %}grp-popup {% endif %}{% if frame.menu %}adm--menu {% endif %}{% block bodyclass %}{% endblock %}">
+<body data-csrf="{{ csrf_token }}" data-today="{% trans 'Today' %}" data-done="{% trans 'Done' %}" data-next="{% trans 'Next month' %}" data-previous="{% trans 'Previous month' %}" class="adm {% if is_popup %}grp-popup {% endif %}{% if frame.menu %}adm--menu {% endif %}{% block bodyclass %}{% endblock %}">
     <a class="adm-skip" href="#grp-content">{% trans 'Skip to main content' %}</a>
     <div id="container" class="adm-shell">
         {% if frame.menu %}

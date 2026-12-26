@@ -7,13 +7,14 @@ from operator import itemgetter
 from random import randrange
 
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.core.exceptions import ObjectDoesNotExist, PermissionDenied
 from django.db import transaction
 from django.db.models import F, Prefetch, Q
 from django.http import Http404, HttpResponse, HttpResponseBadRequest, HttpResponseForbidden, HttpResponseRedirect
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, redirect
 from django.template.loader import get_template
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -89,6 +90,19 @@ def get_contest_submission_count(problem, profile, virtual):
         .filter(problem__problem=problem, participation__virtual=virtual)
         .count()
     )
+
+
+def redirect_limit_problem_denied(request, contest, problem, participation):
+    accepted_problem_count = problem.get_accepted_problem_count(participation)
+    missing_problem_count = max(problem.limit_problem - accepted_problem_count, 0)
+    messages.error(
+        request,
+        _(
+            "You need %(missing)d more accepted problems to access this problem."
+        )
+        % {"missing": missing_problem_count},
+    )
+    return redirect("contest_problem_list", contest.key)
 
 
 class ProblemMixin(object):
@@ -638,6 +652,12 @@ class ProblemSubmit(LoginRequiredMixin, ProblemMixin, TitleMixin, SingleObjectFo
         kwargs = super().get_form_kwargs()
         kwargs["instance"] = Submission(user=self.request.profile, problem=self.object)
 
+        # During a contest this page counts for it as well, so its rules have to hold here too
+        if self.contest_problem is not None:
+            contest = self.contest_problem.contest
+            kwargs["fastio"] = contest.fastio
+            kwargs["forbidden_words"] = contest.forbidden_words.split()
+
         if self.object.is_editable_by(self.request.user):
             kwargs["judge_choices"] = tuple(
                 Judge.objects.filter(online=True, problems=self.object).values_list("name", "name"),
@@ -755,7 +775,8 @@ class ProblemSubmit(LoginRequiredMixin, ProblemMixin, TitleMixin, SingleObjectFo
 
         # Save a query.
         self.new_submission.source = source
-        self.new_submission.judge(force_judge=True, judge_id=form.cleaned_data["judge"])
+        if self.contest_problem is None or not self.contest_problem.contest.delay_contest:
+            self.new_submission.judge(force_judge=True, judge_id=form.cleaned_data["judge"])
 
         return super().form_valid(form)
 
@@ -769,9 +790,24 @@ class ProblemSubmit(LoginRequiredMixin, ProblemMixin, TitleMixin, SingleObjectFo
         context["default_lang"] = self.default_language
         return context
 
+    def check_may_submit(self):
+        """The page that says why not, or None."""
+        if not self.object.can_submitted_by(self.request.user):
+            return generic_message(
+                self.request,
+                _("Can't submit to problem"),
+                _("You don't have the permission to submit this problem. Please contact admin for permission."),
+                status=403,
+            )
+        if self.contest_problem is not None and not self.contest_problem.can_view(self.request):
+            return redirect_limit_problem_denied(
+                self.request, self.contest_problem.contest, self.contest_problem, self.request.participation
+            )
+
     def post(self, request, *args, **kwargs):
         try:
-            return super().post(request, *args, **kwargs)
+            self.object = self.get_object()
+            return self.check_may_submit() or super().post(request, *args, **kwargs)
         except Http404:
             # Is this really necessary? This entire post() method could be removed if we don't log this.
             user_logger.info(
@@ -783,16 +819,11 @@ class ProblemSubmit(LoginRequiredMixin, ProblemMixin, TitleMixin, SingleObjectFo
 
     def get(self, request, *args, **kwargs):
         self.object: Problem = self.get_object()
-        if not self.object.can_submitted_by(request.user):
-            return generic_message(
-                request,
-                _("Can't submit to problem"),
-                _("You don't have the permission to submit this problem. Please contact admin for permission."),
-                status=403,
-            )
-        return super().get(request, *args, **kwargs)
+        return self.check_may_submit() or super().get(request, *args, **kwargs)
 
     def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
         submission_id = kwargs.get("submission")
         if submission_id is not None:
             self.old_submission = get_object_or_404(
@@ -926,7 +957,7 @@ class ProblemEditorialEdit(LoginRequiredMixin, ProblemMixin, TitleMixin, SingleO
         return HttpResponseRedirect(reverse("problem_editorial", args=(self.object.code,)))
 
 
-class PublicSolutionCreateView(TitleMixin, LoginRequiredMixin, CreateView):
+class PublicSolutionCreateView(LoginRequiredMixin, TitleMixin, CreateView):
     model = PublicSolution
     template_name = "problem/create_solution.html"
     form_class = CreatePublicSolutionForm
@@ -938,18 +969,19 @@ class PublicSolutionCreateView(TitleMixin, LoginRequiredMixin, CreateView):
         return _("Write a solution for %s") % self.problem.name
 
     def dispatch(self, request, *args, **kwargs):
-        code = self.kwargs.get("problem", None)
-        profile: Profile = self.request.profile
-        self.problem: Problem = Problem.objects.get(code=code)
-        if profile.current_contest is not None:
-            self.contest: Contest = profile.current_contest.contest
-            if self.problem not in self.contest.problems.all():
-                raise Http404()
-            num_solution = PublicSolution.objects.filter(
-                contest=self.contest, problem=self.problem, author=profile
-            ).count()
-            if num_solution >= self.contest.limit_solution:
-                raise Http404()
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
+        profile: Profile = request.profile
+        self.problem: Problem = get_object_or_404(Problem, code=self.kwargs.get("problem"))
+        # A solution belongs to a contest, which also says how many each person may write
+        if profile.current_contest is None:
+            raise Http404()
+        self.contest: Contest = profile.current_contest.contest
+        if self.problem not in self.contest.problems.all():
+            raise Http404()
+        num_solution = PublicSolution.objects.filter(contest=self.contest, problem=self.problem, author=profile).count()
+        if num_solution >= self.contest.limit_solution:
+            raise Http404()
 
         return super().dispatch(request, *args, **kwargs)
 
@@ -975,6 +1007,8 @@ class PublicSolutionListView(TitleMixin, DiggPaginatorMixin, ListView):
     def dispatch(self, request, *args, **kwargs):
         code = self.kwargs.get("problem", None)
         self.problem: Problem = get_object_or_404(Problem, code=code)
+        if not self.problem.is_accessible_by(request.user):
+            raise Http404()
         return super().dispatch(request, *args, **kwargs)
 
     def _get_queryset(self):
@@ -1079,7 +1113,8 @@ def vote_solution(request, delta):
     except ValueError:
         return HttpResponseBadRequest()
     else:
-        if not PublicSolution.objects.filter(id=solution_id).exists():
+        solution = PublicSolution.objects.filter(id=solution_id).first()
+        if solution is None or not solution.is_accessible_by(request.user):
             raise Http404()
 
     vote: SolutionVote = SolutionVote.objects.get_or_create(voter=request.profile, solution_id=solution_id)[0]

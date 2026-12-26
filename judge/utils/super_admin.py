@@ -7,10 +7,12 @@ def is_super_admin(request):
 def may_change_account(request, user):
     """
     Superusers may change every account but that of a super admin: with a new password or email address for it they
-    would soon be the super admin themselves.
+    would soon be the super admin themselves. For the same reason other staff may not change a superuser.
     """
     profile = getattr(user, "profile", None)
-    return profile is None or not profile.super_admin or is_super_admin(request)
+    if profile is not None and profile.super_admin:
+        return is_super_admin(request)
+    return user is None or not user.is_superuser or request.user.is_superuser
 
 
 def super_admin_only(model_admin):

@@ -16,6 +16,7 @@ from grappelli.forms import GrappelliSortableHiddenMixin
 from reversion.admin import VersionAdmin
 
 from django_ace import AceWidget
+from judge.admin.actions import action_button, action_view
 from judge.admin.cells import row_link
 from judge.models import Contest, ContestProblem, ContestSubmission, Problem, Profile, Rating, SampleContest, Submission
 from judge.models.contest import ContestLevel, SampleContestProblem
@@ -89,8 +90,10 @@ class ContestProblemInline(GrappelliSortableHiddenMixin, admin.TabularInline):
     def rejudge_column(self, obj):
         if obj.id is None:
             return ""
-        return row_link(
-            reverse("admin:judge_contest_rejudge", args=(obj.contest.id, obj.id)), gettext("Rejudge"), "rejudge-link"
+        return action_button(
+            reverse("admin:judge_contest_rejudge", args=(obj.contest.id, obj.id)),
+            gettext("Rejudge"),
+            confirm=gettext("Are you sure you want to rejudge ALL the submissions?"),
         )
 
     rejudge_column.short_description = ""
@@ -377,11 +380,15 @@ class ContestAdmin(NoBatchDeleteMixin, VersionAdmin):
 
     def get_urls(self):
         return [
-            path("update/rate/", self.update_rate, name="judge_update_rate"),
-            path("rate/all/", self.rate_all_view, name="judge_contest_rate_all"),
-            path("<int:id>/rate/", self.rate_view, name="judge_contest_rate"),
-            path("<int:contest_id>/judge/<int:problem_id>/", self.rejudge_view, name="judge_contest_rejudge"),
-            path("<int:id>/export_word", self.export_word, name="export_word"),
+            path("update/rate/", self.admin_site.admin_view(self.update_rate), name="judge_update_rate"),
+            path("rate/all/", action_view(self, self.rate_all_view), name="judge_contest_rate_all"),
+            path("<int:id>/rate/", action_view(self, self.rate_view), name="judge_contest_rate"),
+            path(
+                "<int:contest_id>/judge/<int:problem_id>/",
+                action_view(self, self.rejudge_view),
+                name="judge_contest_rejudge",
+            ),
+            path("<int:id>/export_word", self.admin_site.admin_view(self.export_word), name="export_word"),
         ] + super(ContestAdmin, self).get_urls()
 
     def export_word(self, request, id):
@@ -394,6 +401,8 @@ class ContestAdmin(NoBatchDeleteMixin, VersionAdmin):
         from judge.signals import unlink_if_exists
 
         contest = get_object_or_404(Contest, id=id)
+        if not contest.is_editable_by(request.user):
+            raise PermissionDenied()
         problems = ContestProblem.objects.filter(contest=contest).order_by("order")
         file = os.path.join(settings.WORD_CONTEST_CACHE, "contest_{}.docx".format(contest.key))
         if os.path.exists(file):
@@ -419,7 +428,12 @@ class ContestAdmin(NoBatchDeleteMixin, VersionAdmin):
         return response
 
     def rejudge_view(self, request, contest_id, problem_id):
-        queryset = ContestSubmission.objects.filter(problem_id=problem_id).select_related("submission")
+        contest = get_object_or_404(Contest, id=contest_id)
+        if not contest.is_editable_by(request.user) or not request.user.has_perm("judge.rejudge_submission"):
+            raise PermissionDenied()
+        queryset = ContestSubmission.objects.filter(problem=problem_id, problem__contest=contest).select_related(
+            "submission"
+        )
         for model in queryset:
             model.submission.judge(rejudge=True)
 
@@ -593,8 +607,8 @@ class SampleContestAdmin(VersionAdmin):
 
     def get_urls(self):
         return [
-            path("<int:id>/clone/", self.clone, name="judge_samplecontest_clone"),
-            path("<int:id>/pdf", self.pdf, name="judge_samplecontest_pdf"),
+            path("<int:id>/clone/", action_view(self, self.clone), name="judge_samplecontest_clone"),
+            path("<int:id>/pdf", self.admin_site.admin_view(self.pdf), name="judge_samplecontest_pdf"),
         ] + super().get_urls()
 
     def pdf(self, request, id):
@@ -605,6 +619,8 @@ class SampleContestAdmin(VersionAdmin):
 
     def clone(self, request, id):
         samplecontest = get_object_or_404(SampleContest, id=id)
+        if not self.has_view_permission(request, samplecontest) or not request.user.has_perm("judge.add_contest"):
+            raise PermissionDenied()
         user = request.user
         profile = Profile.objects.filter(user=user)
         contest = Contest.objects.create(
@@ -639,7 +655,7 @@ class SampleContestAdmin(VersionAdmin):
         return HttpResponseRedirect(reverse("admin:judge_contest_change", args=(contest.id,)))
 
     def clone_button(self, obj):
-        return row_link(reverse("admin:judge_samplecontest_clone", args=(obj.id,)), gettext("Clone"))
+        return action_button(reverse("admin:judge_samplecontest_clone", args=(obj.id,)), gettext("Clone"))
 
     clone_button.short_description = ""
 

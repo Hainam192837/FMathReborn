@@ -24,7 +24,7 @@
     {% endif %}
 
     <article class="custom-typography mt-6">
-        {{ solution.description|markdown('problem-full', MATH_ENGINE)|reference|str|safe }}
+        {{ solution.description|markdown('public-solution', MATH_ENGINE)|reference|str|safe }}
     </article>
 
     {% include "comments/list.html" %}

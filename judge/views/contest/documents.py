@@ -5,8 +5,11 @@ from operator import itemgetter
 
 import pandas
 from django.conf import settings
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404
 from django.template.loader import get_template
 from django.utils import translation
 from django.views.generic import View
@@ -21,7 +24,20 @@ from judge.utils.views import add_file_response
 from .base import ContestMixin
 
 
-class ContestRawView(ContestMixin, DetailView):
+class ContestStatementsMixin(LoginRequiredMixin, ContestMixin):
+    """For pages with all statements of a contest at once, which are open to the same people as each single one."""
+
+    def get_contest_problems(self, contest):
+        if not contest.can_read_problems(self.request.user):
+            raise PermissionDenied()
+        problems = contest.contest_problems.select_related("problem").order_by("order")
+        if contest.is_in_contest(self.request.user):
+            # Some open only after enough others are solved
+            problems = [problem for problem in problems if problem.can_view(self.request)]
+        return [problem.problem for problem in problems]
+
+
+class ContestRawView(ContestStatementsMixin, DetailView):
     languages = set(map(itemgetter(0), settings.LANGUAGES))
     template_name = "contest/raw.html"
 
@@ -31,8 +47,7 @@ class ContestRawView(ContestMixin, DetailView):
         if language not in self.languages:
             raise Http404()
 
-        contest = self.get_object()
-        problems = [contest_problem.problem for contest_problem in contest.contest_problems.order_by("order")]
+        problems = self.get_contest_problems(self.object)
 
         list_trans = ()
         for problem in problems:
@@ -56,7 +71,7 @@ class ContestRawView(ContestMixin, DetailView):
         return context
 
 
-class ContestPdfView(LoginRequiredMixin, ContestMixin, SingleObjectMixin, View):
+class ContestPdfView(ContestStatementsMixin, SingleObjectMixin, View):
     logger = logging.getLogger("judge.problem.pdf")
     languages = set(map(itemgetter(0), settings.LANGUAGES))
 
@@ -69,7 +84,10 @@ class ContestPdfView(LoginRequiredMixin, ContestMixin, SingleObjectMixin, View):
             raise Http404()
 
         contest = self.get_object()
-        problems = [contest_problem.problem for contest_problem in contest.contest_problems.order_by("order")]
+        problems = self.get_contest_problems(contest)
+        # There is one file for everybody, so whoever may not read all problems yet cannot have it
+        if len(problems) != contest.contest_problems.count():
+            raise PermissionDenied()
 
         list_trans = ()
         for problem in problems:
@@ -132,7 +150,10 @@ class ContestPdfView(LoginRequiredMixin, ContestMixin, SingleObjectMixin, View):
         return response
 
 
-class SampleContestPDF(SingleObjectMixin, View):
+class SampleContestPDF(PermissionRequiredMixin, SingleObjectMixin, View):
+    # The only link to it is in the admin area
+    permission_required = "judge.change_samplecontest"
+    raise_exception = True
     slug_field = "pk"
     slug_url_kwarg = "pk"
     context_object_name = "contest"
@@ -214,8 +235,14 @@ class SampleContestPDF(SingleObjectMixin, View):
         return response
 
 
+@login_required
+@permission_required("judge.download_rank_contest", raise_exception=True)
 def exportExcel(request, contest):
-    contest_object = Contest.objects.get(key=contest)
+    contest_object = get_object_or_404(Contest, key=contest)
+    if not contest_object.is_accessible_by(request.user):
+        raise Http404()
+    if not contest_object.can_see_full_scoreboard(request.user):
+        raise PermissionDenied()
     response = HttpResponse()
     response["Content-Type"] = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     response["Content-Disposition"] = "attachment; filename=%s_rank.xlsx" % contest_object.key
@@ -249,5 +276,10 @@ def exportExcel(request, contest):
     df = pandas.DataFrame(data)
     with pandas.ExcelWriter(response, engine="openpyxl") as writer:
         df.to_excel(writer, sheet_name="Sheet1", index=False)
+        # Members choose their names. One that begins with "=" would be a formula on the computer that opens the file.
+        for row in writer.sheets["Sheet1"].iter_rows():
+            for cell in row:
+                if cell.data_type == "f":
+                    cell.data_type = "s"
 
     return response

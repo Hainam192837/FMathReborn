@@ -24,8 +24,13 @@ def single_submission(request):
 
     authenticated = request.user.is_authenticated
     submission = get_object_or_404(submission_related(Submission.objects.all()), id=int(request.GET["id"]))
-    if not submission.problem.is_accessible_by(request.user):
-        raise Http404()
+    if not authenticated or submission.user_id != request.profile.id:
+        if not submission.problem.is_accessible_by(request.user):
+            raise Http404()
+        # The list leaves these out too, or the results of a frozen contest could be read one by one
+        contest = submission.contest_object
+        if contest is not None and not contest.ended and not contest.can_see_full_scoreboard(request.user):
+            raise Http404()
 
     return render(
         request,

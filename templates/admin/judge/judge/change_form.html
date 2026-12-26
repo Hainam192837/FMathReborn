@@ -2,7 +2,7 @@
 {% load i18n %}
 
 {% block object-tools-items %}
-    <a class="btn-danger" href="{% url 'admin:judge_judge_disconnect' original.pk %}" data-confirm="{% trans 'Disconnect this judge? It connects again by itself after a while.' %}">{% trans "Disconnect" %}</a>
-    <a class="btn-danger" href="{% url 'admin:judge_judge_terminate' original.pk %}" data-confirm="{% trans 'Cut this judge off at once? The submission it is judging is lost.' %}">{% trans "Terminate" %}</a>
+    <button type="button" class="btn-danger" data-post="{% url 'admin:judge_judge_disconnect' original.pk %}" data-confirm="{% trans 'Disconnect this judge? It connects again by itself after a while.' %}">{% trans "Disconnect" %}</button>
+    <button type="button" class="btn-danger" data-post="{% url 'admin:judge_judge_terminate' original.pk %}" data-confirm="{% trans 'Cut this judge off at once? The submission it is judging is lost.' %}">{% trans "Terminate" %}</button>
     {{ block.super }}
 {% endblock %}

@@ -2,10 +2,12 @@ from operator import attrgetter
 
 from django import forms
 from django.contrib import admin
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Count
 from django.forms import ModelForm
 from django.http import HttpRequest, HttpResponseRedirect
+from django.shortcuts import get_object_or_404
 from django.urls import path, reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.translation import gettext, ngettext
@@ -283,8 +285,12 @@ class ProblemAdmin(NoBatchDeleteMixin, VersionAdmin):
 
     def get_urls(self):
         return [
-            path("update/stat/", self.update_stats_all, name="problem_update_stats_all"),
-            path("update/stat/<int:problem_id>/", self.update_stats, name="problem_update_stats"),
+            path("update/stat/", self.admin_site.admin_view(self.update_stats_all), name="problem_update_stats_all"),
+            path(
+                "update/stat/<int:problem_id>/",
+                self.admin_site.admin_view(self.update_stats),
+                name="problem_update_stats",
+            ),
         ] + super(ProblemAdmin, self).get_urls()
 
     def show_authors(self, obj):
@@ -353,12 +359,16 @@ class ProblemAdmin(NoBatchDeleteMixin, VersionAdmin):
     make_approved.short_description = _("Mark problems as approved")
 
     def update_stats_all(self, request):
+        if not request.user.has_perm("judge.edit_all_problem"):
+            raise PermissionDenied()
         with transaction.atomic():
             update_problem_stats.delay()
         self.message_user(request, _("Problem stats update has been scheduled."))
         return HttpResponseRedirect(reverse("admin:judge_problem_changelist"))
 
     def update_stats(self, request, problem_id):
+        if not self.has_change_permission(request, get_object_or_404(Problem, id=problem_id)):
+            raise PermissionDenied()
         with transaction.atomic():
             update_problem_stats.delay(problem_id)
         self.message_user(request, _("Problem stats update has been scheduled."))

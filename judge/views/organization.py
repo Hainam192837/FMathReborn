@@ -304,17 +304,21 @@ class OrganizationRequestView(OrganizationRequestBaseView):
         context["formset"] = self.formset
         return context
 
+    def get_pending_requests(self):
+        return OrganizationRequest.objects.filter(state="P", organization=self.object)
+
     def get(self, request, *args, **kwargs):
         self.object = self.get_object()
-        self.formset = OrganizationRequestFormSet(
-            queryset=OrganizationRequest.objects.filter(state="P", organization=self.object),
-        )
+        self.formset = OrganizationRequestFormSet(queryset=self.get_pending_requests())
         context = self.get_context_data(object=self.object)
         return self.render_to_response(context)
 
     def post(self, request, *args, **kwargs):
         self.object = organization = self.get_object()
-        self.formset = formset = OrganizationRequestFormSet(request.POST, request.FILES)
+        # Without the queryset the form accepts the number of any request, also of those to other organizations
+        self.formset = formset = OrganizationRequestFormSet(
+            request.POST, request.FILES, queryset=self.get_pending_requests()
+        )
         if formset.is_valid():
             if organization.slots is not None:
                 deleted_set = set(formset.deleted_forms)

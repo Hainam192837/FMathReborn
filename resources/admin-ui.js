@@ -362,6 +362,24 @@
         if (link && !window.confirm(link.dataset.confirm)) { event.preventDefault(); }
     });
 
+    // ---------- Buttons that do something at once ----------
+
+    // They are not links: whoever only opens the address, or loads it as a picture, must not set it off
+    document.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-post]');
+        if (!button || event.defaultPrevented) { return; }
+        var form = document.createElement('form');
+        var token = document.createElement('input');
+        form.method = 'post';
+        form.action = button.dataset.post;
+        token.type = 'hidden';
+        token.name = 'csrfmiddlewaretoken';
+        token.value = document.body.dataset.csrf;
+        form.appendChild(token);
+        document.body.appendChild(form);
+        form.submit();
+    });
+
     // ---------- Buttons beside a field ----------
 
     function addButton(input, text) {

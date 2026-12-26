@@ -1,15 +1,9 @@
-import time
-from pathlib import Path
 
-from django.conf import settings
-from django.db import transaction
 from django.http import JsonResponse
-from django.utils import timezone
-from ninja import Query, Router, Schema
+from ninja import Field, Query, Router, Schema
 from ninja.errors import HttpError
 
-from judge.models import ContestSubmission, Language, Problem, Submission
-from judge.models.submission import SubmissionSource
+from judge.models import ContestSubmission, Problem, Submission
 from judge.views.api.v3.permissions import require_authenticated
 from judge.views.api.v3.schemas.submission import (
     ContestSubmissionItemSchema,
@@ -26,6 +20,7 @@ from judge.views.api.v3.serializers.submissions import (
     serialize_submission_list_item,
 )
 from judge.views.api.v3.services.contests import get_contest_problem_or_404, get_current_participation_or_403
+from judge.views.api.v3.services.submissions import submit_to_contest
 
 router = Router(tags=["submissions"])
 
@@ -35,7 +30,7 @@ class SubmissionListFilters(Schema):
     problem: str | None = None
     result: str | None = None
     page: int = 1
-    page_size: int = 20
+    page_size: int = Field(20, ge=1, le=100)
 
 
 @router.get("/submissions", response=list[SubmissionListItemSchema])
@@ -87,104 +82,9 @@ def get_submission(request, submission_id: int):
     response=SubmitResponseSchema,
 )
 def submit_contest_problem(request, contest_key: str, problem_code: str, payload: SubmitRequestSchema):
-    user = require_authenticated(request)
-    profile = user.profile
-    participation = get_current_participation_or_403(user, contest_key)
-    contest = participation.contest
-
-    if contest.start_time > timezone.now():
-        raise HttpError(403, "Contest has not started yet")
-
-    contest_problem = (
-        contest.contest_problems.select_related("problem")
-        .prefetch_related("problem__allowed_languages", "problem__banned_users")
-        .filter(problem__code=problem_code)
-        .first()
+    submission, replaced_existing = submit_to_contest(
+        require_authenticated(request), contest_key, problem_code, payload.language_key, payload.source
     )
-    if contest_problem is None:
-        raise HttpError(404, "Problem not found in contest")
-
-    problem = contest_problem.problem
-
-    try:
-        language = Language.objects.get(key=payload.language_key)
-    except Language.DoesNotExist:
-        raise HttpError(400, "Language '%s' not found" % payload.language_key)
-
-    if not problem.allowed_languages.filter(id=language.id).exists():
-        raise HttpError(400, "Language '%s' is not allowed for this problem" % payload.language_key)
-
-    if (
-        not user.has_perm("judge.spam_submission")
-        and Submission.objects.filter(user=profile, rejudged_date__isnull=True)
-        .exclude(contest_object__isnull=False, contest_object__delay_contest=True)
-        .exclude(status__in=["D", "IE", "CE", "AB"])
-        .count()
-        >= settings.DMOJ_SUBMISSION_LIMIT
-    ):
-        raise HttpError(429, "Too many pending submissions")
-
-    existing_cs = (
-        ContestSubmission.objects.select_related("submission", "submission__source")
-        .filter(participation=participation, problem=contest_problem)
-        .first()
-    )
-    replaced_existing = existing_cs is not None
-
-    with transaction.atomic():
-        if existing_cs is not None:
-            submission = existing_cs.submission
-            source_obj = submission.source
-
-            try:
-                backup_dir = Path("/tmp") / contest_key / user.username
-                backup_dir.mkdir(parents=True, exist_ok=True)
-                backup_path = backup_dir / f"{problem_code}_{int(time.time())}.{language.extension}"
-                backup_path.write_text(source_obj.source, encoding="utf-8")
-            except OSError:
-                pass
-
-            submission.language = language
-            submission.status = "QU"
-            submission.result = None
-            submission.error = None
-            submission.time = None
-            submission.memory = None
-            submission.points = None
-            submission.case_points = 0
-            submission.case_total = 0
-            submission.current_testcase = 0
-            submission.rejudged_date = None
-            if participation.live:
-                submission.locked_after = contest.locked_after
-            submission.save()
-
-            source_obj.source = payload.source
-            source_obj.save(update_fields=["source"])
-        else:
-            submission = Submission(
-                user=profile,
-                problem=problem,
-                language=language,
-                contest_object=contest,
-            )
-            if participation.live:
-                submission.locked_after = contest.locked_after
-            submission.save()
-
-            SubmissionSource.objects.create(
-                submission=submission,
-                source=payload.source,
-            )
-            ContestSubmission.objects.create(
-                submission=submission,
-                problem=contest_problem,
-                participation=participation,
-            )
-
-    if not contest.delay_contest:
-        submission.judge(force_judge=True)
-
     return {
         "detail": "Submitted successfully",
         "submission_id": submission.id,
