@@ -12028,3 +12028,21 @@ msgstr "Mật khẩu của %(username)s"
 
 msgid "Open the database"
 msgstr "Mở database"
+
+msgid "Search contests"
+msgstr "Tìm cuộc thi"
+
+msgid "For example: Hà Nội 9 2023"
+msgstr "Ví dụ: Hà Nội lớp 9 2023"
+
+#, python-format
+msgid "%(count)s contest matches “%(query)s”."
+msgid_plural "%(count)s contests match “%(query)s”."
+msgstr[0] "Có %(count)s cuộc thi khớp với “%(query)s”."
+
+#, python-format
+msgid "No contest matches “%(query)s”. Try fewer words, for example only the province or only the year."
+msgstr "Không có cuộc thi nào khớp với “%(query)s”. Thử gõ ít từ hơn, ví dụ chỉ tên tỉnh hoặc chỉ năm."
+
+msgid "Show all contests"
+msgstr "Xem tất cả cuộc thi"

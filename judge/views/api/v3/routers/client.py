@@ -24,6 +24,7 @@ from judge.models import (
     Submission,
 )
 from judge.themes import get_active_theme
+from judge.utils.contest_search import search_contests
 from judge.utils.problems import (
     contest_attempted_ids,
     contest_completed_ids,
@@ -278,9 +279,7 @@ def list_contests(request, filters: Query[ContestFilters]):
     """
     user = require_authenticated(request)
     joined = joined_ids(user)
-    queryset = Contest.get_visible_contests(user)
-    if filters.search.strip():
-        queryset = queryset.filter(id__in=search_ids(queryset, filters.search, "key", "name", "topic"))
+    queryset = search_contests(Contest.get_visible_contests(user), filters.search)
     present = queryset.filter(end_time__gte=timezone.now()).order_by("start_time", "key")
     past, position = cut_page(queryset.filter(end_time__lt=timezone.now()).order_by("-end_time", "key"), filters)
     return {

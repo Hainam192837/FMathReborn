@@ -17,6 +17,7 @@ from django.views.generic.detail import DetailView
 
 from judge.models import Contest, ContestParticipation, ContestTag
 from judge.models.profile import Organization
+from judge.utils.contest_search import search_contests
 from judge.utils.views import DiggPaginatorMixin, QueryStringSortMixin, SafeListView, TitleMixin
 
 from .base import ContestListMixin
@@ -37,7 +38,8 @@ class ContestList(QueryStringSortMixin, DiggPaginatorMixin, TitleMixin, ContestL
     def _now(self):
         return timezone.now()
 
-    def _get_queryset(self):
+    @cached_property
+    def _contests(self):
         query = (
             super()
             .get_queryset()
@@ -53,16 +55,16 @@ class ContestList(QueryStringSortMixin, DiggPaginatorMixin, TitleMixin, ContestL
             query = query.exclude(is_private=True).filter(organizations=self.selected_org)
         if not self.request.user.is_superuser:
             query = query.exclude(Q(is_exam_contest=True))
-        return query
+        return search_contests(query, self.search_query)
 
     def get_queryset(self):
-        return self._get_queryset().order_by(self.order, "key").filter(end_time__lt=self._now)
+        return self._contests.order_by(self.order, "key").filter(end_time__lt=self._now)
 
     def get_context_data(self, **kwargs):
         context = super(ContestList, self).get_context_data(**kwargs)
         present, active, future = [], [], []
         current_participation = None
-        for contest in self._get_queryset().exclude(end_time__lt=self._now):
+        for contest in self._contests.exclude(end_time__lt=self._now):
             if (contest.pre_time and contest.pre_time > self._now) or (
                 not contest.pre_time and contest.start_time > self._now
             ):
@@ -118,8 +120,9 @@ class ContestList(QueryStringSortMixin, DiggPaginatorMixin, TitleMixin, ContestL
             context["list_organizations"] = Organization.objects.filter(is_hidden=False)
         else:
             context["list_organizations"] = Organization.objects.all()
-        if self.selected_org:
-            context["organizations"] = int(self.selected_org)
+        context["organizations"] = self.selected_org
+        context["search_query"] = self.search_query
+        context["found_count"] = context["paginator"].count + len(present) + len(active) + len(future)
         context["now"] = self._now
         context["first_page_href"] = "."
         context["page_suffix"] = "#past-contests"
@@ -128,13 +131,13 @@ class ContestList(QueryStringSortMixin, DiggPaginatorMixin, TitleMixin, ContestL
         return context
 
     def setup_contest_list(self, request):
+        self.search_query = request.GET.get("search", "").strip()
         self.selected_org = None
         self.all_sorts = set(self.all_sorts)
-        if "organizations" in request.GET:
-            try:
-                self.selected_org = request.GET.get("organizations")
-            except ValueError:
-                pass
+        try:
+            self.selected_org = int(request.GET.get("organizations", ""))
+        except ValueError:
+            pass
 
     def get(self, request, *args, **kwargs):
         self.setup_contest_list(request)

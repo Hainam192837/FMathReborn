@@ -1149,7 +1149,7 @@ Các endpoint dưới `/api/v3/client` phục vụ chương trình trên máy t�
 | `POST /client/problems/{code}/submit` | Body `{ "language", "source" }`, trả về `{ "id" }` |
 | `GET /client/submissions` | Bài nộp của mình, lọc bằng `problem`, hoặc `contest` với `order`, và `result` |
 | `GET /client/submissions/{id}` | Kết quả từng test. Thêm `source=false` khi hỏi lại liên tục lúc đang chấm |
-| `GET /client/contests` | `present` là đang và sắp diễn ra, `past` có phân trang |
+| `GET /client/contests` | `present` là đang và sắp diễn ra, `past` có phân trang. Lọc bằng `search` như ô tìm trên web: tỉnh, lớp, năm, không cần dấu |
 | `GET /client/contests/{key}` | `problems` là `null` khi chưa được xem đề |
 | `POST /client/contests/{key}/join` | Body `{ "access_code" }`, `null` nếu không cần mã |
 | `POST /client/contests/{key}/leave` | Rời cuộc thi |

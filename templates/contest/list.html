@@ -125,8 +125,13 @@
 
 {% block body %}
     <div class="flex flex-col gap-10">
-        {% if list_organizations %}
-        <form action="" method="get" class="tmath flex flex-wrap items-center gap-x-6 gap-y-3">
+        <form action="{{ url('contest_list') }}" method="get" role="search" class="tmath flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div class="flex w-full gap-2 sm:max-w-lg">
+                <label for="contest-search" class="sr-only">{{ _('Search contests') }}</label>
+                <input type="search" id="contest-search" name="search" value="{{ search_query }}" maxlength="100" enterkeyhint="search" class="input-base" placeholder="{{ _('For example: Hà Nội 9 2023') }}">
+                <button type="submit" class="btn-primary shrink-0">{{ _('Search') }}</button>
+            </div>
+            {% if list_organizations %}
             <div class="w-full sm:w-72">
                 <label for="organizations" class="sr-only">{{ _('Organization') }}</label>
                 <select id="organizations" name="organizations" class="select-base">
@@ -136,11 +141,22 @@
                     {% endfor %}
                 </select>
             </div>
+            {% endif %}
             <label class="flex cursor-pointer items-center gap-2.5">
                 <input type="checkbox" id="can_join" class="checkbox-base">
                 <span>{{ _('Only contests I can join') }}</span>
             </label>
         </form>
+
+        {% if search_query %}
+        <p>
+            {% if found_count %}
+                {% trans trimmed count=found_count, query=search_query %}{{ count }} contest matches “{{ query }}”.{% pluralize count %}{{ count }} contests match “{{ query }}”.{% endtrans %}
+            {% else %}
+                {{ _('No contest matches “%(query)s”. Try fewer words, for example only the province or only the year.', query=search_query) }}
+            {% endif %}
+            <a href="{{ url('contest_list') }}" class="text-link inline-block">{{ _('Show all contests') }}</a>
+        </p>
         {% endif %}
 
         {% if current_participation %}
@@ -155,7 +171,7 @@
 
         {% if future_contests %}
             {{ contest_section(_('Upcoming'), future_contests, request, 'upcoming', False) }}
-        {% else %}
+        {% elif not search_query %}
             <section>
                 <h2 class="section-heading">{{ _('Upcoming') }}</h2>
                 <p class="mt-2 text-app-text-secondary dark:text-app-dark-text-secondary">{{ _('No contest is scheduled yet. Past contests can still be practised below.') if past_contests else _('No contest is scheduled yet.') }}</p>

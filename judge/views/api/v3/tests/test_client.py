@@ -442,6 +442,15 @@ class ClientTestCase(CommonDataMixin, TestCase):
         self.assertEqual([row["key"] for row in data["past"]["items"]], ["daxong"])
         self.assertProblem(self.ask("/client/contests/an"), 404, "no_contest")
 
+    def test_contest_search(self):
+        yesterday = timezone.now() - timedelta(days=1)
+        for key, name in (("qn", "HSG9 Quảng Nam 2023"), ("qb", "HSG9 Quảng Bình 2023")):
+            topic = "Học sinh giỏi lớp 9, năm học 2022-2023"
+            create_contest(key=key, name=name, topic=topic, is_visible=True, end_time=yesterday)
+        data = self.ask("/client/contests?search=quang+nam").json()
+        self.assertEqual((data["present"], [row["key"] for row in data["past"]["items"]]), ([], ["qn"]))
+        self.assertEqual(self.ask("/client/contests?search=lớp+9").json()["past"]["count"], 2)
+
     # People and tokens
 
     def test_own_profile(self):
