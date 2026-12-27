@@ -7,96 +7,217 @@ problems: xaudaquy heartbroke probl5lvlb
 ---
 ## Thao tác thường dùng
 
-| Viết | Kết quả với `s = "hello"` |
+Xâu đánh số từ $0$. Với `s = "hello"`:
+
+| Viết | Kết quả |
 |---|---|
 | `s.size()` | `5` |
+| `s[1]` | `'e'` |
 | `s.substr(1, 3)` | `"ell"`: từ vị trí 1, lấy **3 ký tự** |
 | `s.substr(2)` | `"llo"`: từ vị trí 2 đến hết |
-| `s.find("lo")` | `3` |
-| `s.find("xyz")` | `string::npos` |
-| `s.rfind('l')` | `3`: lần xuất hiện cuối |
+| `s.find("lo")` | `3`: vị trí xuất hiện đầu tiên |
+| `s.rfind('l')` | `3`: vị trí xuất hiện cuối cùng |
 | `s.insert(1, "--")` | `"h--ello"` |
 | `s.erase(1, 2)` | `"hlo"`: từ vị trí 1, xoá 2 ký tự |
 | `s.replace(0, 1, "J")` | `"Jello"` |
 
-Tham số thứ hai của `substr` là **số ký tự**, không phải vị trí cuối. Đoạn từ $l$ đến $r$ là `s.substr(l, r - l + 1)`.
+Tham số thứ hai của `substr` là **số ký tự**, không phải vị trí cuối. Muốn lấy đoạn từ `dau` đến `cuoi` thì viết `s.substr(dau, cuoi - dau + 1)`.
 
-`find` trả về một số không âm rất lớn khi không thấy. Đừng so với `-1` qua biến `int`, hãy viết `s.find(t) != string::npos`.
+Không tìm thấy thì `find` trả về một giá trị đặc biệt tên là `string::npos`. Đừng so với `-1`:
 
 ```cpp
-// đếm số lần t xuất hiện trong s, tính cả các lần đè lên nhau
-int times = 0;
-for (size_t p = s.find(t); p != string::npos; p = s.find(t, p + 1)) times++;
+if (s.find("lo") != string::npos) {
+    cout << "co";
+} else {
+    cout << "khong co";
+}
 ```
+
+## Đếm số lần xuất hiện
+
+Đếm xem xâu `mau` xuất hiện mấy lần trong xâu `s`, tính cả các lần đè lên nhau:
+
+```text
+Nhập:
+banana ana
+
+In ra:
+2
+```
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    string s, mau;
+    cin >> s >> mau;
+
+    int so_lan = 0;
+    size_t vi_tri = s.find(mau);              // lần xuất hiện đầu tiên
+    while (vi_tri != string::npos) {          // còn tìm thấy thì còn đếm
+        so_lan++;
+        vi_tri = s.find(mau, vi_tri + 1);     // tìm tiếp từ ngay sau vị trí vừa rồi
+    }
+    cout << so_lan;
+    return 0;
+}
+```
+
+`size_t` là kiểu số không âm mà `find` trả về. Xâu dài thì dùng [KMP](/wiki/kmp/).
 
 ## Đổi qua lại giữa số và xâu
 
 ```cpp
-int a = stoi("123");
-long long b = stoll("123456789012");
-double c = stod("3.14");
-string d = to_string(456);
-int from_binary = stoi("1011", nullptr, 2);   // 11
-string binary = bitset<8>(11).to_string();    // "00001011"
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int a = stoi("123");                      // xâu thành int
+    long long b = stoll("123456789012");      // xâu thành long long
+    double c = stod("3.14");                  // xâu thành số thực
+    string d = to_string(456);                // số thành xâu "456"
+
+    cout << a + 1 << "\n";                    // 124
+    cout << b + 1 << "\n";                    // 123456789013
+    cout << c * 2 << "\n";                    // 6.28
+    cout << d + "7" << "\n";                  // 4567: nối hai xâu
+
+    cout << stoi("1011", nullptr, 2) << "\n";      // 11: đọc xâu theo hệ nhị phân
+    cout << bitset<8>(11).to_string() << "\n";     // 00001011: 11 ở hệ nhị phân
+    return 0;
+}
 ```
 
 `stoi` làm chương trình chết nếu xâu không bắt đầu bằng số, hoặc số quá lớn.
 
 ## Ký tự là số
 
-Mỗi ký tự có một mã. Ba mốc đáng nhớ: `'0'` là $48$, `'A'` là $65$, `'a'` là $97$. Không cần thuộc mã, chỉ cần trừ:
+Mỗi ký tự có một mã số, các chữ cái liền nhau thì mã liền nhau. Vì vậy trừ hai ký tự cho nhau là biết chúng cách nhau bao nhiêu:
 
 ```cpp
-int digit = c - '0';                 // '7' thành 7
-int order = c - 'a';                 // 'a' thành 0, 'z' thành 25
-char next = (c - 'a' + 3) % 26 + 'a';  // dịch 3 chữ cái, quay vòng
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    char c = '7';
+    int chu_so = c - '0';                     // ký tự '7' thành số 7
+    cout << chu_so + 1 << "\n";               // 8
+
+    char chu = 'd';
+    int thu_tu = chu - 'a';                   // 'a' là 0, 'b' là 1, ..., 'd' là 3
+    cout << thu_tu << "\n";                   // 3
+
+    // Dịch đi 3 chữ cái, quá 'z' thì quay lại 'a'
+    char moi = char((thu_tu + 3) % 26 + 'a');
+    cout << moi << "\n";                      // g
+    return 0;
+}
 ```
 
 | Hàm | Kiểm tra hoặc đổi |
 |---|---|
-| `isdigit(c)` | Chữ số |
-| `isalpha(c)` | Chữ cái |
-| `isalnum(c)` | Chữ cái hoặc chữ số |
-| `isupper(c)`, `islower(c)` | Chữ hoa, chữ thường |
-| `toupper(c)`, `tolower(c)` | Đổi hoa, thường |
+| `isdigit(c)` | Có phải chữ số không |
+| `isalpha(c)` | Có phải chữ cái không |
+| `isalnum(c)` | Có phải chữ cái hoặc chữ số không |
+| `isupper(c)`, `islower(c)` | Có phải chữ hoa, chữ thường không |
+| `toupper(c)`, `tolower(c)` | Đổi thành chữ hoa, chữ thường |
 
-`toupper` trả về `int`. Viết `cout << toupper(c)` sẽ in ra một con số, hãy viết `cout << (char)toupper(c)`.
+`toupper` trả về một con số. Viết `cout << toupper(c)` sẽ in ra mã, hãy viết `cout << (char)toupper(c)`. Đổi cả xâu sang chữ thường:
 
 ```cpp
-for (char &c : s) c = tolower(c);    // đổi cả xâu, nhớ dấu &
+for (int i = 0; i < (int)s.size(); i++) {
+    s[i] = tolower(s[i]);
+}
 ```
 
 ## Tách từ
 
-```cpp
-string line, word;
-getline(cin, line);
-stringstream ss(line);
-vector<string> words;
-while (ss >> word) words.push_back(word);   // tự bỏ dấu cách thừa
+`stringstream` cho phép đọc từ một xâu giống như đọc từ `cin`:
+
+```text
+Nhập:
+  hoc   sinh gioi
+
+In ra:
+3
+hoc
+sinh
+gioi
 ```
 
-Tách theo dấu phẩy thì dùng `getline` lần nữa:
-
 ```cpp
-stringstream ss(line);
-string part;
-while (getline(ss, part, ',')) parts.push_back(part);
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    string dong;
+    getline(cin, dong);                  // đọc cả dòng, gồm cả dấu cách
+
+    stringstream ss(dong);
+    vector<string> cac_tu;
+    string tu;
+    while (ss >> tu) {                   // tự bỏ qua các dấu cách thừa
+        cac_tu.push_back(tu);
+    }
+
+    cout << cac_tu.size() << "\n";
+    for (string t : cac_tu) {
+        cout << t << "\n";
+    }
+    return 0;
+}
 ```
 
-## Đếm chữ cái, đối xứng, so sánh
+Tách theo dấu phẩy thì thay `ss >> tu` bằng `getline(ss, tu, ',')`.
 
-```cpp
-int cnt[26] = {};
-for (char c : s) cnt[c - 'a']++;     // chỉ khi s toàn chữ thường
+## Đếm chữ cái
 
-bool palindrome = equal(s.begin(), s.begin() + s.size() / 2, s.rbegin());
+```text
+Nhập:
+banana
+
+In ra:
+a 3
+b 1
+n 2
 ```
 
-So sánh `<` giữa hai xâu theo thứ tự từ điển: `"abc" < "abd"`, và `"10" < "9"`. Muốn so như số thì so độ dài trước, xem [số lớn](/wiki/so-lon/).
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
 
-Hai xâu là đảo chữ của nhau khi sắp xếp xong thì bằng nhau.
+int main() {
+    string s;
+    cin >> s;                            // xâu chỉ gồm chữ thường
+    int so_lan[26] = {0};                // ô 0 cho 'a', ô 1 cho 'b', ...
+    for (char c : s) {
+        so_lan[c - 'a']++;
+    }
+    for (int i = 0; i < 26; i++) {
+        if (so_lan[i] > 0) {
+            cout << char(i + 'a') << " " << so_lan[i] << "\n";
+        }
+    }
+    return 0;
+}
+```
 
-## Nối xâu
+## Kiểm tra đối xứng
 
-`s += c` là $O(1)$. `s = s + c` chép cả xâu, lặp $10^5$ lần là $O(n^2)$. Thêm vào **đầu** xâu cũng chậm như vậy: hãy thêm vào cuối rồi `reverse` một lần.
+Viết ngược lại mà vẫn như cũ thì xâu đối xứng:
+
+```cpp
+string nguoc = s;
+reverse(nguoc.begin(), nguoc.end());
+if (s == nguoc) {
+    cout << "doi xung";
+}
+```
+
+## So sánh và nối
+
+- So sánh `<` giữa hai xâu theo thứ tự từ điển: `"abc" < "abd"`, và `"10" < "9"`. Muốn so như số thì so độ dài trước, xem [số lớn](/wiki/so-lon/).
+- Hai xâu là đảo chữ của nhau khi sắp xếp xong thì bằng nhau.
+- `s += c` rất nhanh. `s = s + c` chép lại cả xâu, lặp $10^5$ lần là quá chậm.
+- Thêm vào **đầu** xâu cũng chậm như vậy: hãy thêm vào cuối, rồi `reverse` một lần.

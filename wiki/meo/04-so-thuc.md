@@ -9,12 +9,18 @@ Máy tính lưu số thực trong hệ nhị phân nên $0{,}1$ không lưu chí
 ## Ba quy tắc
 
 1. Luôn dùng `double`, không dùng `float`. `double` đúng khoảng 15 chữ số, `float` chỉ khoảng 7.
-2. Không so sánh bằng `==`. So khoảng cách với một số rất nhỏ:
+2. Không so sánh hai số thực bằng `==`. Hãy xem chúng có **gần nhau** không:
 
 ```cpp
-const double EPS = 1e-9;
-bool equal = fabs(a - b) < EPS;
-bool less_than = a < b - EPS;
+const double SAI_SO = 1e-9;          // 0.000000001
+
+if (fabs(a - b) < SAI_SO) {          // khoảng cách rất nhỏ: coi như bằng nhau
+    cout << "a bang b";
+} else if (a < b) {
+    cout << "a nho hon b";
+} else {
+    cout << "a lon hon b";
+}
 ```
 
 3. Làm được bằng số nguyên thì **đừng** dùng số thực.
@@ -28,18 +34,44 @@ bool less_than = a < b - EPS;
 
 ## Căn bậc hai của số nguyên
 
-`sqrt` trả về `double`, có thể lệch một đơn vị khi số lớn. Lấy kết quả rồi chỉnh lại:
+`sqrt` trả về số thực, có thể lệch một đơn vị khi số lớn. Lấy kết quả rồi chỉnh lại cho đúng. Chương trình này lấy phần nguyên của căn, rồi kiểm tra $n$ có phải số chính phương không, với $n$ đến $10^{18}$:
+
+```text
+Nhập:
+1000000000000000000
+
+In ra:
+1000000000
+YES
+```
 
 ```cpp
-long long isqrt(long long n) {
-    long long r = sqrtl((long double)n);
-    while (r * r > n) r--;
-    while ((r + 1) * (r + 1) <= n) r++;
+#include <bits/stdc++.h>
+using namespace std;
+
+// Phần nguyên của căn bậc hai: số lớn nhất mà bình phương không vượt quá n
+long long can_bac_hai(long long n) {
+    long long r = sqrt(n);
+    while (r * r > n) {                  // lớn quá thì lùi lại
+        r--;
+    }
+    while ((r + 1) * (r + 1) <= n) {     // còn tăng được thì tăng
+        r++;
+    }
     return r;
 }
 
-bool is_square(long long n) {
-    return n >= 0 && isqrt(n) * isqrt(n) == n;
+int main() {
+    long long n;
+    cin >> n;
+    long long r = can_bac_hai(n);
+    cout << r << "\n";
+    if (r * r == n) {
+        cout << "YES";
+    } else {
+        cout << "NO";
+    }
+    return 0;
 }
 ```
 
@@ -49,22 +81,31 @@ Tương tự, đừng dùng `pow(a, b)` của C++ cho số nguyên. Nó tính b�
 
 ## Làm tròn và in ra
 
-| Cần | Viết |
-|---|---|
-| Làm tròn đến số nguyên gần nhất | `llround(x)` |
-| Làm tròn xuống, kể cả số âm | `floor(x)` |
-| Làm tròn lên | `ceil(x)` |
-| Bỏ phần lẻ | `(long long)x` |
-| In đúng 2 chữ số sau dấu phẩy | `cout << fixed << setprecision(2) << x` |
+| Cần | Viết | Với `x = 2.7` | Với `x = -2.7` |
+|---|---|---|---|
+| Làm tròn đến số nguyên gần nhất | `round(x)` | 3 | -3 |
+| Làm tròn xuống | `floor(x)` | 2 | -3 |
+| Làm tròn lên | `ceil(x)` | 3 | -2 |
+| Bỏ phần lẻ | `(long long)x` | 2 | -2 |
 
-Với số âm, bỏ phần lẻ và làm tròn xuống khác nhau: $-2{,}5$ thành $-2$ và $-3$.
+Ba hàm đầu trả về số thực. Cần số nguyên thì đổi kiểu: `long long r = round(x);`
 
-Khi kết quả gần bằng $0$, chương trình có thể in ra `-0.00`. Nếu trình chấm so từng ký tự, hãy thêm `if (fabs(x) < 0.005) x = 0;` trước khi in 2 chữ số.
+In đúng 2 chữ số sau dấu phẩy: `cout << fixed << setprecision(2) << x;`
 
-## Hằng số
+Khi kết quả gần bằng $0$, chương trình có thể in ra `-0.00`. Nếu trình chấm so từng ký tự, hãy thêm dòng này trước khi in 2 chữ số:
 
 ```cpp
-const double PI = acos(-1.0);
+if (fabs(x) < 0.005) {
+    x = 0;
+}
 ```
 
-Các hàm `sin`, `cos`, `atan2` dùng radian. Đổi độ sang radian: nhân với $\pi / 180$.
+## Số pi và góc
+
+```cpp
+const double PI = acos(-1.0);           // 3.14159265...
+
+double do_goc = 30;
+double radian = do_goc * PI / 180;      // sin, cos nhận góc theo radian
+cout << sin(radian);                    // 0.5
+```

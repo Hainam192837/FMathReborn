@@ -19,44 +19,75 @@ Tràn số không báo lỗi. Chương trình vẫn chạy và in ra một số 
 
 ```cpp
 int a = 100000, b = 100000;
-long long wrong = a * b;       // sai: nhân xong bằng int rồi mới gán
-long long right = 1LL * a * b; // đúng
+
+long long sai = a * b;                // nhân hai số int: tràn trước khi được gán
+long long dung = (long long)a * b;    // đổi a sang long long rồi mới nhân
 ```
 
-Kiểu của phép tính do **các số hạng** quyết định, không phải do biến nhận kết quả. Nhân thêm `1LL` ở đầu là cách sửa ngắn nhất.
+Phép nhân được tính theo kiểu của **hai số đem nhân**, không theo kiểu của biến nhận kết quả. Hai số `int` nhân nhau thì ra `int`, tràn rồi thì gán vào đâu cũng đã muộn. Cách sửa ngắn hơn là nhân thêm `1LL` ở đầu: `1LL * a * b`.
 
 Những chỗ khác cũng dính lỗi này:
 
 - `accumulate(a.begin(), a.end(), 0)` cộng bằng `int`. Viết `0LL`.
 - `1 << 40` sai. Viết `1LL << 40`.
 - `n * (n - 1) / 2` tràn từ $n = 46342$ khi `n` là `int`.
-- `abs(x)` với `x` là `INT_MIN` không có kết quả đúng.
+- `abs(x)` với `x` là số `int` nhỏ nhất không có kết quả đúng.
 - `v.size() - 1` khi `v` rỗng ra một số khổng lồ, vì `size()` không có số âm. Viết `(int)v.size() - 1`.
 
 ## Cách kiểm tra trước khi nhân
 
-Muốn biết `a * b > limit` mà không tính tích, với các số dương:
+Muốn biết `a * b` có vượt quá `gioi_han` không mà không được nhân (vì sợ tràn) thì chuyển sang phép chia. Với các số nguyên dương:
 
 ```cpp
-bool too_big = a > limit / b;
+if (a > gioi_han / b) {
+    cout << "a * b lon hon gioi han";
+}
 ```
 
-## Nhân hai số cỡ $10^{18}$ rồi lấy dư
+## Nhân hai số cỡ 10^18 rồi lấy dư
+
+Tích của chúng cần tới 36 chữ số, `long long` không chứa nổi. Kiểu `__int128` thì chứa được:
+
+```text
+Nhập:
+999999999999999999 999999999999999998 1000000007
+
+In ra:
+2256
+```
 
 ```cpp
-long long mul_mod(long long a, long long b, long long m) {
-    return (__int128)a * b % m;
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    long long a, b, mod;
+    cin >> a >> b >> mod;
+    __int128 tich = (__int128)a * b;     // đủ chỗ cho tích
+    long long ket_qua = tich % mod;      // số dư lại vừa long long
+    cout << ket_qua;
+    return 0;
 }
 ```
 
 `__int128` chỉ có ở g++ bản 64-bit. Máy chấm FMath dùng được, nhưng bản g++ 32-bit trong một số bộ cài trên Windows sẽ báo lỗi, nên đi thi thì thử trước trên máy thi.
 
-In một số `__int128` không âm thì tự tách chữ số:
+`cout` không in được `__int128`. Phải tự tách từng chữ số:
 
 ```cpp
-void print(__int128 x) {
-    if (x > 9) print(x / 10);
-    cout << char('0' + (int)(x % 10));
+// Đổi một số __int128 không âm thành xâu để in
+string thanh_xau(__int128 x) {
+    if (x == 0) {
+        return "0";
+    }
+    string s = "";
+    while (x > 0) {
+        int chu_so = x % 10;             // lấy chữ số cuối
+        s += char(chu_so + '0');
+        x = x / 10;
+    }
+    reverse(s.begin(), s.end());         // vừa lấy từ cuối lên nên phải đảo lại
+    return s;
 }
 ```
 

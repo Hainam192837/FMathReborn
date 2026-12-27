@@ -23,9 +23,13 @@ Hai mức đầu viết trong 10 phút và gần như không thể sai. Làm ch�
 Có thể ghép nhiều cách trong một bài nộp:
 
 ```cpp
-if (n <= 20) solve_small();
-else if (n <= 2000) solve_medium();
-else solve_large();
+if (n <= 20) {
+    thu_moi_tap_con();        // chậm nhưng chắc chắn đúng
+} else if (n <= 2000) {
+    hai_vong_lap();
+} else {
+    loi_giai_day_du();        // nhanh, nhưng có thể còn sai
+}
 ```
 
 Khi chưa chắc lời giải đầy đủ, các test nhỏ vẫn an toàn vì chạy bằng bản trâu.

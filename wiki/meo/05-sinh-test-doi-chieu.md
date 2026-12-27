@@ -8,28 +8,101 @@ Bài bị WA mà không biết sai ở đâu? Viết thêm một bản chậm nh
 
 ## Cần ba chương trình
 
-1. `bai`: bài của bạn.
-2. `trau`: thử mọi cách, càng đơn giản càng tốt. Không cần nhanh.
-3. `sinh`: tạo một test ngẫu nhiên.
+Lấy ví dụ bài: cho $n$ số, tìm tổng lớn nhất của một đoạn liên tiếp (ít nhất một số).
 
-Chương trình sinh test nhận một số làm hạt giống, để cùng một số thì luôn ra cùng một test:
+**`bai.cpp`** là bài của bạn, cần nhanh:
+
+```text
+Nhập:
+6
+4 -1 2 -7 5 3
+
+In ra:
+8
+```
 
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
 
-int main(int argc, char **argv) {
-    mt19937 rng(atoi(argv[1]));
-    auto pick = [&](int low, int high) {
-        return uniform_int_distribution<int>(low, high)(rng);
-    };
-    int n = pick(1, 6);
-    cout << n << '\n';
-    for (int i = 0; i < n; i++) cout << pick(-5, 5) << " \n"[i == n - 1];
+int main() {
+    int n;
+    cin >> n;
+    long long ket_thuc_o_day = 0;    // tổng lớn nhất của đoạn kết thúc ở số vừa đọc
+    long long dap_an = 0;
+    for (int i = 1; i <= n; i++) {
+        long long x;
+        cin >> x;
+        ket_thuc_o_day = max(ket_thuc_o_day + x, x);
+        dap_an = max(dap_an, ket_thuc_o_day);
+    }
+    cout << dap_an;
+    return 0;
 }
 ```
 
-Dùng số **nhỏ**: $n$ đến $6$, giá trị đến $5$. Test nhỏ dễ có các giá trị trùng nhau, và khi sai thì nhìn là hiểu.
+**`trau.cpp`** thử mọi đoạn. Không cần nhanh, chỉ cần đơn giản tới mức không thể sai:
+
+```text
+Nhập:
+6
+4 -1 2 -7 5 3
+
+In ra:
+8
+```
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+int a[1005];
+
+int main() {
+    int n;
+    cin >> n;
+    for (int i = 1; i <= n; i++) {
+        cin >> a[i];
+    }
+    int dap_an = a[1];
+    for (int dau = 1; dau <= n; dau++) {
+        int tong = 0;
+        for (int cuoi = dau; cuoi <= n; cuoi++) {
+            tong += a[cuoi];
+            dap_an = max(dap_an, tong);
+        }
+    }
+    cout << dap_an;
+    return 0;
+}
+```
+
+**`sinh.cpp`** tạo một test ngẫu nhiên. Nó nhận một số từ dòng lệnh, cùng một số thì luôn ra cùng một test:
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+// Một số ngẫu nhiên từ nho đến lon
+int ngau_nhien(int nho, int lon) {
+    return nho + rand() % (lon - nho + 1);
+}
+
+int main(int argc, char *argv[]) {
+    srand(atoi(argv[1]));                // argv[1] là số nhận từ dòng lệnh
+
+    int n = ngau_nhien(1, 6);
+    cout << n << "\n";
+    for (int i = 1; i <= n; i++) {
+        cout << ngau_nhien(-5, 5) << " ";
+    }
+    return 0;
+}
+```
+
+Dùng số **nhỏ**: $n$ đến $6$, giá trị đến $5$. Test nhỏ dễ gặp các trường hợp đặc biệt, và khi sai thì nhìn là hiểu.
+
+Bạn có thấy lỗi trong `bai.cpp` không? Cho ba chương trình chạy, máy sẽ tìm ra ngay một test toàn số âm: bản trâu in số âm lớn nhất, còn `bai.cpp` in $0$, vì `dap_an` bắt đầu từ $0$. Đáng lẽ phải bắt đầu từ một số rất nhỏ như `-1e18`.
 
 ## Chạy trên Linux hoặc macOS
 
@@ -37,12 +110,13 @@ Dùng số **nhỏ**: $n$ đến $6$, giá trị đến $5$. Test nhỏ dễ có
 g++ -O2 -o bai bai.cpp
 g++ -O2 -o trau trau.cpp
 g++ -O2 -o sinh sinh.cpp
+
 for i in $(seq 1 2000); do
-    ./sinh $i > test.inp
-    ./bai < test.inp > bai.out
+    ./sinh $i > test.inp              # tạo test thứ i
+    ./bai < test.inp > bai.out        # cho hai bản chạy cùng test đó
     ./trau < test.inp > trau.out
     if ! cmp -s bai.out trau.out; then
-        echo "Khác nhau ở test $i"
+        echo "Khác nhau ở test $i:"
         cat test.inp
         break
     fi
@@ -70,21 +144,35 @@ echo Khong thay khac nhau
 
 ## Dùng Python cho cả ba nơi
 
+Đoạn này vừa sinh test vừa so sánh, không cần `sinh.cpp`:
+
 ```python
 import random
 import subprocess
 
-for seed in range(1, 1001):
-    random.seed(seed)
+
+def chay(chuong_trinh, test):
+    """Cho chương trình chạy với test, trả về những gì nó in ra."""
+    ket_qua = subprocess.run(
+        [chuong_trinh], input=test, capture_output=True, text=True
+    )
+    return ket_qua.stdout.split()
+
+
+for lan in range(1, 1001):
+    # Sinh một test nhỏ
     n = random.randint(1, 6)
-    a = [random.randint(-5, 5) for _ in range(n)]
-    test = f"{n}\n{' '.join(map(str, a))}\n"
-    outputs = [
-        subprocess.run([program], input=test, capture_output=True, text=True).stdout.split()
-        for program in ("./bai", "./trau")  # Windows: "bai.exe", "trau.exe"
-    ]
-    if outputs[0] != outputs[1]:
-        print(test, outputs)
+    a = [random.randint(-5, 5) for i in range(n)]
+    test = str(n) + "\n" + " ".join(map(str, a)) + "\n"
+
+    # Trên Windows đổi thành "bai.exe" và "trau.exe"
+    cua_minh = chay("./bai", test)
+    chac_dung = chay("./trau", test)
+    if cua_minh != chac_dung:
+        print("Khác nhau ở test:")
+        print(test)
+        print("Bài của mình in:", cua_minh)
+        print("Bản trâu in:", chac_dung)
         break
 ```
 

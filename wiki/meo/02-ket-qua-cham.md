@@ -22,8 +22,8 @@ Vẫn không ra thì đừng nhìn code nữa, hãy [sinh test để đối chi�
 ## TLE: quá thời gian
 
 - Tính lại [độ phức tạp](/wiki/do-phuc-tap/) với giới hạn lớn nhất. Vượt $10^9$ thì phải đổi thuật toán, tối ưu lặt vặt không cứu được.
-- Độ phức tạp đã đúng: kiểm tra đọc ghi nhanh, `endl`, `vector` truyền vào hàm mà thiếu `&`, `lower_bound` dùng sai trên `set`.
-- Vòng lặp vô hạn: nhị phân sai `mid`, `while` không thay đổi biến.
+- Độ phức tạp đã đúng mà vẫn chậm: kiểm tra [đọc ghi nhanh](/wiki/doc-ghi-du-lieu/) và `endl`. Hàm gọi nhiều lần mà nhận cả `vector` hoặc `string` thì mỗi lần gọi là một lần chép, thêm `&` vào sau kiểu để khỏi chép. Trên `set` thì viết `s.lower_bound(x)`, đừng viết `lower_bound(s.begin(), s.end(), x)`.
+- Vòng lặp vô hạn: tìm kiếm nhị phân mà `trai` và `phai` đứng yên, hoặc `while` mà biến trong điều kiện không bao giờ đổi.
 - Python đúng thuật toán mà vẫn chậm: nộp bằng PyPy, hoặc viết lại bằng C++.
 
 ## RTE: chương trình dừng giữa chừng

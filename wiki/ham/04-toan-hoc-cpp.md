@@ -14,21 +14,47 @@ keywords: cmath, abs, sqrt, pow, log, floor, ceil, round, hypot, atan2, cong thu
 | `hypot(x, y)` | $\sqrt{x^2 + y^2}$ | |
 | `pow(x, y)` | $x^y$ | Kết quả là số thực, đừng dùng cho số nguyên |
 | `log(x)`, `log2(x)`, `log10(x)` | Logarit cơ số $e$, $2$, $10$ | |
-| `floor`, `ceil`, `round` | Làm tròn xuống, lên, gần nhất | Trả về `double` |
-| `__gcd(a, b)` | Ước chung lớn nhất | Hai tham số cùng kiểu |
+| `floor`, `ceil`, `round` | Làm tròn xuống, lên, gần nhất | Trả về số thực |
+| `__gcd(a, b)` | Ước chung lớn nhất | Hai số phải cùng kiểu |
 | `max({a, b, c})` | Lớn nhất của nhiều số | Nhớ dấu ngoặc nhọn |
 
 ## Chia và lấy dư với số âm
 
-C++ làm tròn phép chia về phía $0$: `-7 / 2` là `-3` và `-7 % 2` là `-1`. Python làm tròn xuống: `-7 // 2` là `-4` và `-7 % 2` là `1`.
+C++ bỏ phần lẻ khi chia: `-7 / 2` là `-3` và `-7 % 2` là `-1`. Python thì làm tròn xuống: `-7 // 2` là `-4` và `-7 % 2` là `1`.
+
+Muốn C++ cho kết quả giống Python (số dư luôn từ $0$ đến $b - 1$) thì viết hai hàm:
+
+```text
+Nhập:
+-7 2
+
+In ra:
+-4 1
+```
 
 ```cpp
-long long floor_div(long long a, long long b) {   // b > 0
-    return a >= 0 ? a / b : -((-a + b - 1) / b);
+#include <bits/stdc++.h>
+using namespace std;
+
+// Số dư luôn từ 0 đến b - 1, cần b > 0
+long long lay_du(long long a, long long b) {
+    long long du = a % b;
+    if (du < 0) {
+        du += b;                     // -1 thành 1 khi b = 2
+    }
+    return du;
 }
 
-long long mod(long long a, long long b) {         // luôn từ 0 đến b - 1
-    return (a % b + b) % b;
+// Thương làm tròn xuống, cần b > 0
+long long chia_xuong(long long a, long long b) {
+    return (a - lay_du(a, b)) / b;   // bỏ phần dư đi thì chia hết
+}
+
+int main() {
+    long long a, b;
+    cin >> a >> b;
+    cout << chia_xuong(a, b) << " " << lay_du(a, b);
+    return 0;
 }
 ```
 
@@ -50,18 +76,80 @@ Tổng các số lẻ $1 + 3 + \dots + (2n - 1)$ bằng $n^2$. Cấp số cộng
 - Số chữ số của $n > 0$: đếm bằng vòng lặp chia $10$, hoặc `to_string(n).size()`. Tránh `log10`, nó sai ở gần luỹ thừa của $10$.
 - Số chữ số $0$ ở cuối của $n!$: $\lfloor n/5 \rfloor + \lfloor n/25 \rfloor + \lfloor n/125 \rfloor + \dots$
 
+Công thức cuối viết thành code rất gọn, cứ chia cho $5$ rồi cộng lại:
+
+```text
+Nhập:
+100
+
+In ra:
+24
+```
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    long long n;
+    cin >> n;
+    long long so_chu_so_0 = 0;
+    while (n > 0) {
+        n = n / 5;               // lần lượt là n/5, n/25, n/125, ...
+        so_chu_so_0 += n;
+    }
+    cout << so_chu_so_0;
+    return 0;
+}
+```
+
 ## Hình học cơ bản
 
 Khoảng cách trên bảng khi đi bốn hướng: $|x_1 - x_2| + |y_1 - y_2|$. Đi tám hướng: $\max(|x_1 - x_2|, |y_1 - y_2|)$.
 
-Hai lần diện tích tam giác có ba đỉnh toạ độ nguyên, không cần số thực:
+Tính diện tích tam giác có ba đỉnh toạ độ nguyên mà không cần số thực, nhờ **tích chéo**. Tích này bằng hai lần diện tích, và dấu của nó cho biết hướng rẽ khi đi từ A qua B tới C.
 
-```cpp
-long long cross(long long ax, long long ay, long long bx, long long by, long long cx, long long cy) {
-    return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
-}
+```text
+Nhập:
+0 0
+4 0
+0 3
+
+In ra:
+2 lan dien tich: 12
+re trai
 ```
 
-Dấu của nó cho biết hướng: dương là rẽ trái (đi từ A qua B tới C), âm là rẽ phải, $0$ là thẳng hàng. Lấy giá trị tuyệt đối rồi chia $2$ là diện tích.
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+struct Diem {
+    long long x;
+    long long y;
+};
+
+long long tich_cheo(Diem A, Diem B, Diem C) {
+    // Vectơ từ A đến B, và vectơ từ A đến C
+    long long x1 = B.x - A.x, y1 = B.y - A.y;
+    long long x2 = C.x - A.x, y2 = C.y - A.y;
+    return x1 * y2 - x2 * y1;
+}
+
+int main() {
+    Diem A, B, C;
+    cin >> A.x >> A.y >> B.x >> B.y >> C.x >> C.y;
+    long long t = tich_cheo(A, B, C);
+    cout << "2 lan dien tich: " << abs(t) << "\n";
+    if (t > 0) {
+        cout << "re trai";
+    } else if (t < 0) {
+        cout << "re phai";
+    } else {
+        cout << "thang hang";
+    }
+    return 0;
+}
+```
 
 Ba cạnh $a \le b \le c$ tạo thành tam giác khi $a + b > c$. Tam giác vuông khi $a^2 + b^2 = c^2$. Diện tích theo ba cạnh (Heron): $\sqrt{p(p-a)(p-b)(p-c)}$ với $p = \frac{a+b+c}{2}$.

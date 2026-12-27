@@ -24,24 +24,84 @@ Giả sử giới hạn thời gian là 1 giây và viết bằng C++.
 
 Bảng này dùng theo chiều ngược lại cũng rất lợi: đề cho $n \le 2 \cdot 10^5$ nghĩa là người ra đề đang chờ một lời giải $O(n \log n)$, đừng mất thời gian với hai vòng lặp lồng nhau.
 
-## Cách đếm
+## Đếm số phép tính từ code
 
-- Các đoạn code nối tiếp nhau thì cộng, và chỉ giữ số hạng lớn nhất: $O(n) + O(n^2) = O(n^2)$.
-- Các vòng lặp lồng nhau thì nhân.
-- Bỏ hằng số: $3n$ và $n$ đều là $O(n)$.
-- Mỗi bước chia đôi phần còn lại thì có $O(\log n)$ bước. $\log_2 10^6 \approx 20$ và $\log_2 10^{18} \approx 60$, nên $\log$ gần như miễn phí.
+**Một vòng lặp** từ $1$ đến $n$ làm $n$ lần, viết là $O(n)$:
+
+```cpp
+// Tính tổng cả dãy
+long long tong = 0;
+for (int i = 1; i <= n; i++) {
+    tong += a[i];
+}
+```
+
+**Hai vòng lặp lồng nhau** thì nhân. Đoạn dưới xét mọi cặp, khoảng $n^2 / 2$ lần. Khi viết độ phức tạp ta bỏ hằng số đi, còn $O(n^2)$:
+
+```cpp
+// Đếm số cặp có tổng bằng x
+int so_cap = 0;
+for (int i = 1; i <= n; i++) {
+    for (int j = i + 1; j <= n; j++) {
+        if (a[i] + a[j] == x) {
+            so_cap++;
+        }
+    }
+}
+```
+
+**Mỗi bước chia đôi** thì rất nhanh về $1$, viết là $O(\log n)$:
+
+```cpp
+// Chia đôi n mấy lần thì về 1?
+int so_buoc = 0;
+while (n > 1) {
+    n = n / 2;
+    so_buoc++;
+}
+```
+
+Với $n = 10^6$, vòng lặp này chạy 19 lần. Với $n = 10^{18}$ cũng chỉ 59 lần, nên $\log$ gần như miễn phí.
+
+Nhiều đoạn code **nối tiếp nhau** thì cộng, và chỉ giữ số hạng lớn nhất: $O(n) + O(n^2) = O(n^2)$.
 
 ## Chỗ dễ đếm nhầm
 
-Vòng lặp này không phải $O(n^2)$:
+Đoạn dưới cũng có hai vòng lặp lồng nhau, nhưng không phải $O(n^2)$. Nó đếm xem mỗi số từ $1$ đến $n$ có bao nhiêu ước.
 
-```cpp
-for (int i = 1; i <= n; i++)
-    for (int j = i; j <= n; j += i)
-        cnt[j]++;
+```text
+Nhập:
+10
+
+In ra:
+1 2 2 3 2 4 2 4 3 4
 ```
 
-Số bước là $n + n/2 + n/3 + \dots + 1$, tức $O(n \log n)$. Đây là cách đếm số ước của mọi số từ $1$ đến $n$, chạy tốt với $n = 10^6$.
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+int so_uoc[1000005];   // so_uoc[x] = số ước của x
+
+int main() {
+    int n;
+    cin >> n;
+
+    for (int i = 1; i <= n; i++) {
+        // i là ước của các số i, 2i, 3i, ...
+        for (int boi = i; boi <= n; boi += i) {
+            so_uoc[boi]++;
+        }
+    }
+
+    for (int x = 1; x <= n; x++) {
+        cout << so_uoc[x] << " ";
+    }
+    return 0;
+}
+```
+
+Vòng trong mỗi lần nhảy $i$ đơn vị, nên $i$ càng lớn thì càng ít bước: $n + n/2 + n/3 + \dots + 1$, tức $O(n \log n)$. Với $n = 10^6$ chỉ khoảng 14 triệu bước, chạy rất nhanh.
 
 Ngược lại, có những phép trông như một bước nhưng không phải:
 
