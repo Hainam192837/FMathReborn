@@ -6,8 +6,10 @@ from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
+from judge.jinja2.markdown import fragments_to_tree
 from judge.models import WikiPage
 from judge.models.tests.util import create_problem, create_user
+from judge.views.wiki import read_page
 
 
 def load(**options):
@@ -47,6 +49,24 @@ class WikiTestCase(TestCase):
         for anchor in ("dem-so", "dem-so-2", "fx", "muc"):
             self.assertContains(response, f'<h2 id="{anchor}">', count=1)
             self.assertContains(response, f'<a href="#{anchor}">', count=1)
+
+    def test_comments_can_go_under_their_code(self):
+        code = "int main() {\n    x = a < b;    // beside it\n    // alone\n    y = 1;\n}\n// at the edge\n"
+        python = "print(1)    # beside it\n"
+        html, _ = read_page(WikiPage(content=f"```cpp\n{code}```\n\n```python\n{python}```\n"))
+        blocks = fragments_to_tree(html).findall(".//pre/code")
+        # What the copy button takes is still the code as it was written
+        self.assertEqual([block.text_content() for block in blocks], [code, python])
+        comments = [comment for block in blocks for comment in block.iter("span") if comment.get("class") == "c1"]
+        self.assertEqual(
+            [(comment.text_content(), comment.get("style")) for comment in comments],
+            [
+                ("    // beside it\n", "--start:6ch"),
+                ("    // alone\n", "--start:4ch"),
+                ("// at the edge\n", "--start:0ch"),
+                ("    # beside it\n", "--start:2ch"),
+            ],
+        )
 
     def test_scripts_in_a_page_do_not_run(self):
         page = WikiPage.objects.create(

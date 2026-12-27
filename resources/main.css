@@ -2804,7 +2804,7 @@
   scroll-margin-top: 5rem;
 }
 
-/* Code trong wiki: từ khoá theo màu nhấn, chú thích lùi lại phía sau */
+/* Code trong wiki: từ khoá theo màu nhấn, chú thích màu riêng vì nó giải thích từng bước */
 .wiki-article > :first-child {
   margin-top: 0;
 }
@@ -2821,7 +2821,11 @@
   font-weight: 650;
 }
 
-.wiki-article .highlight :is(.c, .c1, .cm, .cpf, .ch) {
+.wiki-article .highlight :is(.c, .c1, .cm, .ch, .sd) {
+  color: var(--app-success);
+}
+
+.wiki-article .highlight .cpf {
   color: var(--app-text-muted);
 }
 
@@ -2829,8 +2833,26 @@
   white-space: nowrap;
 }
 
-/* Trên điện thoại, bảng rộng tự cuộn chứ không đẩy cả trang */
+/* Trên điện thoại, bảng rộng tự cuộn chứ không đẩy cả trang. Code thì chữ nhỏ hơn, còn chú thích xuống dòng riêng,
+   ngay dưới dòng mà nó giải thích, để khỏi phải kéo ngang mới đọc được */
 @media (max-width: 47.99rem) {
+  .wiki-article .highlight pre {
+    padding: 0.8rem;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+
+  .wiki-article .highlight .c1 {
+    display: block;
+    padding-left: calc(var(--start) + 3ch);
+    text-indent: -3ch;
+    white-space: pre-wrap;
+  }
+
+  .wiki-article .highlight .blanks {
+    display: none;
+  }
+
   .wiki-article table {
     display: block;
     overflow-x: auto;
