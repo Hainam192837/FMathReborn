@@ -1,5 +1,6 @@
 import gzip
 import os
+import re
 import stat
 import tempfile
 import zipfile
@@ -257,6 +258,12 @@ class PagesTestCase(FolderMixin, TestCase):
     def file_url(self, copy, salt=SALT):
         return page("file", signing.dumps(copy.pk, salt=salt))
 
+    def read_link(self, response, copy):
+        """The address of the file on the page. It holds the time, so one made here may differ from it."""
+        links = set(re.findall(r'href="([^"]*/file/([^"/]+)/)"', response.content.decode()))
+        self.assertEqual([signing.loads(key, salt=SALT) for _url, key in links], [copy.pk])
+        return links.pop()[0]
+
     def test_nobody_but_the_super_admin_gets_in(self):
         copy = self.create_copy(size=3)
         for user, status in ((self.superuser, 403), (self.staff, 403), (self.member, 302), (None, 302)):
@@ -303,11 +310,10 @@ class PagesTestCase(FolderMixin, TestCase):
     def test_download(self):
         copy = self.create_copy(size=3)
         self.open()
-        response = self.client.get(page())
-        self.assertContains(response, f'href="{self.file_url(copy)}"')
+        url = self.read_link(self.client.get(page()), copy)
         self.client.post(page("lock"))
         # Goes on after the page has been locked, and when the browser takes up a broken download
-        response = self.client.get(self.file_url(copy), HTTP_SEC_FETCH_DEST="empty")
+        response = self.client.get(url, HTTP_SEC_FETCH_DEST="empty")
         self.assertEqual(b"".join(response.streaming_content), b"zip")
         self.assertEqual(response["Content-Disposition"], f'attachment; filename="{copy.name}.zip"')
         self.assertIn("no-store", response["Cache-Control"])
@@ -365,7 +371,7 @@ class PagesTestCase(FolderMixin, TestCase):
         self.assertTrue(copy.is_there)
         self.assertFalse(older.is_there)
         self.open()
-        self.assertContains(self.client.get(page()), self.file_url(copy))
+        self.read_link(self.client.get(page()), copy)
         self.client.post(page("delete", copy.pk))
         self.assertFalse(copy.is_there)
         self.assertNotContains(self.client.get(page()), "/file/")
