@@ -11532,8 +11532,8 @@ msgstr "Dùng ảnh này"
 msgid "Write a page"
 msgstr "Viết trang mới"
 
-msgid "Algorithms, tips and functions to remember, with code that has been run."
-msgstr "Các thuật toán, mẹo và hàm đáng nhớ, kèm code đã chạy thử."
+msgid "Algorithms, formulas, tips and functions to remember, with code that has been run."
+msgstr "Các thuật toán, công thức, mẹo và hàm đáng nhớ, kèm code đã chạy thử."
 
 msgid "Find a page"
 msgstr "Tìm trang"
@@ -11561,6 +11561,9 @@ msgstr "Các trang khác"
 
 msgid "Algorithms"
 msgstr "Thuật toán"
+
+msgid "Formulas to remember"
+msgstr "Công thức đáng nhớ"
 
 msgid "Tips"
 msgstr "Mẹo"

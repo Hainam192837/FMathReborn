@@ -157,6 +157,8 @@ Phép chia luôn hết, vì sau bước $i$ biến `ket_qua` đúng bằng $C(n-
 | Như trên nhưng bạn nào cũng có ít nhất một viên | $C(n-1,\ k-1)$ |
 | Số dãy ngoặc đúng có $n$ cặp (số Catalan) | $\dfrac{C(2n,\ n)}{n+1}$ |
 
+Đếm hình trên lưới, đếm cặp theo nhóm và nhiều công thức khác nằm ở trang [công thức đếm](/wiki/cong-thuc-dem/).
+
 ## Bù trừ
 
 Đếm các số từ $1$ đến $n$ chia hết cho $a$ **hoặc** cho $b$: cộng hai loại lại, rồi bỏ đi phần bị tính hai lần. Phần đó là các số chia hết cho cả $a$ và $b$, tức chia hết cho bội chung nhỏ nhất của chúng.

@@ -224,6 +224,6 @@ Nếu đã phân tích được $n = p_1^{k_1} p_2^{k_2} \cdots$ thì có công 
 - số ước là $(k_1 + 1)(k_2 + 1)\cdots$
 - tổng các ước là $\dfrac{p_1^{k_1 + 1} - 1}{p_1 - 1} \cdot \dfrac{p_2^{k_2 + 1} - 1}{p_2 - 1} \cdots$
 
-Ví dụ $12 = 2^2 \cdot 3$ có $3 \cdot 2 = 6$ ước, tổng là $7 \cdot 4 = 28$.
+Ví dụ $12 = 2^2 \cdot 3$ có $3 \cdot 2 = 6$ ước, tổng là $7 \cdot 4 = 28$. Thêm công thức khác ở trang [công thức về ước và bội](/wiki/uoc-va-boi/).
 
 Vài con số đáng nhớ: số có nhiều ước nhất trong các số đến $10^6$ có $240$ ước, đến $10^9$ có $1344$ ước, đến $10^{18}$ có $103680$ ước. Có $78498$ số nguyên tố nhỏ hơn $10^6$.

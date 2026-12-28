@@ -70,6 +70,8 @@ $$1 + q + q^2 + \dots + q^n = \frac{q^{n+1} - 1}{q - 1} \quad (q \ne 1)$$
 
 Tổng các số lẻ $1 + 3 + \dots + (2n - 1)$ bằng $n^2$. Cấp số cộng thì lấy (số đầu + số cuối) nhân số số hạng rồi chia $2$.
 
+Còn nhiều tổng khác, và cách tính khi đề bắt lấy dư, ở trang [công thức tính tổng](/wiki/cong-thuc-tinh-tong/).
+
 ## Đếm trong khoảng
 
 - Có bao nhiêu số từ $a$ đến $b$ chia hết cho $k$, với $1 \le a \le b$: `b / k - (a - 1) / k`.
@@ -153,3 +155,5 @@ int main() {
 ```
 
 Ba cạnh $a \le b \le c$ tạo thành tam giác khi $a + b > c$. Tam giác vuông khi $a^2 + b^2 = c^2$. Diện tích theo ba cạnh (Heron): $\sqrt{p(p-a)(p-b)(p-c)}$ với $p = \frac{a+b+c}{2}$.
+
+Xem thêm [chu vi, diện tích, thể tích](/wiki/chu-vi-dien-tich-the-tich/) và [hình học toạ độ](/wiki/hinh-hoc-toa-do/).

@@ -61,7 +61,7 @@ def wiki(request):
         {
             "title": "Wiki",
             "nav_tag": "wiki",
-            "meta_description": _("Algorithms, tips and functions to remember, with code that has been run."),
+            "meta_description": _("Algorithms, formulas, tips and functions to remember, with code that has been run."),
             "sections": in_sections(visible_pages(request.user).defer("content")),
         },
     )

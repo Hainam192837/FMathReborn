@@ -9,10 +9,12 @@ __all__ = ["WikiPage"]
 
 class WikiPage(models.Model):
     ALGORITHM = "algorithm"
+    FORMULA = "formula"
     TIP = "tip"
     FUNCTION = "function"
     SECTIONS = (
         (ALGORITHM, _("Algorithms")),
+        (FORMULA, _("Formulas to remember")),
         (TIP, _("Tips")),
         (FUNCTION, _("Functions to remember")),
     )

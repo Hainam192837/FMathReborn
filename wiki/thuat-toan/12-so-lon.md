@@ -207,4 +207,4 @@ int main() {
 }
 ```
 
-Nhớ các dấu hiệu chia hết: cho $2, 5, 10$ xét chữ số cuối, cho $4$ xét hai chữ số cuối, cho $3$ và $9$ xét tổng các chữ số, cho $11$ xét hiệu giữa tổng các chữ số ở vị trí lẻ và vị trí chẵn.
+Nhớ các dấu hiệu chia hết: cho $2, 5, 10$ xét chữ số cuối, cho $4$ xét hai chữ số cuối, cho $3$ và $9$ xét tổng các chữ số, cho $11$ xét hiệu giữa tổng các chữ số ở vị trí lẻ và vị trí chẵn. Bảng đầy đủ ở trang [chữ số và dấu hiệu chia hết](/wiki/chu-so-va-chia-het/).

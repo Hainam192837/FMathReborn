@@ -5,7 +5,12 @@ from django.core.management.base import BaseCommand, CommandError
 
 from judge.models import Problem, WikiPage
 
-FOLDERS = {"thuat-toan": WikiPage.ALGORITHM, "meo": WikiPage.TIP, "ham": WikiPage.FUNCTION}
+FOLDERS = {
+    "thuat-toan": WikiPage.ALGORITHM,
+    "cong-thuc": WikiPage.FORMULA,
+    "meo": WikiPage.TIP,
+    "ham": WikiPage.FUNCTION,
+}
 
 
 def read_file(path):
