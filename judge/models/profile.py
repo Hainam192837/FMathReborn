@@ -128,6 +128,11 @@ class Organization(models.Model):
     def get_users_url(self):
         return reverse("organization_users", args=(self.id, self.slug))
 
+    @property
+    def students(self):
+        """The members without the admins, who are the teachers of a class."""
+        return self.members.exclude(admin_of=self)
+
     class Meta:
         ordering = ["name"]
         permissions = (
@@ -241,6 +246,15 @@ class Profile(models.Model):
         # We do this to take advantage of prefetch_related
         orgs = self.organizations.all()
         return orgs[0] if orgs else None
+
+    @cached_property
+    def student_ids(self):
+        """
+        Everybody in the classes that this person teaches. Their submissions are open to the teacher, but never those of
+        a superuser: a teacher can take one off the admins of the class, and then a student is what remains.
+        """
+        students = (organization.students.filter(user__is_superuser=False) for organization in self.admin_of.all())
+        return {id for found in students for id in found.values_list("id", flat=True)}
 
     @cached_property
     def username(self):

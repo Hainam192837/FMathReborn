@@ -12310,8 +12310,8 @@ msgstr "Chưa nộp"
 msgid "Members who solved it"
 msgstr "Số người giải được"
 
-msgid "Green: solved in time, also before it became homework. A percentage is the best submission before the deadline. Click a square for the submissions."
-msgstr "Dấu tích là giải đúng hạn, kể cả giải từ trước khi giao. Số phần trăm là lượt nộp tốt nhất trước hạn. Bấm vào ô để xem các bài nộp."
+msgid "Green: solved in time, also before it became homework. A percentage is the best submission before the deadline. Click a square for the submissions and their code."
+msgstr "Dấu tích là giải đúng hạn, kể cả giải từ trước khi giao. Số phần trăm là lượt nộp tốt nhất trước hạn. Bấm vào ô để xem các bài nộp và code."
 
 msgid "This organization has no members yet. Whoever joins shows up here."
 msgstr "Tổ chức này chưa có thành viên nào. Ai tham gia thì sẽ hiện ở đây."
@@ -12507,3 +12507,6 @@ msgstr "Bài nộp của tôi cho <a class=\"content_title\" href=\"{1}\">{0}</a
 #, python-brace-format
 msgid "<a class=\"content_title\" href=\"{1}\">{0}</a>'s submissions for <a class=\"content_title\" href=\"{3}\">{2}</a>"
 msgstr "Bài nộp của <a class=\"content_title\" href=\"{1}\">{0}</a> cho <a class=\"content_title\" href=\"{3}\">{2}</a>"
+
+msgid "The admins of this organization can read what its members submit."
+msgstr "Quản trị viên của tổ chức đọc được bài nộp của thành viên."

@@ -40,8 +40,8 @@ def get_students(organization):
         name = unidecode(profile.name or profile.user.username).lower().split()
         return name[-1:], name
 
-    members = organization.members.exclude(admin_of=organization).select_related("user")
-    return sorted(members.defer("about", "user_script", "notes"), key=by_name)
+    students = organization.students.select_related("user")
+    return sorted(students.defer("about", "user_script", "notes"), key=by_name)
 
 
 def get_solved_times(profiles, problem_ids):

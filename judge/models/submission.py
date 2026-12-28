@@ -210,7 +210,18 @@ class Submission(models.Model):
         if self.contest_object is not None and user.profile.id in self.contest_object.editor_ids:
             return True
 
-        return False
+        return self.is_from_student_of(user)
+
+    def is_from_student_of(self, user):
+        """
+        Whether a teacher may read it because a student submitted it. What belongs to a contest waits for its end, and
+        everything else has to be for a problem that the teacher can open as well.
+        """
+        if self.user_id not in user.profile.student_ids:
+            return False
+        if self.contest_object is not None:
+            return self.contest_object.ended
+        return self.problem.is_accessible_by(user, skip_contest_problem_check=True)
 
     def update_contest(self):
         try:

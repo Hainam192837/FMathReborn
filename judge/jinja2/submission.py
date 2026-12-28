@@ -35,4 +35,6 @@ def submission_layout(submission, profile_id, user, completed_problem_ids, edita
         if submission_source_visibility == SubmissionSourceAccess.SOLVED:
             can_view = can_view or submission.problem.is_public
 
+    if not can_view and user.is_authenticated:
+        can_view = submission.is_from_student_of(user)
     return can_view, can_edit

@@ -35,6 +35,8 @@ def submission_related(queryset):
             "problem__name",
             "problem__code",
             "problem__is_public",
+            "problem__is_organization_private",
+            "problem__public_description",
             "language__short_name",
             "language__key",
             "date",
@@ -112,6 +114,8 @@ class SubmissionsListBase(DiggPaginatorMixin, TitleMixin, ListView):
     template_name = "submission/list.html"
     context_object_name = "submissions"
     first_page_href = None
+    # Nobody but a superuser gets to see what is older than 30 days: the list of everybody is too long for that
+    only_recent = True
 
     def get_result_data(self):
         result = self._get_result_data()
@@ -137,7 +141,7 @@ class SubmissionsListBase(DiggPaginatorMixin, TitleMixin, ListView):
 
     def _get_queryset(self):
         past_30days = timezone.now() - datetime.timedelta(days=30)
-        if self.request.user.is_authenticated and self.request.user.is_superuser:
+        if not self.only_recent or self.request.user.is_authenticated and self.request.user.is_superuser:
             queryset = Submission.objects.all()
         else:
             queryset = Submission.objects.filter(date__gt=past_30days)

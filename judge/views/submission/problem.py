@@ -74,6 +74,8 @@ class ProblemSubmissions(ProblemSubmissionsBase):
 
 class UserProblemSubmissions(ConditionalUserTabMixin, UserMixin, ProblemSubmissions):
     check_contest_in_access_check = False
+    # One person and one problem: a short list, and homework may have been solved long ago
+    only_recent = False
 
     def access_check(self, request):
         super(UserProblemSubmissions, self).access_check(request)

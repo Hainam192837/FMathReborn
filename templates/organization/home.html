@@ -43,6 +43,9 @@
                 {% else %}
                     <a href="{{ url('request_organization', organization.id, organization.slug) }}" class="btn-primary">{{ _('Request membership') }}</a>
                 {% endif %}
+                {% if not can_edit %}
+                    <p class="form-help">{{ _('The admins of this organization can read what its members submit.') }}</p>
+                {% endif %}
             {% endif %}
 
             <ul class="link-list">

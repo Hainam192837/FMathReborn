@@ -8,8 +8,11 @@ from django.urls import reverse
 from django.utils import timezone
 from openpyxl import load_workbook
 
-from judge.models import Homework, Submission
+from judge.models import ContestSubmission, Homework, Submission, SubmissionSource
 from judge.models.tests.util import (
+    create_contest,
+    create_contest_participation,
+    create_contest_problem,
     create_organization,
     create_problem,
     create_problem_group,
@@ -237,3 +240,109 @@ class HomeworkTestCase(TestCase):
         self.client.logout()
         cache.clear()
         self.assertNotContains(self.client.get(self.school.get_absolute_url()), link)
+
+
+class ReadingSubmissionsTestCase(TestCase):
+    """The teachers of a class can open what their students submit."""
+
+    fixtures = ["language_all.json"]
+
+    @classmethod
+    def setUpTestData(cls):
+        for username in ("teacher", "colleague", "stranger", "student", "classmate"):
+            setattr(cls, username, create_user(username=username))
+        cls.school = create_organization(name="class", admins=("teacher", "colleague"))
+        create_organization(name="other", admins=("stranger",))
+        for user in (cls.colleague, cls.student, cls.classmate):
+            user.profile.organizations.add(cls.school)
+        cls.problem = create_problem(code="easy", is_public=True)
+
+    def submit(self, user, **fields):
+        submission = create_submission(user, self.problem, "WA", **fields)
+        SubmissionSource.objects.create(submission=submission, source="int dap_an;")
+        return submission
+
+    def can_open(self, user, submission):
+        """Tries the result, the source and the list, which have to agree."""
+        cache.clear()
+        self.client.force_login(user)
+        pages = [
+            self.client.get(reverse(name, args=[submission.id])) for name in ("submission_status", "submission_source")
+        ]
+        self.assertEqual(pages[0].status_code, pages[1].status_code)
+        can_open = pages[0].status_code == 200
+        if can_open:
+            self.assertContains(pages[1], "dap_an")
+        row = self.client.get(reverse("submission_single_query"), {"id": submission.id})
+        if row.status_code == 200:
+            self.assertEqual(f'href="{submission.get_absolute_url()}"' in row.content.decode(), can_open)
+        return can_open
+
+    def test_only_the_teachers_of_the_class(self):
+        submission = self.submit(self.student)
+        for user, expected in (
+            (self.student, True),
+            (self.teacher, True),
+            (self.colleague, True),
+            (self.classmate, False),
+            (self.stranger, False),
+        ):
+            with self.subTest(user.username):
+                self.assertEqual(self.can_open(user, submission), expected)
+
+    def test_not_what_other_teachers_submit(self):
+        self.assertFalse(self.can_open(self.teacher, self.submit(self.colleague)))
+
+    def test_not_what_a_superuser_submits(self):
+        # A teacher could have taken them off the admins of the class before
+        owner = create_user(username="owner", is_superuser=True)
+        owner.profile.organizations.add(self.school)
+        self.assertFalse(self.can_open(self.teacher, self.submit(owner)))
+
+    def test_not_for_a_hidden_problem(self):
+        submission = self.submit(self.student)
+        self.problem.is_public = False
+        self.problem.save()
+        self.assertFalse(self.can_open(self.teacher, submission))
+        self.assertTrue(self.can_open(self.student, submission))
+
+    def test_not_after_somebody_left_the_class(self):
+        submission = self.submit(self.student)
+        self.student.profile.organizations.remove(self.school)
+        self.assertFalse(self.can_open(self.teacher, submission))
+
+    def test_a_contest_has_to_be_over(self):
+        hour = timedelta(hours=1)
+        now = timezone.now()
+        contest = create_contest(key="final", is_visible=True, start_time=now - hour, end_time=now + hour)
+        submission = self.submit(self.student, contest_object=contest)
+        ContestSubmission.objects.create(
+            submission=submission,
+            problem=create_contest_problem(contest=contest, problem=self.problem),
+            participation=create_contest_participation(contest=contest, user="student"),
+        )
+        self.assertFalse(self.can_open(self.teacher, submission))
+        contest.end_time = now - timedelta(minutes=1)
+        contest.save()
+        self.assertTrue(self.can_open(self.teacher, submission))
+        # Many problems of contests stay hidden, but whoever took part has seen them
+        self.problem.is_public = False
+        self.problem.save()
+        self.assertTrue(self.can_open(self.teacher, submission))
+
+    def test_the_table_also_leads_to_old_submissions(self):
+        submission = self.submit(self.student, date=timezone.now() - timedelta(days=200))
+        self.client.force_login(self.teacher)
+        response = self.client.get(reverse("user_submissions", args=["easy", "student"]))
+        self.assertContains(response, f'href="{submission.get_absolute_url()}"')
+        # The list of everybody only has the last 30 days
+        response = self.client.get(reverse("all_submissions"))
+        self.assertNotContains(response, f'href="{submission.get_absolute_url()}"')
+
+    def test_members_are_told(self):
+        for user, expected in ((self.student, 1), (self.stranger, 1), (self.teacher, 0)):
+            with self.subTest(user.username):
+                cache.clear()
+                self.client.force_login(user)
+                response = self.client.get(self.school.get_absolute_url())
+                self.assertContains(response, "can read what its members submit", count=expected)
