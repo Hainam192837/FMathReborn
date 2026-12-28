@@ -10,6 +10,7 @@ from judge.models import (
     BlogPost,
     Comment,
     Contest,
+    Homework,
     Language,
     Problem,
     ProblemClarification,
@@ -19,6 +20,8 @@ from judge.models import (
 )
 from judge.utils.cachedict import CacheDict
 from judge.utils.diggpaginator import DiggPaginator
+from judge.utils.homework import get_overviews
+from judge.utils.learning_path import get_last_problem_id, get_next, get_path
 from judge.utils.problems import get_topic_map, user_attempted_ids, user_completed_ids
 from judge.utils.tickets import filter_visible_tickets
 from judge.utils.views import SafeListView, TitleMixin
@@ -120,6 +123,11 @@ class PostList(SafeListView):
                 public_ids = set(Problem.get_public_problems().values_list("id", flat=True))
                 context["completed_problem_ids"] = user_completed_ids(self.request.profile) & public_ids
                 context["attempted_problem_ids"] = user_attempted_ids(self.request.profile)
+                homework = Homework.objects.open_for(self.request.profile).select_related("organization")
+                context["homework"] = get_overviews(list(homework), self.request.profile)
+            path = get_path(self.request.profile)
+            last_id = get_last_problem_id(self.request.profile, path) if self.request.profile else None
+            context["next_in_path"] = get_next(path, last_id)
 
         # Superusers better be staffs, not the spell-casting kind either.
         if self.request.user.is_staff:

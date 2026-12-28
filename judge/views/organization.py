@@ -20,8 +20,10 @@ from judge.forms import EditOrganizationForm
 from judge.models import Organization, OrganizationRequest, Profile
 from judge.models.contest import Contest
 from judge.models.profile import SchoolYear
+from judge.utils.homework import get_overviews, get_students
 from judge.utils.ranker import ranker
 from judge.utils.views import TitleMixin, generic_message
+from judge.views.homework import can_teach
 
 __all__ = [
     "OrganizationList",
@@ -134,12 +136,31 @@ class OrganizationList(TitleMixin, ListView):
 class OrganizationHome(OrganizationDetailView):
     template_name = "organization/home.html"
     max_message = 50
+    past_homework_count = 30
 
     def get_context_data(self, **kwargs):
         context = super(OrganizationHome, self).get_context_data(**kwargs)
         context["title"] = self.object.name
         context["can_edit"] = self.can_edit_organization()
+        context.update(self.get_homework())
         return context
+
+    def get_homework(self):
+        """The homework is only for the members and those who give it."""
+        teaches = can_teach(self.request.user, self.object)
+        if not teaches and (not self.request.user.is_authenticated or self.request.profile not in self.object):
+            return {}
+        everything = self.object.homework.select_related("organization").order_by("deadline", "id")
+        current = [homework for homework in everything if not homework.is_over]
+        past = [homework for homework in everything if homework.is_over][::-1]
+        profile, students = (None, get_students(self.object)) if teaches else (self.request.profile, [])
+        return {
+            "sees_homework": True,
+            "teaches": teaches,
+            "current_homework": get_overviews(current, profile, students),
+            "past_homework": get_overviews(past[: self.past_homework_count], profile, students),
+            "older_homework_count": max(len(past) - self.past_homework_count, 0),
+        }
 
 
 class OrganizationUsers(OrganizationDetailView):

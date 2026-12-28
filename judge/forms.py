@@ -31,6 +31,7 @@ from judge.admin.contest import ProblemInlineFormset
 from judge.models import (
     Contest,
     ContestProblem,
+    Homework,
     Language,
     Organization,
     Problem,
@@ -41,6 +42,7 @@ from judge.models import (
 from judge.models.contest import SampleContest, SampleContestProblem
 from judge.models.problem import LanguageLimit, Solution
 from judge.models.problem_data import PublicSolution
+from judge.utils.homework import get_open_problems
 from judge.utils.login_limit import TOO_MANY, LoginTries
 from judge.utils.subscription import newsletter_id
 from judge.utils.two_factor import WrongCode, use_code
@@ -471,6 +473,38 @@ class ContestCreateForm(ModelForm):
         if self.profile is not None and self.profile not in authors:
             authors = authors | Profile.objects.filter(pk=self.profile.pk)
         return authors
+
+
+class HomeworkForm(ModelForm):
+    MAX_PROBLEMS = 50
+
+    deadline = forms.DateTimeField(
+        label=_("Deadline"),
+        input_formats=["%Y-%m-%dT%H:%M", "%Y-%m-%dT%H:%M:%S"],
+        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+    )
+
+    class Meta:
+        model = Homework
+        fields = ["title", "deadline", "note", "problems"]
+        widgets = {"note": forms.Textarea(attrs={"rows": 3})}
+        error_messages = {"problems": {"required": _("Choose at least one problem.")}}
+
+    def __init__(self, *args, organization, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["problems"].queryset = get_open_problems(organization)
+
+    def clean_deadline(self):
+        deadline = self.cleaned_data["deadline"]
+        if deadline <= timezone.now() and deadline != self.instance.deadline:
+            raise ValidationError(_("This time is already over."))
+        return deadline
+
+    def clean_problems(self):
+        problems = self.cleaned_data["problems"]
+        if len(problems) > self.MAX_PROBLEMS:
+            raise ValidationError(_("At most %(count)s problems.") % {"count": self.MAX_PROBLEMS})
+        return problems
 
 
 class ContestProblemFrontendForm(ModelForm):

@@ -35,6 +35,18 @@
         </section>
         {% endif %}
 
+        {% if stages %}
+        <section class="path-next mt-12" aria-labelledby="path">
+            <div class="min-w-0">
+                <h2 id="path" class="section-title">{{ _('In the learning path') }}</h2>
+                <p>{{ _('Problems for this topic, from easy to hard.') }}</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                {% for stage in stages %}<a href="{{ stage.get_absolute_url() }}" class="{{ 'btn-primary' if loop.first else 'btn-secondary' }}">{{ stage.title }}</a>{% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
         {% if before or after %}
         <nav class="wiki-turn" aria-label="{{ _('Other pages') }}">
             {% if before %}<a href="{{ before.get_absolute_url() }}" rel="prev"><span>{{ _('Previous page') }}</span>{{ before.title }}</a>{% endif %}

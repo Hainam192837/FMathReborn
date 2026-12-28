@@ -17,7 +17,7 @@
                 var $search = $('#search');
 
                 $('#category').select2({
-                    placeholder: "{{ _('Select category') }}"
+                    placeholder: "{{ _('All levels') }}"
                 });
 
                 function prep_form() {
@@ -119,6 +119,9 @@
                         <a href="{{ sort_links.name }}">{{ _('Problem') }}{{ sort_order.name }}</a>
                     </th>
                     <th class="hidden md:table-cell">{{ _('Topic') }}</th>
+                    <th class="hidden md:table-cell">
+                        <a href="{{ sort_links.group }}" class="whitespace-nowrap">{{ _('Level') }}{{ sort_order.group }}</a>
+                    </th>
                     <th class="w-20 text-right! max-sm:pr-0!">
                         <a href="{{ sort_links.points }}">{{ _('Points') }}{{ sort_order.points }}</a>
                     </th>
@@ -154,9 +157,10 @@
                         {% endif %}
                         <td class="problem {% if not request.user.is_authenticated %}pl-0!{% endif %}">
                             <a href="{{ url('problem_detail', problem.code) }}" class="font-semibold hover:text-app-accent dark:hover:text-app-dark-accent">{{ problem.name }}</a>
-                            <div class="text-sm text-app-text-muted dark:text-app-dark-text-muted">{{ problem.code }}</div>
+                            <div class="text-sm text-app-text-muted dark:text-app-dark-text-muted">{{ problem.code }}{% if problem.group %}<span class="md:hidden">, {{ problem.group.full_name }}</span>{% endif %}</div>
                         </td>
                         <td class="hidden text-app-text-secondary! dark:text-app-dark-text-secondary! md:table-cell">{{ problem.types_list|join(', ') }}</td>
+                        <td class="hidden whitespace-nowrap text-app-text-secondary! dark:text-app-dark-text-secondary! md:table-cell">{{ problem.group.full_name if problem.group else '' }}</td>
                         <td class="text-right font-semibold max-sm:pr-0!">{{ problem.points|floatformat }}</td>
                         <td class="hidden text-right sm:table-cell">{% if problem.user_count or problem.ac_rate %}{{ problem.ac_rate|floatformat(1) }}%{% else %}&ndash;{% endif %}</td>
                         <td class="hidden pr-0! text-right sm:table-cell">
@@ -164,7 +168,7 @@
                         </td>
                     </tr>
                 {% else %}
-                    <tr><td colspan="6" class="px-0! py-8! text-app-text-secondary! dark:text-app-dark-text-secondary!">{{ _('No problem matches these filters. Clear a filter or try another keyword.') }}</td></tr>
+                    <tr><td colspan="7" class="px-0! py-8! text-app-text-secondary! dark:text-app-dark-text-secondary!">{{ _('No problem matches these filters. Clear a filter or try another keyword.') }}</td></tr>
                 {% endfor %}
                 </tbody>
             </table>

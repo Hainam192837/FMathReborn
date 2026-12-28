@@ -1,0 +1,27 @@
+{# Homework in a list. Members see how far they are, the teacher how many of them are through. #}
+{% macro homework_list(overviews, teaches=False, show_organization=False) %}
+<ul class="list">
+    {% for item in overviews %}
+    {% set homework = item.homework %}
+    <li class="homework-row">
+        <div class="min-w-0">
+            <a href="{{ homework.get_absolute_url() }}" class="homework-row__title">{{ homework.title }}</a>
+            <p class="text-app-text-secondary dark:text-app-dark-text-secondary">
+                {%- if show_organization %}{{ homework.organization.name }}. {% endif -%}
+                {%- if homework.is_over %}{{ _('Was due at %(time)s', time=homework.deadline|date(_('M j, Y, G:i'))) }}
+                {%- else %}{{ _('Due at %(time)s', time=homework.deadline|date(_('M j, Y, G:i'))) }}, <strong class="homework-row__left">{{ _('%(time)s left', time=homework.time_left) }}</strong>{% endif -%}
+            </p>
+        </div>
+        <p class="homework-row__state">
+            {% if teaches %}
+            {{ _('%(done)s of %(total)s members finished', done=item.finished, total=item.students) }}
+            {% elif item.solved == item.problem_ids|length %}
+            <span class="text-(--app-success)"><i class="fa-solid fa-check" aria-hidden="true"></i> {{ _('All problems solved') }}</span>
+            {% else %}
+            {{ _('%(done)s of %(total)s problems solved', done=item.solved, total=item.problem_ids|length) }}
+            {% endif %}
+        </p>
+    </li>
+    {% endfor %}
+</ul>
+{% endmacro %}

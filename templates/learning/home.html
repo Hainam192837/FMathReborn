@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "learning/cells.html" import problem_cells %}
+
+{% block title_row %}
+<div class="page-head">
+    <div class="page-head__row">
+        <h1 class="page-title">{{ _('The learning path') }}</h1>
+        {% if perms.judge.add_pathstage %}
+        <a href="{{ url('admin:judge_pathstage_changelist') }}" class="btn-secondary">{{ _('Edit') }}</a>
+        {% endif %}
+    </div>
+    <p class="mt-3 max-w-[62ch] text-[1.2rem] leading-relaxed text-app-text-secondary dark:text-app-dark-text-secondary">
+        {{ _('Every stage is one topic: read a few pages, then solve problems from easy to hard. Each square is a problem, the number is its points.') }}
+    </p>
+</div>
+{% endblock %}
+
+{% block body %}
+{% if next %}
+{% set step, problem = next %}
+<section class="path-next" aria-labelledby="path-next">
+    <div class="min-w-0">
+        <h2 id="path-next" class="section-title">{{ _('Go on with') if has_started else _('Start with') }}</h2>
+        <p class="path-next__name">{{ problem.name }}</p>
+        <p class="text-app-text-secondary dark:text-app-dark-text-secondary">{{ _('Stage %(number)s, %(title)s', number=step.number, title=step.stage.title) }}{% if solved %}. {{ _('%(done)s of %(total)s problems solved', done=solved, total=total) }}{% endif %}</p>
+    </div>
+    <a href="{{ url('problem_detail', problem.code) }}" class="btn-primary">{{ _('Solve this problem') }}</a>
+</section>
+{% elif total %}
+<p class="form-note">{{ _('You have solved every problem of the path.') }}</p>
+{% endif %}
+
+{% for part, steps in parts %}
+<section class="mt-10" aria-labelledby="part-{{ loop.index }}">
+    <h2 id="part-{{ loop.index }}" class="section-heading">{{ part }}</h2>
+    <ol class="path">
+        {% for step in steps %}
+        <li class="path-stage" {% if next and next[0].number == step.number %}aria-current="step"{% endif %}>
+            {% if step.problems and step.is_done %}
+            <span class="path-stage__number path-stage__number--done"><i class="fa-solid fa-check" aria-hidden="true"></i><span class="sr-only">{{ step.number }}, {{ _('Solved') }}</span></span>
+            {% else %}
+            <span class="path-stage__number">{{ step.number }}</span>
+            {% endif %}
+            <div class="min-w-0">
+                <h3><a href="{{ step.stage.get_absolute_url() }}">{{ step.stage.title }}</a>{% if not step.stage.visible %} <i class="fa-solid fa-eye-slash text-xs" title="{{ _('Hidden from visitors') }}"></i>{% endif %}</h3>
+                <p>{{ step.stage.summary }}</p>
+            </div>
+            <div class="path-stage__problems">
+                {{ problem_cells(step.problems) }}
+                {% if request.profile and step.problems %}<span class="path-stage__count">{{ step.solved }}/{{ step.problems|length }}</span>{% endif %}
+            </div>
+        </li>
+        {% endfor %}
+    </ol>
+</section>
+{% else %}
+<p class="mt-8">{{ _('Nothing has been written yet.') }}</p>
+{% endfor %}
+{% endblock %}

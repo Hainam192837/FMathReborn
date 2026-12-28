@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "homework/list.html" import homework_list %}
 
 {% block meta %}
     <script type="application/ld+json">
@@ -35,7 +36,10 @@
             <h1 class="display hero__title">{{ _('%(done)s of %(total)s problems solved', done=completed_problem_ids|length, total=problem_count()) }}</h1>
             <div class="hero__lead">
                 <div class="hero__actions">
-                    <a href="{{ url('problem_list') }}?hide_solved=1" class="btn-primary">{{ _('Pick a new problem') }}</a>
+                    {% if next_in_path %}
+                    <a href="{{ url('learning_path') }}" class="btn-primary">{{ _('Go on with the learning path') }}</a>
+                    {% endif %}
+                    <a href="{{ url('problem_list') }}?hide_solved=1" class="{{ 'btn-secondary' if next_in_path else 'btn-primary' }}">{{ _('Pick a new problem') }}</a>
                     <a href="{{ url('all_user_submissions', request.user.username) }}" class="btn-secondary">{{ _('My submissions') }}</a>
                 </div>
             </div>
@@ -64,6 +68,13 @@
 
 {% block body %}
 <div class="flex flex-col gap-16 pt-4">
+    {% if homework %}
+    <section aria-labelledby="homework">
+        <h2 id="homework" class="section-heading">{{ _('Homework') }}</h2>
+        {{ homework_list(homework, show_organization=True) }}
+    </section>
+    {% endif %}
+
     {% if topic_map %}
     <section>
         <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">

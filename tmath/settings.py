@@ -83,6 +83,10 @@ DMOJ_SUBMISSION_LIMIT = 2
 LIMIT_TESTCASE_DOWNLOAD = 3
 # Whether to allow users to view source code: 'all' | 'all-solved' | 'only-own'
 DMOJ_SUBMISSION_SOURCE_VISIBILITY = "all-solved"
+# Longer tests are not shown to a student whose solution failed, and only the beginning of them to the setters (bytes)
+TMATH_TESTCASE_VISIBLE_LENGTH = 1000
+# The sample code of an editorial opens after so many wrong submissions, or as soon as the problem is solved
+TMATH_SAMPLE_CODE_TRIES = 3
 DMOJ_BLOG_NEW_PROBLEM_COUNT = 7
 DMOJ_BLOG_RECENTLY_ATTEMPTED_PROBLEMS_COUNT = 7
 DMOJ_TOTP_TOLERANCE_HALF_MINUTES = 1

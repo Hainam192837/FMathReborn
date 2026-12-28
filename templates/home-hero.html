@@ -4,8 +4,13 @@
     <div class="hero__lead">
         <p class="hero__text">{{ _('FMATH is where secondary school and university students train for programming contests. Statements in Vietnamese, judged in C++, Python, Pascal and Java.') }}</p>
         <div class="hero__actions">
+            {% if next_in_path %}
+            <a href="{{ url('learning_path') }}" class="btn-primary">{{ _('Learn step by step') }}</a>
+            <a href="{{ url('problem_list') }}" class="btn-secondary">{{ _('See all %(count)s problems', count=problem_count()) }}</a>
+            {% else %}
             <a href="{{ url('problem_list') }}" class="btn-primary">{{ _('See all %(count)s problems', count=problem_count()) }}</a>
             <a href="{{ url('contest_list') }}" class="btn-secondary">{{ _('Contests') }}</a>
+            {% endif %}
         </div>
     </div>
 

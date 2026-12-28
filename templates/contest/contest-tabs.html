@@ -28,7 +28,7 @@
             {% endif %}
         {% endif %}
     {% elif contest.can_join and contest.is_joinable_by(request.user) %}
-        <a class="btn-primary" href="{{ url('auth_login') }}?next={{ LOGIN_RETURN_PATH|urlencode }}">{{ _('Log in to participate') }}</a>
+        <a class="btn-primary" rel="nofollow" href="{{ url('auth_login') }}?next={{ LOGIN_RETURN_PATH|urlencode }}">{{ _('Log in to participate') }}</a>
     {% endif %}
 {% endblock %}
 

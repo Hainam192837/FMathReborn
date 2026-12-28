@@ -68,7 +68,8 @@ MENU = (
         ("judge.NavigationBar", _("Navigation bar")),
     ),
     (
-        ("judge.Curriculum", _("Curriculums"), "fa-graduation-cap"),
+        ("judge.PathStage", _("The learning path"), "fa-graduation-cap"),
+        ("judge.Curriculum", _("Curriculums")),
         ("judge.CourseModel", _("Courses")),
     ),
     (),

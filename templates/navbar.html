@@ -56,7 +56,7 @@
                 </div>
             </div>
             {% else %}
-            <a href="{{ url('auth_login') }}?next={{ LOGIN_RETURN_PATH|urlencode }}" class="btn-ghost hidden whitespace-nowrap sm:inline-flex">{{ _('Login') }}</a>
+            <a href="{{ url('auth_login') }}?next={{ LOGIN_RETURN_PATH|urlencode }}" rel="nofollow" class="btn-ghost hidden whitespace-nowrap sm:inline-flex">{{ _('Login') }}</a>
             <a href="{{ url('registration_register') }}" class="btn-primary whitespace-nowrap">{{ _('Register') }}</a>
             {% endif %}
         </div>
@@ -80,7 +80,7 @@
         {% endfor %}
         {% if not request.user.is_authenticated %}
         <hr class="my-2 border-(--app-border)">
-        <a class="menu-item text-base!" href="{{ url('auth_login') }}?next={{ LOGIN_RETURN_PATH|urlencode }}">{{ _('Login') }}</a>
+        <a class="menu-item text-base!" rel="nofollow" href="{{ url('auth_login') }}?next={{ LOGIN_RETURN_PATH|urlencode }}">{{ _('Login') }}</a>
         {% endif %}
     </nav>
 </div>

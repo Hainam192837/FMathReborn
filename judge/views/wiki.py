@@ -91,6 +91,7 @@ def wiki_page(request, slug):
             "headings": headings,
             "problems": problems.values_list("id", "code", "name"),
             "completed_problem_ids": user_completed_ids(request.profile) if request.profile else (),
+            "stages": page.stages.filter(visible=True),
             "before": in_order[place - 1] if place else None,
             "after": in_order[place + 1] if place + 1 < len(in_order) else None,
         },

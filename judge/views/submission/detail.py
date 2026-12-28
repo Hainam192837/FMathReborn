@@ -7,8 +7,10 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from judge.highlight_code import highlight_code
-from judge.models import Log, Submission
-from judge.utils.problem_data import get_problem_testcases_data
+from judge.models import Log, Solution, Submission
+from judge.utils.failed_test import get_failed_test
+from judge.utils.learning_path import get_next, get_path, get_similar_problem
+from judge.utils.problem_data import get_numbered_tests, open_archive, read_test
 
 from .base import SubmissionDetailBase
 from .testcases import combine_statuses, group_test_cases
@@ -35,6 +37,44 @@ class SubmissionSource(SubmissionDetailBase):
         return context
 
 
+def read_failed_tests(submission, cases):
+    """{number: {"input": text, "answer": text}} of all tests that failed, for those who may see the whole test data."""
+    failed = {case.case for case in cases if case.status not in ("AC", "SC")}
+    if not failed or submission.is_pretested:
+        return {}
+    tests = get_numbered_tests(submission.problem)
+    result = {}
+    with open_archive(submission.problem) as archive:
+        if archive is not None:
+            for number in failed & tests.keys():
+                texts = read_test(archive, tests[number])
+                if texts is not None:
+                    input, answer, is_whole = texts
+                    end = "" if is_whole else "..."
+                    result[number] = {"input": input + end, "answer": answer + end}
+    return result
+
+
+def get_next_step(submission, user, profile):
+    """What to do after this result: the next problem for whoever solved this one, the editorial for whoever did not."""
+    problem = submission.problem
+    editorial = Solution.objects.filter(problem=problem).first()
+    if editorial is not None and (problem.is_in_running_contest() or not editorial.is_accessible_by(user)):
+        editorial = None
+    stage = following = None
+    if submission.result == "AC" and submission.points >= problem.points:
+        path = get_path(profile)
+        in_path = [own for step in path for own in step.problems if own.id == problem.id]
+        for own in in_path:
+            # The list of solved problems may be a moment older than this result
+            own.is_solved = True
+        if in_path:
+            stage, following = get_next(path, problem.id) or (None, None)
+        if following is None:
+            following = get_similar_problem(problem, profile)
+    return {"editorial": editorial, "stage": stage, "problem": following}
+
+
 @method_decorator(never_cache, name="dispatch")
 class SubmissionStatus(SubmissionDetailBase):
     template_name = "submission/status.html"
@@ -42,14 +82,21 @@ class SubmissionStatus(SubmissionDetailBase):
     def get_context_data(self, **kwargs):
         context = super(SubmissionStatus, self).get_context_data(**kwargs)
         submission = self.object
+        user = self.request.user
+        cases = list(submission.test_cases.all())
 
-        context["batches"], statuses, context["max_execution_time"] = group_test_cases(submission.test_cases.all())
+        context["batches"], statuses, context["max_execution_time"] = group_test_cases(cases)
         context["statuses"] = combine_statuses(statuses, submission)
-        context["can_view_test"] = submission.problem.is_testcase_accessible_by(self.request.user)
-        if context["can_view_test"]:
-            context["cases_data"] = get_problem_testcases_data(submission.problem)
-        else:
-            context["cases_data"] = {}
+        context["cases_data"] = {}
+        context["failed_test"] = None
+        if submission.is_graded and submission.status == "D":
+            if submission.problem.is_testcase_accessible_by(user):
+                context["cases_data"] = read_failed_tests(submission, cases)
+            context["may_see_failed_test"] = submission.problem.is_failed_test_accessible_by(user)
+            if context["may_see_failed_test"]:
+                context["failed_test"] = get_failed_test(submission, cases)
+            if submission.user_id == self.request.profile.id and not self.request.in_contest:
+                context["next_step"] = get_next_step(submission, user, self.request.profile)
 
         context["time_limit"] = submission.problem.time_limit
         try:

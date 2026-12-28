@@ -12178,3 +12178,332 @@ msgstr "Tải về lúc %(time)s"
 
 msgid "Never downloaded"
 msgstr "Chưa tải lần nào"
+
+msgid "Learning path"
+msgstr "Lộ trình"
+
+msgid "The learning path"
+msgstr "Lộ trình học"
+
+msgid "Deadline"
+msgstr "Hạn nộp"
+
+msgid "Choose at least one problem."
+msgstr "Chọn ít nhất một bài."
+
+msgid "This time is already over."
+msgstr "Thời điểm này đã qua rồi."
+
+#, python-format
+msgid "At most %(count)s problems."
+msgstr "Nhiều nhất %(count)s bài."
+
+msgid "note"
+msgstr "lời dặn"
+
+msgid "deadline"
+msgstr "hạn nộp"
+
+msgid "author"
+msgstr "tác giả"
+
+msgid "homework"
+msgstr "bài tập về nhà"
+
+msgid "part of the path"
+msgstr "phần của lộ trình"
+
+msgid "Stages with the same name here stand under one heading."
+msgstr "Các chặng ghi cùng tên ở đây được xếp chung dưới một tiêu đề."
+
+msgid "The path goes from small to large numbers."
+msgstr "Lộ trình đi từ số nhỏ đến số lớn."
+
+msgid "One sentence: what one can do after this stage."
+msgstr "Một câu: học xong chặng này thì làm được gì."
+
+msgid "wiki pages to read first"
+msgstr "trang wiki nên đọc trước"
+
+msgid "They always stand from few points to many. Only public problems are shown."
+msgstr "Bài luôn xếp từ ít điểm đến nhiều điểm. Chỉ bài công khai mới hiện ra."
+
+msgid "stage of the learning path"
+msgstr "chặng của lộ trình học"
+
+msgid "learning path"
+msgstr "lộ trình học"
+
+msgid "Only the first failed test, if it is short, and not in a contest"
+msgstr "Chỉ test sai đầu tiên, nếu test ngắn và không phải trong lúc thi"
+
+msgid "Solved in time"
+msgstr "Giải đúng hạn"
+
+msgid "Solved late"
+msgstr "Giải trễ hạn"
+
+#, python-format
+msgid "Saved. Everybody in %(name)s sees it now."
+msgstr "Đã lưu. Mọi thành viên của %(name)s đều thấy bài tập này."
+
+#, python-format
+msgid "Give homework to %(name)s"
+msgstr "Giao bài cho %(name)s"
+
+msgid "Edit homework"
+msgstr "Sửa bài đã giao"
+
+msgid "The homework is deleted. The submissions of the members are still there."
+msgstr "Đã xóa bài tập này. Bài nộp của các thành viên vẫn còn nguyên."
+
+msgid "One topic after another: read a few pages, then solve problems from easy to hard."
+msgstr "Học lần lượt từng chủ đề: đọc vài trang wiki rồi giải bài từ dễ đến khó."
+
+msgid "Go on with the learning path"
+msgstr "Học tiếp theo lộ trình"
+
+msgid "Homework"
+msgstr "Bài tập về nhà"
+
+msgid "Learn step by step"
+msgstr "Học theo lộ trình"
+
+msgid "Delete this homework? The submissions of the members stay."
+msgstr "Xóa bài tập này? Bài nộp của các thành viên vẫn còn."
+
+#, python-format
+msgid "Was due at %(time)s"
+msgstr "Đã hết hạn lúc %(time)s"
+
+#, python-format
+msgid "Due at %(time)s"
+msgstr "Hạn nộp %(time)s"
+
+#, python-format
+msgid "%(time)s left"
+msgstr "còn %(time)s"
+
+msgid "Who has solved what"
+msgstr "Ai đã giải được bài nào"
+
+#, python-format
+msgid "%(done)s of %(total)s members finished"
+msgstr "%(done)s trên %(total)s thành viên đã làm xong"
+
+msgid "Excel file"
+msgstr "Tải file Excel"
+
+#, python-format
+msgid "Solved at %(time)s"
+msgstr "Giải được lúc %(time)s"
+
+msgid "late"
+msgstr "trễ"
+
+msgid "Best submission before the deadline"
+msgstr "Lượt nộp tốt nhất trước hạn"
+
+msgid "Nothing submitted"
+msgstr "Chưa nộp"
+
+msgid "Members who solved it"
+msgstr "Số người giải được"
+
+msgid "Green: solved in time, also before it became homework. A percentage is the best submission before the deadline. Click a square for the submissions."
+msgstr "Dấu tích là giải đúng hạn, kể cả giải từ trước khi giao. Số phần trăm là lượt nộp tốt nhất trước hạn. Bấm vào ô để xem các bài nộp."
+
+msgid "This organization has no members yet. Whoever joins shows up here."
+msgstr "Tổ chức này chưa có thành viên nào. Ai tham gia thì sẽ hiện ở đây."
+
+#, python-format
+msgid "%(percent)s%% so far"
+msgstr "Đang được %(percent)s%%"
+
+msgid "Until the deadline, the sample code of these problems only opens when you solve them. The explanations are always open."
+msgstr "Trước hạn nộp, code mẫu của các bài này chỉ mở khi đã giải được bài. Phần giải thích thì lúc nào cũng xem được."
+
+msgid "Take out"
+msgstr "Bỏ ra"
+
+msgid "Later submissions count as late."
+msgstr "Nộp sau giờ này bị tính là trễ."
+
+msgid "Note for the members"
+msgstr "Lời dặn"
+
+msgid "Chosen"
+msgstr "Đã chọn"
+
+msgid "Nothing yet. Find problems below or beside this list and add them."
+msgstr "Chưa có bài nào. Tìm bài ở khung bên cạnh (trên điện thoại thì ở ngay dưới) rồi bấm Thêm."
+
+msgid "Find problems"
+msgstr "Tìm bài"
+
+msgid "Stage of the learning path"
+msgstr "Chặng của lộ trình học"
+
+msgid "All topics"
+msgstr "Mọi chủ đề"
+
+msgid "All levels"
+msgstr "Mọi cấp độ"
+
+msgid "Give homework"
+msgstr "Giao bài"
+
+msgid "No problem matches. Try a shorter word or another filter."
+msgstr "Không có bài nào khớp. Thử từ ngắn hơn hoặc đổi bộ lọc."
+
+msgid "There are more. Type a word or choose a filter."
+msgstr "Còn nhiều bài nữa. Gõ tên bài hoặc chọn bộ lọc để thu hẹp."
+
+msgid "The search does not answer. Try again in a moment."
+msgstr "Chưa tìm được vì máy chủ không trả lời. Thử lại sau giây lát."
+
+msgid "Add these {count} problems"
+msgstr "Thêm cả {count} bài này"
+
+msgid "All problems solved"
+msgstr "Đã giải hết"
+
+msgid "Every stage is one topic: read a few pages, then solve problems from easy to hard. Each square is a problem, the number is its points."
+msgstr "Mỗi chặng là một chủ đề: đọc vài trang wiki rồi giải bài từ dễ đến khó. Mỗi ô là một bài, số trong ô là điểm."
+
+msgid "Go on with"
+msgstr "Làm tiếp bài"
+
+msgid "Start with"
+msgstr "Bắt đầu từ bài"
+
+#, python-format
+msgid "Stage %(number)s, %(title)s"
+msgstr "Chặng %(number)s, %(title)s"
+
+msgid "Solve this problem"
+msgstr "Làm bài này"
+
+msgid "You have solved every problem of the path."
+msgstr "Đã giải hết mọi bài trong lộ trình."
+
+#, python-format
+msgid "Stage %(number)s of %(count)s."
+msgstr "Chặng %(number)s trên %(count)s."
+
+msgid "Read first"
+msgstr "Đọc trước"
+
+msgid "Then solve"
+msgstr "Rồi giải"
+
+msgid "This stage has no problems yet."
+msgstr "Chặng này chưa có bài nào."
+
+msgid "Other stages"
+msgstr "Các chặng khác"
+
+msgid "Previous stage"
+msgstr "Chặng trước"
+
+msgid "Next stage"
+msgstr "Chặng sau"
+
+msgid "Nothing is due right now. Choose some problems and a deadline, then see here who has solved them."
+msgstr "Chưa có bài nào đang giao. Chọn vài bài và hạn nộp, sau đó xem ở đây ai đã giải được."
+
+msgid "Nothing is due right now."
+msgstr "Hiện không có bài nào phải nộp."
+
+msgid "Homework that is over"
+msgstr "Bài tập đã hết hạn"
+
+#, python-format
+msgid "%(count)s older ones are not shown."
+msgstr "Còn %(count)s bài tập cũ hơn không hiện ở đây."
+
+msgid "Sample code is still closed"
+msgstr "Code mẫu còn khóa"
+
+#, python-format
+msgid "Log in to work on this problem. The code opens when you solve it, or after %(count)s wrong submissions."
+msgstr "Đăng nhập để làm bài này. Code mở ra khi giải được bài, hoặc sau %(count)s lần nộp sai."
+
+msgid "This problem is in a contest right now. Until the contest is over, the code only opens for those who solve the problem."
+msgstr "Bài này đang có trong một cuộc thi. Trong lúc thi, chỉ ai đã giải được bài mới xem được code."
+
+#, python-format
+msgid "This problem is homework of %(name)s. Until the deadline at %(time)s, the code only opens when you solve the problem."
+msgstr "Bài này là bài tập về nhà của %(name)s. Trước hạn nộp %(time)s, code chỉ mở khi đã giải được bài."
+
+#, python-format
+msgid "The code opens when you solve this problem, or after %(count)s wrong submissions. Compile errors do not count."
+msgstr "Code mở ra khi giải được bài này, hoặc sau %(count)s lần nộp sai. Lỗi biên dịch không tính."
+
+#, python-format
+msgid "%(tries)s of %(count)s wrong submissions so far"
+msgstr "Đã nộp sai %(tries)s trên %(count)s lần"
+
+#, python-format
+msgid "What happened in test %(number)s"
+msgstr "Xem kỹ test %(number)s"
+
+msgid "The failed tests before it are too long to show here."
+msgstr "Các test sai trước đó quá dài nên không hiện ở đây."
+
+msgid "The first difference is marked."
+msgstr "Chỗ khác nhau đầu tiên được tô màu."
+
+msgid "The program was stopped because it took too long."
+msgstr "Chương trình chạy quá lâu nên bị dừng."
+
+msgid "The program was stopped because it used too much memory."
+msgstr "Chương trình dùng quá nhiều bộ nhớ nên bị dừng."
+
+msgid "The program broke off"
+msgstr "Chương trình bị lỗi giữa chừng"
+
+msgid "Right answer"
+msgstr "Đáp án đúng"
+
+msgid "One of the right answers"
+msgstr "Một đáp án đúng"
+
+msgid "What the program printed"
+msgstr "Chương trình in ra"
+
+msgid "Only the beginning is kept."
+msgstr "Chỉ giữ lại phần đầu."
+
+msgid "Nothing at all."
+msgstr "Không in gì cả."
+
+msgid "The failed tests are too long to show here. Make a small one yourself and follow what the program does."
+msgstr "Các test sai đều quá dài nên không hiện ở đây. Hãy tự nghĩ ra một test nhỏ rồi dò từng bước xem chương trình làm gì."
+
+msgid "Next problem"
+msgstr "Bài tiếp theo"
+
+msgid "Compare with the editorial"
+msgstr "So với hướng dẫn giải"
+
+msgid "Stuck? Read the editorial"
+msgstr "Bí thì đọc hướng dẫn giải"
+
+msgid "In the learning path"
+msgstr "Trong lộ trình học"
+
+msgid "Problems for this topic, from easy to hard."
+msgstr "Bài tập của chủ đề này, từ dễ đến khó."
+
+#, python-brace-format
+msgid "All submissions for <a class=\"content_title\" href=\"{1}\">{0}</a>"
+msgstr "Mọi bài nộp cho <a class=\"content_title\" href=\"{1}\">{0}</a>"
+
+#, python-brace-format
+msgid "My submissions for <a class=\"content_title\" href=\"{1}\">{0}</a>"
+msgstr "Bài nộp của tôi cho <a class=\"content_title\" href=\"{1}\">{0}</a>"
+
+#, python-brace-format
+msgid "<a class=\"content_title\" href=\"{1}\">{0}</a>'s submissions for <a class=\"content_title\" href=\"{3}\">{2}</a>"
+msgstr "Bài nộp của <a class=\"content_title\" href=\"{1}\">{0}</a> cho <a class=\"content_title\" href=\"{3}\">{2}</a>"

@@ -14,6 +14,7 @@ from judge.models import (
     ProblemType,
     Profile,
     Solution,
+    Submission,
 )
 
 
@@ -257,6 +258,23 @@ class CreateContestProblem(CreateModel):
 
 
 create_contest_problem = CreateContestProblem()
+
+
+def create_submission(user, problem, result="AC", points=None, date=None, **fields):
+    """A submission that has been judged. Needs the languages of the fixture."""
+    if points is None:
+        points = problem.points if result == "AC" else 0
+    submission = Submission.objects.create(
+        user=user.profile,
+        problem=problem,
+        language=Language.objects.get(key="CPP17"),
+        **{"status": "D", "result": result, "points": points, **fields},
+    )
+    if date is not None:
+        # The field takes the time of the moment by itself
+        Submission.objects.filter(id=submission.id).update(date=date)
+        submission.refresh_from_db()
+    return submission
 
 
 class CommonDataMixin:

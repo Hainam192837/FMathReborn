@@ -509,14 +509,15 @@
         <div class="site-footer__links">
             <a href="{{ url('problem_list') }}">{{ _('Problems') }}</a>
             <a href="{{ url('blog_post_list') }}">{{ _('Posts') }}</a>
-            <a href="{{ url('contest_list') }}">{{ _('Contests') }}</a>
+            <a href="{{ url('learning_path') }}">{{ _('Learning path') }}</a>
             <a href="{{ url('about_codes') }}">{{ _('Result codes') }}</a>
-            <a href="{{ url('user_ranking_redirect') }}">{{ _('Leaderboard') }}</a>
+            <a href="{{ url('contest_list') }}">{{ _('Contests') }}</a>
             <a href="{{ url('status_all') }}">{{ _('Judges') }}</a>
-            <a href="{{ url('organization_list') }}">{{ _('Organizations') }}</a>
+            <a href="{{ url('user_ranking_redirect') }}">{{ _('Leaderboard') }}</a>
             <a href="{{ url('about') }}">{{ _('About') }}</a>
-            <a href="{{ url('wiki') }}">Wiki</a>
+            <a href="{{ url('organization_list') }}">{{ _('Organizations') }}</a>
             <a href="{{ url('download') }}">{{ _('Download FMath Code') }}</a>
+            <a href="{{ url('wiki') }}">Wiki</a>
         </div>
         <form action="{{ url('set_language') }}" method="post" id="set_language" class="w-full md:w-52">
             {% csrf_token %}

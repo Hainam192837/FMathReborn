@@ -1,0 +1,9 @@
+{# The problems of a stage as squares, just like the map on the home page: the number is the points #}
+{% macro problem_cells(problems) %}
+<span class="cells">
+    {% for problem in problems %}
+    <a href="{{ url('problem_detail', problem.code) }}" title="{{ problem.name }}" aria-label="{{ problem.name }}, {{ problem.points|floatformat }} {{ _('points') }}{% if problem.is_solved %}, {{ _('Solved') }}{% endif %}"
+       class="cell {% if problem.is_solved %}cell-ac{% elif problem.is_tried %}cell-try{% endif %}">{{ problem.points|floatformat }}</a>
+    {% endfor %}
+</span>
+{% endmacro %}

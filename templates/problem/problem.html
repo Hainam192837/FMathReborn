@@ -41,6 +41,9 @@
                 <div><dt>{{ _('Input') }}</dt><dd class="font-mono text-sm">{{ problem.io_method.input }}</dd></div>
                 <div><dt>{{ _('Output') }}</dt><dd class="font-mono text-sm">{{ problem.io_method.output }}</dd></div>
                 {% endif %}
+                {% if problem.group %}
+                <div><dt>{{ _('Level') }}</dt><dd>{{ problem.group.full_name }}</dd></div>
+                {% endif %}
                 {% if problem.types_list %}
                 <div><dt>{{ _('Topic') }}</dt><dd>{{ problem.types_list|join(", ") }}</dd></div>
                 {% endif %}

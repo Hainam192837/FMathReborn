@@ -1,6 +1,5 @@
 User-agent: *
 Disallow: /500
-Allow: /accounts/login
 Allow: /accounts/register
 Disallow: /accounts
 Disallow: /admin

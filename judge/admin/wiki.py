@@ -9,7 +9,9 @@ from judge.admin.cells import site_link
 from judge.widgets import AdminMartorWidget
 
 
-class WikiPageForm(ModelForm):
+class SlugFromTitleForm(ModelForm):
+    """The end of the address may stay empty, then it is made from the title."""
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["slug"].required = False
@@ -23,6 +25,8 @@ class WikiPageForm(ModelForm):
                 self.add_error("slug", _("No address can be made from this title. Write one yourself."))
         return data
 
+
+class WikiPageForm(SlugFromTitleForm):
     class Meta:
         widgets = {"content": AdminMartorWidget(attrs={"data-markdownfy-url": reverse_lazy("blog_preview")})}
 

@@ -145,6 +145,7 @@ class SubmissionSourceAccess:
 class ProblemTestcaseAccess:
     ALWAYS = "A"
     OUT_CONTEST = "C"
+    FIRST_FAILED = "F"
     AUTHOR_ONLY = "O"
 
 
@@ -157,6 +158,7 @@ class Problem(models.Model):
     )
 
     PROBLEM_TESTCASE_ACCESS = (
+        (ProblemTestcaseAccess.FIRST_FAILED, _("Only the first failed test, if it is short, and not in a contest")),
         (ProblemTestcaseAccess.AUTHOR_ONLY, _("Visible for authors")),
         (ProblemTestcaseAccess.OUT_CONTEST, _("Visible if user is not in a contest")),
         (ProblemTestcaseAccess.ALWAYS, _("Always visible")),
@@ -298,7 +300,7 @@ class Problem(models.Model):
     testcase_visibility_mode = models.CharField(
         verbose_name=_("Testcase visibility"),
         max_length=1,
-        default=ProblemTestcaseAccess.AUTHOR_ONLY,
+        default=ProblemTestcaseAccess.FIRST_FAILED,
         choices=PROBLEM_TESTCASE_ACCESS,
     )
     version_update = models.PositiveIntegerField(verbose_name=_("update version"), default=0)
@@ -366,6 +368,22 @@ class Problem(models.Model):
 
         # Don't need to check for ProblemTestcaseAccess.AUTHOR_ONLY
         return False
+
+    def is_in_running_contest(self):
+        now = timezone.now()
+        return self.contests.filter(contest__start_time__lte=now, contest__end_time__gt=now).exists()
+
+    def is_failed_test_accessible_by(self, user):
+        """Whether somebody whose solution was wrong may look at one of the tests that failed."""
+        if self.is_testcase_accessible_by(user):
+            return True
+        return (
+            self.testcase_visibility_mode == ProblemTestcaseAccess.FIRST_FAILED
+            and user.is_authenticated
+            and user.profile.current_contest_id is None
+            # Those in the contest could look at the tests with a second account
+            and not self.is_in_running_contest()
+        )
 
     def is_open_in_contest(self, user):
         """

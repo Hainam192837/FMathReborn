@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title_row %}
+<div class="page-head">
+    <p class="mb-2"><a href="{{ url('learning_path') }}" class="text-link">{{ _('The learning path') }}</a></p>
+    <div class="page-head__row">
+        <h1 class="page-title">{{ step.stage.title }}</h1>
+        {% if perms.judge.change_pathstage %}
+        <a href="{{ url('admin:judge_pathstage_change', step.stage.id) }}" class="btn-secondary">{{ _('Edit') }}</a>
+        {% endif %}
+    </div>
+    <p class="mt-3 max-w-[62ch] text-[1.15rem] leading-relaxed text-app-text-secondary dark:text-app-dark-text-secondary">{{ _('Stage %(number)s of %(count)s.', number=step.number, count=count) }} {{ step.stage.summary }}</p>
+</div>
+{% endblock %}
+
+{% block body %}
+{% if not step.stage.visible %}
+<p class="form-note">{{ _('Visitors do not see this page yet.') }}</p>
+{% endif %}
+<div class="max-w-4xl">
+    {% if pages %}
+    <section aria-labelledby="read">
+        <h2 id="read" class="section-heading">{{ _('Read first') }}</h2>
+        <ul class="wiki-topic__pages mt-2">
+            {% for page in pages %}
+            <li>
+                <a href="{{ page.get_absolute_url() }}">
+                    <span class="wiki-topic__title">{{ page.title }}</span>
+                    <span class="wiki-topic__summary">{{ page.summary }}</span>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    <section class="mt-10" aria-labelledby="solve">
+        <div class="flex items-baseline justify-between gap-4">
+            <h2 id="solve" class="section-heading">{{ _('Then solve') }}</h2>
+            {% if request.profile and step.problems %}<span class="font-semibold">{{ step.solved }}/{{ step.problems|length }}</span>{% endif %}
+        </div>
+        <ol class="list">
+            {% for problem in step.problems %}
+            <li>
+                <a href="{{ url('problem_detail', problem.code) }}" class="problem-line">
+                    <span class="cell cell-lg {% if problem.is_solved %}cell-ac{% elif problem.is_tried %}cell-try{% endif %}" title="{{ _('Points') }}">{{ problem.points|floatformat }}</span>
+                    <span class="problem-line__name">{{ problem.name }}</span>
+                    <span class="problem-line__note">{% if problem.is_solved %}<span class="text-(--app-success)">{{ _('Solved') }}</span>{% elif problem.is_tried %}{{ _('Unfinished') }}{% else %}{{ problem.level }}{% endif %}</span>
+                </a>
+            </li>
+            {% else %}
+            <li class="py-3">{{ _('This stage has no problems yet.') }}</li>
+            {% endfor %}
+        </ol>
+    </section>
+
+    {% if before or after %}
+    <nav class="wiki-turn" aria-label="{{ _('Other stages') }}">
+        {% if before %}<a href="{{ before.stage.get_absolute_url() }}" rel="prev"><span>{{ _('Previous stage') }}</span>{{ before.stage.title }}</a>{% endif %}
+        {% if after %}<a href="{{ after.stage.get_absolute_url() }}" rel="next" class="wiki-turn__next"><span>{{ _('Next stage') }}</span>{{ after.stage.title }}</a>{% endif %}
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

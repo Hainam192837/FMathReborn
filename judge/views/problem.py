@@ -63,6 +63,7 @@ from judge.utils.problems import (
     user_attempted_ids,
     user_completed_ids,
 )
+from judge.utils.sample_code import get_code_lock
 from judge.utils.strings import safe_int_or_none
 from judge.utils.tickets import own_ticket_filter
 from judge.utils.views import (
@@ -184,6 +185,7 @@ class ProblemSolution(SolvedProblemMixin, ProblemMixin, TitleMixin, CommentedDet
             raise Http404()
         context["solution"] = solution
         context["has_solved_problem"] = self.object.id in self.get_completed_problems()
+        context["code_lock"] = get_code_lock(solution, self.request.user, self.profile)
         return context
 
     def get_comment_page(self):
@@ -388,7 +390,7 @@ class ProblemList(QueryStringSortMixin, TitleMixin, SolvedProblemMixin, SafeList
     manual_sort = frozenset(("name", "group", "solved", "type"))
     all_sorts = sql_sort | manual_sort
     default_desc = frozenset(("points", "ac_rate", "user_count"))
-    default_sort = "code"
+    default_sort = "group"
 
     def get_paginator(self, queryset, per_page, orphans=0, allow_empty_first_page=True, **kwargs):
         paginator = DiggPaginator(
@@ -411,7 +413,12 @@ class ProblemList(QueryStringSortMixin, TitleMixin, SolvedProblemMixin, SafeList
         elif sort_key == "name":
             queryset = queryset.order_by(self.order.replace("name", "i18n_name"), "id")
         elif sort_key == "group":
-            queryset = queryset.order_by(self.order + "__name", "id")
+            # The groups are the levels of difficulty, and their names start with a number
+            level = F("group__name")
+            if self.order.startswith("-"):
+                queryset = queryset.order_by(level.desc(nulls_last=True), "-points", "code")
+            else:
+                queryset = queryset.order_by(level.asc(nulls_last=True), "points", "code")
         elif sort_key == "solved":
             if self.request.user.is_authenticated:
                 profile = self.request.profile

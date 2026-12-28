@@ -1,4 +1,5 @@
 {% extends "common-content.html" %}
+{% from "homework/list.html" import homework_list %}
 
 {% block content_js_media %}
     <script type="text/javascript">
@@ -63,6 +64,32 @@
     </aside>
 
     <div class="min-w-0">
+        {% if sees_homework %}
+        <section class="mb-12" aria-labelledby="homework">
+            <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+                <h2 id="homework" class="section-heading">{{ _('Homework') }}</h2>
+                {% if teaches %}
+                <a href="{{ url('homework_create', organization.id, organization.slug) }}" class="btn-primary">{{ _('Give homework') }}</a>
+                {% endif %}
+            </div>
+            {% if current_homework %}
+                {{ homework_list(current_homework, teaches) }}
+            {% else %}
+                <p class="mt-2 text-app-text-secondary dark:text-app-dark-text-secondary">
+                    {%- if teaches %}{{ _('Nothing is due right now. Choose some problems and a deadline, then see here who has solved them.') }}
+                    {%- else %}{{ _('Nothing is due right now.') }}{% endif -%}
+                </p>
+            {% endif %}
+            {% if past_homework %}
+            <details class="mt-6">
+                <summary class="cursor-pointer font-semibold">{{ _('Homework that is over') }}</summary>
+                {{ homework_list(past_homework, teaches) }}
+                {% if older_homework_count %}<p class="mt-3 text-app-text-secondary dark:text-app-dark-text-secondary">{{ _('%(count)s older ones are not shown.', count=older_homework_count) }}</p>{% endif %}
+            </details>
+            {% endif %}
+        </section>
+        {% endif %}
+
         {% if organization.about %}
         <div class="custom-typography">
             {% cache 3600 'organization_html' organization.id MATH_ENGINE %}

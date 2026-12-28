@@ -93,7 +93,7 @@
     {% if comment_lock %}
         <p class="comment-lock mt-6 text-app-text-secondary dark:text-app-dark-text-secondary">{{ _('Comments are disabled on this page.') }}</p>
     {% elif not logged_in %}
-        <p class="mt-6"><a class="btn-secondary" href="{{ url('auth_login') }}?next={{ LOGIN_RETURN_PATH|urlencode }}">{{ _('Log in to comment') }}</a></p>
+        <p class="mt-6"><a class="btn-secondary" rel="nofollow" href="{{ url('auth_login') }}?next={{ LOGIN_RETURN_PATH|urlencode }}">{{ _('Log in to comment') }}</a></p>
     {% elif comment_form %}
         <div class="mt-8">
             {% block comment_submit_title %}<h3 class="font-semibold">{{ _('New comment') }}</h3>{% endblock %}

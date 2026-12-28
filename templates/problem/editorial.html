@@ -22,13 +22,38 @@
         {% endif %}
     {% endwith %}
 
-    {% if not has_solved_problem %}
+    {% set guide = solution.content|markdown(solution.markdown_style, MATH_ENGINE) %}
+    {% set code_is_closed = code_lock and '<pre' in guide %}
+    {% if not has_solved_problem and not code_is_closed %}
         <p class="form-note mt-4 mb-0! max-w-[78ch] font-normal!">{{ _('Remember to use this editorial <b>only</b> when stuck, and <b>not to copy-paste code from it</b>. Please be respectful to the problem author and editorialist. <br><br> <b>Submitting an official solution before solving the problem yourself is a bannable offence.</b>') }}</p>
     {% endif %}
 
     <article class="custom-typography editorial mt-6">
-        {{ solution.content|markdown(solution.markdown_style, MATH_ENGINE)|comments_under_code|reference|str|safe }}
+        {{ (guide|without_code if code_is_closed else guide|comments_under_code)|reference|str|safe }}
     </article>
+
+    {% if code_is_closed %}
+    <section class="code-lock" aria-labelledby="code-lock">
+        <h2 id="code-lock"><i class="fa-solid fa-lock" aria-hidden="true"></i> {{ _('Sample code is still closed') }}</h2>
+        {% if code_lock.needs_login %}
+        <p>{{ _('Log in to work on this problem. The code opens when you solve it, or after %(count)s wrong submissions.', count=code_lock.tries_needed) }}</p>
+        <a href="{{ url('auth_login') }}?next={{ request.path|urlencode }}" rel="nofollow" class="btn-primary">{{ _('Login') }}</a>
+        {% else %}
+        {% if code_lock.in_contest %}
+        <p>{{ _('This problem is in a contest right now. Until the contest is over, the code only opens for those who solve the problem.') }}</p>
+        {% elif code_lock.homework %}
+        <p>{{ _('This problem is homework of %(name)s. Until the deadline at %(time)s, the code only opens when you solve the problem.', name=code_lock.homework.organization.name, time=code_lock.homework.deadline|date(_('M j, Y, G:i'))) }}</p>
+        {% else %}
+        <p>{{ _('The code opens when you solve this problem, or after %(count)s wrong submissions. Compile errors do not count.', count=code_lock.tries_needed) }}</p>
+        <div class="code-lock__tries">
+            <span class="cells" aria-hidden="true">{% for number in range(code_lock.tries_needed) %}<span class="cell {% if number < code_lock.tries %}cell-wa{% endif %}">{{ number + 1 }}</span>{% endfor %}</span>
+            <span>{{ _('%(tries)s of %(count)s wrong submissions so far', tries=code_lock.tries, count=code_lock.tries_needed) }}</span>
+        </div>
+        {% endif %}
+        <a href="{{ url('problem_submit', problem.code) }}" class="btn-primary">{{ _('Submit solution') }}</a>
+        {% endif %}
+    </section>
+    {% endif %}
 
     {% include "comments/list.html" %}
 </div>

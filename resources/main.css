@@ -1218,6 +1218,36 @@
     @apply mb-1.5 text-[0.95rem] font-semibold;
   }
 
+  /* Test đầu tiên bị sai: dữ liệu vào, đáp án, kết quả của chương trình đứng cạnh nhau để so */
+  .failed-test {
+    @apply mt-4 grid gap-5 md:grid-cols-3;
+  }
+
+  .failed-test > div {
+    @apply min-w-0;
+  }
+
+  .failed-test h3 {
+    color: var(--app-text-secondary);
+    @apply mb-1.5 text-[0.95rem] font-semibold;
+  }
+
+  .case-output mark {
+    --mark-bg: var(--app-success-soft);
+    --mark-ink: var(--app-success);
+    background: var(--mark-bg);
+    color: color-mix(in srgb, var(--mark-ink) 85%, var(--app-text));
+    box-shadow: 0 0 0 0.15rem var(--mark-bg);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    @apply rounded-sm font-bold;
+  }
+
+  .failed-test__output mark {
+    --mark-bg: var(--app-danger-soft);
+    --mark-ink: var(--app-danger);
+  }
+
   @media (max-width: 640px) {
     .test-row {
       grid-template-columns: 2.5rem minmax(0, 1fr) auto auto;
@@ -1325,6 +1355,206 @@
 
   .wiki-turn__next {
     @apply ml-auto text-right;
+  }
+
+  /* ---------- Lộ trình học ---------- */
+
+  /* Việc nên làm tiếp: ở trang lộ trình và dưới kết quả của một bài vừa làm đúng */
+  .path-next {
+    background: var(--app-panel-elevated);
+    @apply flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-2xl p-5;
+  }
+
+  .path-next__name {
+    font-stretch: var(--app-stretch, 112%);
+    @apply text-[1.35rem] leading-snug font-bold;
+  }
+
+  .path {
+    @apply mt-3;
+  }
+
+  .path-stage {
+    border-top: 1px solid var(--app-border);
+    @apply grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-x-4 gap-y-3 py-4 lg:grid-cols-[2.25rem_minmax(0,1fr)_27rem] lg:gap-x-8;
+  }
+
+  .path-stage__number {
+    color: var(--app-text-muted);
+    font-stretch: var(--app-stretch, 112%);
+    @apply text-right text-[1.35rem] leading-tight font-bold;
+  }
+
+  .path-stage__number--done {
+    color: var(--app-success);
+  }
+
+  .path-stage[aria-current] .path-stage__number {
+    color: var(--app-accent);
+  }
+
+  .path-stage h3 {
+    @apply text-[1.1rem] leading-snug font-semibold;
+  }
+
+  .path-stage h3 a:hover {
+    color: var(--app-accent);
+  }
+
+  .path-stage p {
+    color: var(--app-text-secondary);
+    @apply mt-0.5 leading-snug;
+  }
+
+  .path-stage__problems {
+    @apply col-start-2 flex items-start justify-between gap-4 lg:col-start-3;
+  }
+
+  .path-stage__count {
+    @apply shrink-0 leading-7 font-semibold;
+  }
+
+  /* Một bài trên một dòng: ô điểm, tên bài, ghi chú bên phải */
+  .problem-line {
+    @apply flex items-center gap-4 py-2.5;
+  }
+
+  .problem-line__name {
+    @apply min-w-0 flex-1 text-[1.05rem] font-semibold;
+  }
+
+  .problem-line:hover .problem-line__name {
+    color: var(--app-accent);
+  }
+
+  .problem-line__note {
+    color: var(--app-text-secondary);
+    @apply shrink-0 text-right;
+  }
+
+  /* ---------- Bài tập về nhà ---------- */
+
+  .homework-row {
+    @apply flex flex-wrap items-center justify-between gap-x-8 gap-y-1 py-3.5;
+  }
+
+  .homework-row__title {
+    @apply text-[1.1rem] font-semibold;
+  }
+
+  .homework-row__title:hover {
+    color: var(--app-accent);
+  }
+
+  .homework-row__left {
+    color: var(--app-text);
+    @apply font-semibold;
+  }
+
+  .homework-row__state {
+    @apply font-semibold;
+  }
+
+  .rank-table .homework-table__name {
+    min-width: 8.5rem;
+    max-width: 9rem;
+    @apply sticky left-0 z-20 pl-4 whitespace-normal sm:max-w-64 sm:min-w-44;
+  }
+
+  /* Trên điện thoại chỉ giữ cột tên đứng yên, không thì mỗi lần chỉ thấy được một bài */
+  .rank-table.homework-table .rank-table__total {
+    @apply max-sm:right-auto;
+  }
+
+  /* Lớp đông thì bảng dài: cuộn trong khung để hàng tên bài luôn nằm trên cùng */
+  .homework-table-wrap {
+    @apply max-h-[80vh] overflow-y-auto;
+  }
+
+  .homework-table thead th {
+    vertical-align: bottom;
+    @apply sticky top-0 z-20 leading-snug;
+  }
+
+  .homework-table thead .homework-table__name,
+  .homework-table thead .rank-table__total {
+    @apply z-30;
+  }
+
+  .rank-table .homework-table__problem {
+    max-width: 8rem;
+    @apply px-2 text-center;
+  }
+
+  .rank-table thead .homework-table__problem {
+    white-space: normal;
+  }
+
+  .homework-table__problem > a:not(.cell) {
+    @apply line-clamp-3 leading-snug;
+  }
+
+  .homework-table__problem .cell {
+    @apply h-7 min-w-12;
+  }
+
+  .rank-table tfoot td {
+    border-bottom: 0;
+    color: var(--app-text-secondary);
+    @apply font-semibold;
+  }
+
+  /* Làm đúng nhưng sau hạn */
+  .cell-late {
+    --cell-bg: var(--app-success-soft);
+    --cell-line: var(--app-success);
+    --cell-ink: var(--app-success);
+  }
+
+  /* Chọn bài: danh sách đã chọn một bên, ô tìm một bên */
+  .picker {
+    @apply grid gap-8 lg:grid-cols-2;
+  }
+
+  .picker h3 {
+    @apply mb-2 font-semibold;
+  }
+
+  .picker__find {
+    background: var(--app-panel-elevated);
+    @apply flex flex-col gap-3 self-start rounded-2xl p-5;
+  }
+
+  .picker__find h3,
+  .picker__find h3 > label {
+    @apply mb-0;
+  }
+
+  .picker__filters {
+    @apply grid gap-3 sm:grid-cols-3;
+  }
+
+  .picker__row {
+    border-top: 1px solid var(--app-border);
+    @apply flex items-center gap-3 py-2.5;
+  }
+
+  /* Chừa hai mép: ô và nút của theme Vạch đích nghiêng ra ngoài một chút */
+  #found {
+    @apply -mx-2 max-h-120 overflow-y-auto px-2;
+  }
+
+  .picker__name {
+    @apply block leading-snug font-semibold;
+  }
+
+  .picker__name:hover {
+    color: var(--app-accent);
+  }
+
+  .picker__note {
+    color: var(--app-text-secondary);
+    @apply text-sm;
   }
 
   /* ---------- Chọn file, chọn ảnh ---------- */
@@ -1799,8 +2029,9 @@
 
   /* ---------- Bảng điểm cuộc thi ---------- */
 
+  /* relative: chữ chỉ dành cho trình đọc màn hình nằm trong bảng, không thì nó đẩy cả trang rộng ra */
   .rank-table-wrap {
-    @apply overflow-x-auto;
+    @apply relative overflow-x-auto;
   }
 
   .rank-table {
@@ -2848,6 +3079,39 @@
 
 .editorial summary:hover {
   text-decoration: underline;
+}
+
+/* Chỗ của code mẫu khi còn khóa */
+.code-lock {
+  border-top: 1px solid var(--app-border);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+}
+
+.code-lock h2 {
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.code-lock h2 i {
+  color: var(--app-text-muted);
+  margin-right: 0.35rem;
+}
+
+.code-lock p {
+  color: var(--app-text-secondary);
+  max-width: 62ch;
+}
+
+.code-lock__tries {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
 }
 
 /* Trên điện thoại, bảng rộng tự cuộn chứ không đẩy cả trang. Code thì chữ nhỏ hơn, còn chú thích xuống dòng riêng,

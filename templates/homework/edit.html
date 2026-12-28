@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% from "forms/fields.html" import field, errors, form_errors %}
+
+{% macro row(id, code, name, points, level) %}
+<li class="picker__row" data-id="{{ id }}">
+    <span class="cell" title="{{ _('Points') }}">{{ points }}</span>
+    <span class="min-w-0 flex-1"><a href="{{ url('problem_detail', code) if code else '#' }}" target="_blank" class="picker__name">{{ name }}</a><span class="picker__note">{{ level }}</span></span>
+    <button type="button" class="btn-ghost" data-remove>{{ _('Take out') }}</button>
+    <input type="hidden" name="problems" value="{{ id }}">
+</li>
+{% endmacro %}
+
+{% block title_row %}
+<div class="page-head">
+    <p class="mb-2"><a href="{{ homework.get_absolute_url() if homework and homework.pk else organization.get_absolute_url() }}" class="text-link">{{ homework.title if homework and homework.pk else organization.name }}</a></p>
+    <h1 class="page-title">{{ title }}</h1>
+</div>
+{% endblock %}
+
+{% block body %}
+<form action="" method="post" class="form-plain" id="homework-form">
+    {% csrf_token %}
+    {{ form_errors(form) }}
+
+    <section class="form-section">
+        <h2>{{ _('Homework') }}</h2>
+        <div class="form-grid">
+            {{ field(form.title, text=_('Title')) }}
+            {{ field(form.deadline, help=_('Later submissions count as late.')) }}
+            {{ field(form.note, text=_('Note for the members'), wide=True) }}
+        </div>
+    </section>
+
+    <section class="form-section">
+        <h2>{{ _('Problems') }}</h2>
+        <div class="picker">
+            <div class="picker__chosen">
+                <h3>{{ _('Chosen') }}: <span id="chosen-count">{{ chosen|length }}</span></h3>
+                {{ errors(form.problems) }}
+                <ul id="chosen">
+                    {% for problem in chosen %}{{ row(problem.id, problem.code, problem.name, problem.points|floatformat, problem.group.full_name if problem.group else '') }}{% endfor %}
+                </ul>
+                <p id="nothing-chosen" class="form-help" {% if chosen %}hidden{% endif %}>{{ _('Nothing yet. Find problems below or beside this list and add them.') }}</p>
+            </div>
+
+            <div class="picker__find" role="search">
+                <h3><label for="find-term">{{ _('Find problems') }}</label></h3>
+                <input type="search" id="find-term" class="input-base" placeholder="{{ _('Name or code') }}" autocomplete="off">
+                <div class="picker__filters">
+                    {% if stages %}
+                    <select class="select-base" data-filter="stage" aria-label="{{ _('Stage of the learning path') }}">
+                        <option value="">{{ _('Learning path') }}</option>
+                        {% for stage in stages %}<option value="{{ stage.id }}">{{ loop.index }}. {{ stage.title }}</option>{% endfor %}
+                    </select>
+                    {% endif %}
+                    <select class="select-base" data-filter="topic" aria-label="{{ _('Topic') }}">
+                        <option value="">{{ _('All topics') }}</option>
+                        {% for topic in topics %}<option value="{{ topic.id }}">{{ topic.full_name }}</option>{% endfor %}
+                    </select>
+                    <select class="select-base" data-filter="level" aria-label="{{ _('Level') }}">
+                        <option value="">{{ _('All levels') }}</option>
+                        {% for level in levels %}<option value="{{ level.id }}">{{ level.full_name }}</option>{% endfor %}
+                    </select>
+                </div>
+                <button type="button" id="add-all" class="btn-secondary w-full" hidden></button>
+                <ul id="found" aria-live="polite"></ul>
+                <p id="found-note" class="form-help" role="status"></p>
+            </div>
+        </div>
+    </section>
+
+    <div class="form-actions">
+        <button type="submit" class="btn-primary">{% if homework and homework.pk %}{{ _('Save changes') }}{% else %}{{ _('Give homework') }}{% endif %}</button>
+        <a href="{{ homework.get_absolute_url() if homework and homework.pk else organization.get_absolute_url() }}" class="btn-ghost">{{ _('Cancel') }}</a>
+    </div>
+</form>
+
+<template id="picker-row">{{ row('', '', '', '', '') }}</template>
+{% endblock %}
+
+{% block bodyend %}
+{{ super() }}
+<script>
+    (function () {
+        var chosen = document.getElementById('chosen'), found = document.getElementById('found');
+        var note = document.getElementById('found-note'), addAll = document.getElementById('add-all');
+        var term = document.getElementById('find-term'), filters = document.querySelectorAll('[data-filter]');
+        var words = {
+            add: {{ _('Add')|json|safe }},
+            added: {{ _('Added')|json|safe }},
+            nothing: {{ _('No problem matches. Try a shorter word or another filter.')|json|safe }},
+            more: {{ _('There are more. Type a word or choose a filter.')|json|safe }},
+            failed: {{ _('The search does not answer. Try again in a moment.')|json|safe }},
+            all: {{ _('Add these {count} problems')|json|safe }}
+        };
+        var results = [], timer = null, asked = 0;
+        var missing = document.querySelector('.picker__chosen .field-error');
+
+        function isChosen(id) { return !!chosen.querySelector('[data-id="' + id + '"]'); }
+
+        function makeRow(problem) {
+            var row = document.getElementById('picker-row').content.firstElementChild.cloneNode(true);
+            row.dataset.id = problem.id;
+            row.dataset.points = problem.points;
+            row.querySelector('.cell').textContent = problem.points;
+            var name = row.querySelector('.picker__name');
+            name.textContent = problem.name;
+            name.href = '/problem/' + problem.code;
+            row.querySelector('.picker__note').textContent = problem.level;
+            return row;
+        }
+
+        function add(problem) {
+            if (isChosen(problem.id)) return;
+            var row = makeRow(problem);
+            row.querySelector('input').value = problem.id;
+            // The page of the homework shows them from easy to hard too
+            var after = [].find.call(chosen.children, function (other) {
+                return parseFloat(other.querySelector('.cell').textContent.replace(',', '.')) > parseFloat(problem.points);
+            });
+            chosen.insertBefore(row, after || null);
+        }
+
+        function refresh() {
+            var count = chosen.children.length;
+            document.getElementById('chosen-count').textContent = count;
+            document.getElementById('nothing-chosen').hidden = count > 0;
+            if (count && missing) missing.hidden = true;
+            [].forEach.call(found.children, function (row) {
+                var button = row.querySelector('button'), done = isChosen(row.dataset.id);
+                button.textContent = done ? words.added : words.add;
+                button.disabled = done;
+            });
+            var left = results.filter(function (problem) { return !isChosen(problem.id); }).length;
+            addAll.hidden = left < 2 || !addAll.dataset.whole;
+            addAll.textContent = words.all.replace('{count}', left);
+        }
+
+        function find() {
+            var query = new URLSearchParams({term: term.value.trim()}), mine = ++asked;
+            filters.forEach(function (filter) { query.set(filter.dataset.filter, filter.value); });
+            fetch('{{ url('homework_problems', organization.id, organization.slug) }}?' + query)
+                .then(function (answer) {
+                    if (!answer.ok) throw answer;
+                    return answer.json();
+                })
+                .then(function (data) {
+                    if (mine !== asked) return;
+                    results = data.problems;
+                    addAll.dataset.whole = data.has_more ? '' : '1';
+                    found.replaceChildren.apply(found, results.map(function (problem) {
+                        var row = makeRow(problem), button = row.querySelector('button');
+                        row.querySelector('input').remove();
+                        button.className = 'btn-secondary';
+                        button.addEventListener('click', function () { add(problem); refresh(); });
+                        return row;
+                    }));
+                    note.textContent = results.length ? (data.has_more ? words.more : '') : words.nothing;
+                    refresh();
+                })
+                .catch(function () { if (mine === asked) note.textContent = words.failed; });
+        }
+
+        chosen.addEventListener('click', function (event) {
+            if (!event.target.closest('[data-remove]')) return;
+            event.target.closest('li').remove();
+            refresh();
+        });
+        addAll.addEventListener('click', function () { results.forEach(add); refresh(); });
+        term.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(find, 250); });
+        // Enter searches, it must not send the form
+        term.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') { event.preventDefault(); clearTimeout(timer); find(); }
+        });
+        filters.forEach(function (filter) { filter.addEventListener('change', find); });
+        find();
+    })();
+</script>
+{% endblock %}

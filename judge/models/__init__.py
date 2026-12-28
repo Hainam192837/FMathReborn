@@ -18,6 +18,7 @@ from judge.models.contest import (
 )
 from judge.models.curriculum import Curriculum, CurriculumContest, PublicProblem
 from judge.models.database import DatabaseChange
+from judge.models.homework import Homework
 from judge.models.interface import (
     BlogPost,
     CourseModel,
@@ -28,6 +29,7 @@ from judge.models.interface import (
     SiteTheme,
     validate_regex,
 )
+from judge.models.learning import PathStage
 from judge.models.problem import (
     LanguageLimit,
     License,
@@ -35,6 +37,7 @@ from judge.models.problem import (
     ProblemClarification,
     ProblemClass,
     ProblemGroup,
+    ProblemTestcaseAccess,
     ProblemTranslation,
     ProblemType,
     Solution,
@@ -83,5 +86,6 @@ revisions.register(BlogPost)
 revisions.register(Solution)
 revisions.register(Judge, fields=["name", "created", "auth_key", "description"])
 revisions.register(Language)
+revisions.register(PathStage)
 revisions.register(Comment, fields=["author", "time", "page", "score", "body", "hidden", "parent"])
 del revisions

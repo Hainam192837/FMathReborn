@@ -26,6 +26,7 @@ from judge.admin.interface import (
     LogEntryAdmin,
     NavigationBarAdmin,
 )
+from judge.admin.learning import PathStageAdmin
 from judge.admin.organization import OrganizationAdmin, OrganizationRequestAdmin
 from judge.admin.problem import LogDownloadTestCaseAdmin, ProblemAdmin, PublicSolutionAdmin
 from judge.admin.profile import ProfileAdmin, UserAdmin
@@ -57,6 +58,7 @@ from judge.models import (
     NavigationBar,
     Organization,
     OrganizationRequest,
+    PathStage,
     Problem,
     ProblemClass,
     ProblemGroup,
@@ -94,6 +96,7 @@ admin.site.register(SiteCopy, super_admin_only(SiteCopyAdmin))
 admin.site.register(NavigationBar, NavigationBarAdmin)
 admin.site.register(Organization, OrganizationAdmin)
 admin.site.register(OrganizationRequest, OrganizationRequestAdmin)
+admin.site.register(PathStage, PathStageAdmin)
 admin.site.register(Problem, ProblemAdmin)
 admin.site.register(ProblemGroup, ProblemGroupAdmin)
 admin.site.register(ProblemType, ProblemTypeAdmin)

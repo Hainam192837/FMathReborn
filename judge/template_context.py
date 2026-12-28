@@ -58,6 +58,7 @@ def __nav_tab(request):
         )
     return [
         ("problem", problem_link, _("Problems")),
+        ("learn", reverse("learning_path"), _("Learning path")),
         ("submission", reverse("all_submissions"), _("Submissions")),
         ("user", reverse("user_list"), _("Users")),
         ("organization", reverse("organization_list"), _("Organizations")),

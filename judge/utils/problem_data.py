@@ -2,6 +2,7 @@ import json
 import os
 import re
 import zipfile
+from contextlib import contextmanager
 
 import yaml
 from django.conf import settings
@@ -51,61 +52,54 @@ class ProblemDataError(Exception):
         self.message = message
 
 
-def get_visible_content(archive, filename):
-    if archive.getinfo(filename).file_size <= settings.TMATH_TESTCASE_VISIBLE_LENGTH:
-        data = archive.read(filename)
-    else:
-        data = archive.open(filename).read(settings.TMATH_TESTCASE_VISIBLE_LENGTH) + b"..."
-    return data.decode("utf-8", errors="ignore")
-
-
-def get_testcase_data(archive, case):
-    return {
-        "input": get_visible_content(archive, case.input_file),
-        "answer": get_visible_content(archive, case.output_file),
-    }
-
-
-def get_problem_testcases_data(problem):
-    """Read test data of a problem and store
-    result in a dictionary.
-
-    If an error occurs, this method will return an empty dict.
+def get_numbered_tests(problem):
     """
-    from judge.models import problem_data_storage
-
-    init_path = "%s/init.yml" % problem.code
-    if not problem_data_storage.exists(init_path):
+    The tests by the numbers that the judge gives them. Empty where these numbers are not certain: with pretests, which
+    run first, and with tests that are not files.
+    """
+    tests = list(problem.cases.filter(type="C").order_by("order"))
+    if any(test.is_pretest or not test.input_file or not test.output_file for test in tests):
         return {}
+    return dict(enumerate(tests, 1))
 
-    init_content = yaml.safe_load(problem_data_storage.open(init_path).read())
-    archive_path = init_content.get("archive", None)
-    if not archive_path:
-        return {}
 
-    archive_path = "%s/%s" % (problem.code, archive_path)
-    if not problem_data_storage.exists(archive_path):
-        return {}
-
+@contextmanager
+def open_archive(problem):
+    """The zip file with the tests of a problem, None if there is none that can be read."""
+    data = getattr(problem, "data_files", None)
+    if data is None or not data.zipfile:
+        yield None
+        return
     try:
-        archive = zipfile.ZipFile(problem_data_storage.open(archive_path))
-    except zipfile.BadZipfile:
-        return {}
-
-    testcases_data = {}
-    # TODO:
-    # - Support manually managed problems
-    # - Support pretest
-    order = 0
-    for case in problem.cases.all().order_by("order"):
+        file = data.zipfile.open("rb")
+    except OSError:
+        yield None
+        return
+    with file:
         try:
-            if not case.input_file:
-                continue
-            order += 1
-            testcases_data[order] = get_testcase_data(archive, case)
-        except Exception:
-            return {}
-    return testcases_data
+            archive = zipfile.ZipFile(file)
+        except zipfile.BadZipFile:
+            archive = None
+        yield archive
+
+
+def read_test_file(archive, name):
+    """Returns the text of a file, at most TMATH_TESTCASE_VISIBLE_LENGTH bytes of it, and whether that is all."""
+    limit = settings.TMATH_TESTCASE_VISIBLE_LENGTH
+    with archive.open(name) as file:
+        content = file.read(limit + 1)
+    is_whole = len(content) <= limit
+    return content[:limit].decode("utf-8", errors="ignore").replace("\r\n", "\n"), is_whole
+
+
+def read_test(archive, test):
+    """Input and answer of a test, and whether both are there as a whole. None if the zip file does not have them."""
+    try:
+        input, input_is_whole = read_test_file(archive, test.input_file)
+        answer, answer_is_whole = read_test_file(archive, test.output_file)
+    except (KeyError, RuntimeError, zipfile.BadZipFile):
+        return None
+    return input, answer, input_is_whole and answer_is_whole
 
 
 class ProblemDataCompiler(object):

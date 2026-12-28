@@ -17,7 +17,7 @@
     {% endif %}
     {% if categories|length > 1 %}
     <div>
-        <label for="category" class="mb-1.5 block font-semibold">{{ _('Category') }}</label>
+        <label for="category" class="mb-1.5 block font-semibold">{{ _('Level') }}</label>
         <select class="select-base" id="category" name="category" onchange="this.form.submit()">
             <option value=""></option>
             {% for group in categories %}

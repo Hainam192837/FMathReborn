@@ -26,7 +26,7 @@ class ProblemSubmissionsBase(SubmissionsListBase):
 
     def get_content_title(self):
         return format_html(
-            'All submissions for <a class="content_title" href="{1}">{0}</a>',
+            _('All submissions for <a class="content_title" href="{1}">{0}</a>'),
             self.problem_name,
             reverse("problem_detail", args=[self.problem.code]),
         )
@@ -92,15 +92,15 @@ class UserProblemSubmissions(ConditionalUserTabMixin, UserMixin, ProblemSubmissi
     def get_content_title(self):
         if self.request.user.is_authenticated and self.request.profile == self.profile:
             return format_html(
-                """My submissions for <a class="content_title" href="{3}">{2}</a>""",
-                self.username,
-                reverse("user_page", args=[self.username]),
+                _('My submissions for <a class="content_title" href="{1}">{0}</a>'),
                 self.problem_name,
                 reverse("problem_detail", args=[self.problem.code]),
             )
         return format_html(
-            """<a class="content_title" href="{1}">
-                                {0}</a>'s submissions for <a class="content_title" href="{3}">{2}</a>""",
+            _(
+                '<a class="content_title" href="{1}">{0}</a>\'s submissions for '
+                '<a class="content_title" href="{3}">{2}</a>'
+            ),
             self.username,
             reverse("user_page", args=[self.username]),
             self.problem_name,

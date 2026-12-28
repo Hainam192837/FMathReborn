@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title_row %}
+<div class="page-head">
+    <p class="mb-2"><a href="{{ organization.get_absolute_url() }}" class="text-link">{{ organization.name }}</a></p>
+    <div class="page-head__row">
+        <h1 class="page-title">{{ homework.title }}</h1>
+        {% if teaches %}
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ url('homework_edit', organization.id, organization.slug, homework.id) }}" class="btn-secondary">{{ _('Edit') }}</a>
+            <form method="post" action="{{ url('homework_delete', organization.id, organization.slug, homework.id) }}" onsubmit="return confirm(this.dataset.question)" data-question="{{ _('Delete this homework? The submissions of the members stay.') }}">
+                {% csrf_token %}
+                <button type="submit" class="btn-danger">{{ _('Delete') }}</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+    <p class="mt-3 text-[1.15rem]">
+        {% if homework.is_over %}{{ _('Was due at %(time)s', time=homework.deadline|date(_('M j, Y, G:i'))) }}.
+        {% else %}{{ _('Due at %(time)s', time=homework.deadline|date(_('M j, Y, G:i'))) }}, <strong>{{ _('%(time)s left', time=homework.time_left) }}</strong>.
+        {% endif %}
+        {% if not teaches %}{{ _('%(done)s of %(total)s problems solved', done=own|selectattr('1.solved_on')|list|length, total=own|length) }}.{% endif %}
+    </p>
+    {% if homework.note %}<p class="mt-3 max-w-[70ch] leading-relaxed text-app-text-secondary dark:text-app-dark-text-secondary">{{ homework.note|linebreaksbr }}</p>{% endif %}
+</div>
+{% endblock %}
+
+{% block body %}
+{% if teaches %}
+<section aria-labelledby="results">
+    <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div>
+            <h2 id="results" class="section-heading">{{ _('Who has solved what') }}</h2>
+            <p class="text-app-text-secondary dark:text-app-dark-text-secondary">{{ _('%(done)s of %(total)s members finished', done=finished, total=rows|length) }}</p>
+        </div>
+        {% if rows %}<a href="{{ url('homework_table', organization.id, organization.slug, homework.id) }}" class="btn-secondary"><i class="fa-solid fa-download" aria-hidden="true"></i>{{ _('Excel file') }}</a>{% endif %}
+    </div>
+    {% if rows %}
+    <div class="rank-table-wrap homework-table-wrap mt-4" tabindex="0" role="region" aria-labelledby="results">
+        <table class="rank-table homework-table">
+            <thead>
+                <tr>
+                    <th class="homework-table__name">{{ _('Member') }}</th>
+                    {% for problem in problems %}
+                    <th class="homework-table__problem"><a href="{{ url('problem_detail', problem.code) }}" title="{{ problem.name }}">{{ problem.name }}</a></th>
+                    {% endfor %}
+                    <th class="rank-table__total">{{ _('Solved') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student, results in rows %}
+                <tr>
+                    <td class="homework-table__name">{{ link_user(student) }}{% if student.name %}<span class="block text-sm text-app-text-muted dark:text-app-dark-text-muted">@{{ student.user.username }}</span>{% endif %}</td>
+                    {% for result in results %}
+                    {% set problem = problems[loop.index0] %}
+                    <td class="homework-table__problem">
+                        {% if result.state %}
+                        <a href="{{ url('user_submissions', problem.code, student.user.username) }}"
+                           {% if result.state == 'solved' %}class="cell cell-ac" title="{{ _('Solved at %(time)s', time=result.solved_on|date(_('M j, Y, G:i'))) }}"><i class="fa-solid fa-check" aria-hidden="true"></i><span class="sr-only">{{ _('Solved') }}</span>
+                           {% elif result.state == 'late' %}class="cell cell-late" title="{{ _('Solved at %(time)s', time=result.solved_on|date(_('M j, Y, G:i'))) }}">{{ _('late') }}
+                           {% else %}class="cell cell-try" title="{{ _('Best submission before the deadline') }}">{{ result.percent }}%{% endif %}</a>
+                        {% else %}
+                        <span class="text-app-text-muted dark:text-app-dark-text-muted" title="{{ _('Nothing submitted') }}">&ndash;<span class="sr-only">{{ _('Nothing submitted') }}</span></span>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                    <td class="rank-table__total font-semibold">{{ results|selectattr('solved_on')|list|length }}/{{ problems|length }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td class="homework-table__name">{{ _('Members who solved it') }}</td>
+                    {% for count in solved_by %}<td class="homework-table__problem">{{ count }}</td>{% endfor %}
+                    <td class="rank-table__total"></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    <p class="mt-3 text-app-text-secondary dark:text-app-dark-text-secondary">{{ _('Green: solved in time, also before it became homework. A percentage is the best submission before the deadline. Click a square for the submissions.') }}</p>
+    {% else %}
+    <p class="mt-3">{{ _('This organization has no members yet. Whoever joins shows up here.') }}</p>
+    {% endif %}
+</section>
+{% else %}
+<ol class="list max-w-4xl">
+    {% for problem, result in own %}
+    <li>
+        <a href="{{ url('problem_detail', problem.code) }}" class="problem-line">
+            <span class="cell cell-lg {% if result.state == 'solved' %}cell-ac{% elif result.state == 'late' %}cell-late{% elif result.state %}cell-try{% endif %}" title="{{ _('Points') }}">{{ problem.points|floatformat }}</span>
+            <span class="problem-line__name">{{ problem.name }}</span>
+            <span class="problem-line__note">
+                {%- if result.state == 'solved' %}<span class="text-(--app-success)">{{ _('Solved') }}</span>
+                {%- elif result.state == 'late' %}{{ _('Solved late') }}
+                {%- elif result.state %}{{ _('%(percent)s%% so far', percent=result.percent) }}
+                {%- else %}{{ problem.group.full_name if problem.group else '' }}{% endif -%}
+            </span>
+        </a>
+    </li>
+    {% endfor %}
+</ol>
+{% if not homework.is_over %}
+<p class="mt-4 max-w-[70ch] text-app-text-secondary dark:text-app-dark-text-secondary">{{ _('Until the deadline, the sample code of these problems only opens when you solve them. The explanations are always open.') }}</p>
+{% endif %}
+{% endif %}
+{% endblock %}

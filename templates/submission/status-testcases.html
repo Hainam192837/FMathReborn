@@ -20,6 +20,10 @@
     <span class="test-row__points">{% if case.total %}{{ case.points|floatformat(0) }}/{{ case.total|floatformat(0) }}{% endif %}</span>
 {% endmacro %}
 
+{% macro marked(text, place) -%}
+    {% if place %}{{ text[:place[0]] }}<mark>{{ text[place[0]:place[1]] }}</mark>{{ text[place[1]:] }}{% else %}{{ text }}{% endif %}
+{%- endmacro %}
+
 {% set count = namespace(total=0, passed=0, first_failed=None) %}
 {% for batch in batches %}{% for case in batch.cases %}
     {% set count.total = count.total + 1 %}
@@ -96,6 +100,62 @@
         {% endif %}
     </section>
 
+    {% if failed_test %}
+    <section class="mt-10" aria-labelledby="failed-test">
+        <h2 id="failed-test" class="section-heading">{{ _('What happened in test %(number)s', number=failed_test.number) }}</h2>
+        <p class="mt-1 max-w-[70ch] text-app-text-secondary dark:text-app-dark-text-secondary">
+            {%- if not failed_test.is_first %}{{ _('The failed tests before it are too long to show here.') }} {% endif -%}
+            {%- if failed_test.status == 'WA' %}{% if failed_test.wrong or failed_test.wanted %}{{ _('The first difference is marked.') }}{% endif %}
+            {%- elif failed_test.status == 'TLE' %}{{ _('The program was stopped because it took too long.') }}
+            {%- elif failed_test.status == 'MLE' %}{{ _('The program was stopped because it used too much memory.') }}
+            {%- else %}{{ _('The program broke off') }}{% if failed_test.feedback %}: {{ failed_test.feedback }}{% endif %}.{% endif -%}
+        </p>
+        <div class="failed-test">
+            <div>
+                <h3>{{ _('Input') }}</h3>
+                <pre class="code-block case-output">{{ failed_test.input }}</pre>
+            </div>
+            <div>
+                <h3>{% if failed_test.one_answer %}{{ _('Right answer') }}{% else %}{{ _('One of the right answers') }}{% endif %}</h3>
+                <pre class="code-block case-output">{{ marked(failed_test.answer, failed_test.wanted) }}</pre>
+            </div>
+            <div>
+                <h3>{{ _('What the program printed') }}</h3>
+                {% if failed_test.output|trim %}
+                <pre class="code-block case-output failed-test__output">{{ marked(failed_test.output, failed_test.wrong) }}{% if failed_test.output_is_cut %}…{% endif %}</pre>
+                {% if failed_test.output_is_cut %}<p class="form-help">{{ _('Only the beginning is kept.') }}</p>{% endif %}
+                {% else %}
+                <p>{{ _('Nothing at all.') }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+    {% elif may_see_failed_test and count.first_failed %}
+    <p class="mt-6 max-w-[70ch] text-app-text-secondary dark:text-app-dark-text-secondary">{{ _('The failed tests are too long to show here. Make a small one yourself and follow what the program does.') }}</p>
+    {% endif %}
+
+    {% if next_step %}
+    {% if next_step.problem %}
+    <section class="path-next mt-10" aria-labelledby="next-step">
+        <div class="min-w-0">
+            <h2 id="next-step" class="section-title">{{ _('Next problem') }}</h2>
+            <p class="path-next__name">{{ next_step.problem.name }}</p>
+            {% if next_step.stage %}
+            <p class="text-app-text-secondary dark:text-app-dark-text-secondary">
+                <a href="{{ next_step.stage.stage.get_absolute_url() }}" class="hover:underline">{{ _('Stage %(number)s, %(title)s', number=next_step.stage.number, title=next_step.stage.stage.title) }}</a>
+            </p>
+            {% endif %}
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            {% if next_step.editorial %}<a href="{{ url('problem_editorial', submission.problem.code) }}" class="btn-secondary">{{ _('Compare with the editorial') }}</a>{% endif %}
+            <a href="{{ url('problem_detail', next_step.problem.code) }}" class="btn-primary">{{ _('Solve this problem') }}</a>
+        </div>
+    </section>
+    {% elif next_step.editorial %}
+    <p class="mt-6"><a href="{{ url('problem_editorial', submission.problem.code) }}" class="text-link">{% if submission.result == 'AC' %}{{ _('Compare with the editorial') }}{% else %}{{ _('Stuck? Read the editorial') }}{% endif %}</a></p>
+    {% endif %}
+    {% endif %}
+
     {% if submission.error %}
     <details class="mt-8">
         <summary class="cursor-pointer font-semibold">{{ _('Compiler warnings') }}</summary>
@@ -125,11 +185,11 @@
                 {% for case in batch.cases %}
                     {% set curr_data = cases_data.get(case.case, None) %}
                     {% set print_case_output = case.status != 'AC' and case.output and (prefix_length is none or prefix_length > 0) %}
-                    {% if print_case_output or case.extended_feedback %}
+                    {% if print_case_output or case.extended_feedback or curr_data %}
                     <details id="test-{{ case.case }}" class="test-case">
                         <summary class="test-row">{{ case_columns(case) }}</summary>
                         <div class="test-case__detail">
-                            {% if case.extended_feedback and can_view_test and curr_data %}
+                            {% if curr_data %}
                                 <div>
                                     <h3>{{ _('Input') }}</h3>
                                     <pre class="code-block case-output">{{ curr_data['input']|linebreaksbr }}</pre>

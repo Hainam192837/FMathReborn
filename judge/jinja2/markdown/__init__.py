@@ -133,3 +133,13 @@ def comments_under_code(value):
     three things: blanks before it that can be hidden, its line break inside of it, and how far to the right it starts.
     """
     return Markup(COMMENT.sub(_comment, str(value)))
+
+
+@registry.filter
+def without_code(value):
+    """The page without its blocks of code, and without the folds that hold one."""
+    tree = fragments_to_tree(str(value))
+    for block in tree.xpath(".//details[.//pre] | .//pre | .//*[contains(@class, 'highlight')]"):
+        if block.getparent() is not None:
+            block.drop_tree()
+    return Markup(fragment_tree_to_str(tree))
