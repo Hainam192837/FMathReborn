@@ -6,6 +6,7 @@ import markdown as md
 from bleach.css_sanitizer import CSSSanitizer
 from bleach.sanitizer import Cleaner
 from django.conf import settings
+from django.utils.html import strip_tags
 from lxml import html
 from lxml.etree import ParserError, XMLSyntaxError
 from markupsafe import Markup
@@ -112,3 +113,23 @@ def markdown(value, style, math_engine=None, lazy_load=False):
     if bleach_params:
         result = get_cleaner(style, bleach_params).clean(result)
     return Markup(result)
+
+
+# A comment in highlighted code: what stands before it on its line, the blanks between them, and the comment
+COMMENT = re.compile(r'^(.*?)(<span class="w"> *</span>| *)<span class="c1">(.*)</span>\n', re.M)
+
+
+def _comment(match):
+    code, blanks = strip_tags(match[1]), strip_tags(match[2])
+    start = len(code) - len(code.lstrip()) + 2 if code.strip() else len(blanks)
+    blanks = f'<span class="blanks">{blanks}</span>'
+    return f'{match[1]}<span class="c1" style="--start:{start}ch">{blanks}{match[3]}\n</span>'
+
+
+@registry.filter
+def comments_under_code(value):
+    """
+    A phone has no room for a comment beside the code, so there it goes on a line of its own (see main.css). That needs
+    three things: blanks before it that can be hidden, its line break inside of it, and how far to the right it starts.
+    """
+    return Markup(COMMENT.sub(_comment, str(value)))

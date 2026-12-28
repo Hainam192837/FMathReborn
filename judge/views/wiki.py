@@ -1,21 +1,16 @@
 import hashlib
-import re
 from itertools import groupby
 
 from django.core.cache import cache
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, render
-from django.utils.html import strip_tags
 from django.utils.text import slugify
 from django.utils.translation import gettext as _
 from unidecode import unidecode
 
-from judge.jinja2.markdown import fragment_tree_to_str, fragments_to_tree, markdown
+from judge.jinja2.markdown import comments_under_code, fragment_tree_to_str, fragments_to_tree, markdown
 from judge.models import Problem, WikiPage
 from judge.utils.problems import user_completed_ids
-
-# A comment in highlighted code: what stands before it on its line, the blanks between them, and the comment
-COMMENT = re.compile(r'^(.*?)(<span class="w"> *</span>| *)<span class="c1">(.*)</span>\n', re.M)
 
 
 def visible_pages(user):
@@ -43,19 +38,8 @@ def read_page(page):
     return cache.get_or_set(key, lambda: _read_page(page.content), 86400)
 
 
-def _comment(match):
-    """
-    A phone has no room for a comment beside the code, so there it goes on a line of its own (see main.css). That needs
-    three things: blanks before it that can be hidden, its line break inside of it, and how far to the right it starts.
-    """
-    code, blanks = strip_tags(match[1]), strip_tags(match[2])
-    start = len(code) - len(code.lstrip()) + 2 if code.strip() else len(blanks)
-    blanks = f'<span class="blanks">{blanks}</span>'
-    return f'{match[1]}<span class="c1" style="--start:{start}ch">{blanks}{match[3]}\n</span>'
-
-
 def _read_page(content):
-    tree = fragments_to_tree(COMMENT.sub(_comment, str(markdown(content, "wiki"))))
+    tree = fragments_to_tree(comments_under_code(markdown(content, "wiki")))
     headings, taken = [], set()
     for heading in tree.iter("h2"):
         text = heading.text_content().strip()

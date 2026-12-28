@@ -3,7 +3,13 @@ import threading
 from django.test import SimpleTestCase
 from lxml import html
 
-from judge.jinja2.markdown import fragment_tree_to_str, fragments_to_tree, get_cleaner, markdown
+from judge.jinja2.markdown import (
+    comments_under_code,
+    fragment_tree_to_str,
+    fragments_to_tree,
+    get_cleaner,
+    markdown,
+)
 
 MATHML_N = """\
 <math xmlns="http://www.w3.org/1998/Math/MathML">
@@ -167,6 +173,14 @@ class Student:
         self.assertIn("# Python", rendered)
         self.assertNotIn("<h1>Python</h1>", rendered)
         self.assertNotIn("<p>```python</p>", rendered)
+
+    def test_comments_of_folded_code_go_under_it(self):
+        code = "int x = 1;    // beside it\n// alone\n"
+        folded = "".join(f"    {line}\n" for line in ["```cpp", *code.splitlines(), "```"])
+        rendered = str(comments_under_code(markdown(f'??? "Code"\n{folded}', "solution")))
+        (block,) = fragments_to_tree(rendered).findall(".//details//pre/code")
+        self.assertEqual(block.text_content(), code)
+        self.assertEqual(rendered.count('<span class="blanks">'), 2)
 
 
 class TestFragmentUtils(SimpleTestCase):

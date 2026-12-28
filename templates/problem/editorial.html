@@ -26,8 +26,8 @@
         <p class="form-note mt-4 mb-0! max-w-[78ch] font-normal!">{{ _('Remember to use this editorial <b>only</b> when stuck, and <b>not to copy-paste code from it</b>. Please be respectful to the problem author and editorialist. <br><br> <b>Submitting an official solution before solving the problem yourself is a bannable offence.</b>') }}</p>
     {% endif %}
 
-    <article class="custom-typography mt-6">
-        {{ solution.content|markdown(solution.markdown_style, MATH_ENGINE)|reference|str|safe }}
+    <article class="custom-typography editorial mt-6">
+        {{ solution.content|markdown(solution.markdown_style, MATH_ENGINE)|comments_under_code|reference|str|safe }}
     </article>
 
     {% include "comments/list.html" %}

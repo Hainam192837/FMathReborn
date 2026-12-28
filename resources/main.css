@@ -2804,63 +2804,80 @@
   scroll-margin-top: 5rem;
 }
 
-/* Code trong wiki: từ khoá theo màu nhấn, chú thích màu riêng vì nó giải thích từng bước */
-.wiki-article > :first-child {
+/* Code trong wiki và hướng dẫn giải: từ khoá theo màu nhấn, chú thích màu riêng vì nó giải thích từng bước */
+:is(.wiki-article, .editorial) > :first-child {
   margin-top: 0;
 }
 
-.wiki-article .highlight {
+:is(.wiki-article, .editorial) .highlight {
   tab-size: 4;
 }
 
-.wiki-article .highlight :is(.k, .kd, .kr, .kn, .kt, .nb, .cp, .ow) {
+:is(.wiki-article, .editorial) .highlight :is(.k, .kd, .kr, .kn, .kt, .nb, .cp, .ow) {
   color: var(--app-accent);
 }
 
-.wiki-article .highlight :is(.k, .kd, .kr, .kn, .ow) {
+:is(.wiki-article, .editorial) .highlight :is(.k, .kd, .kr, .kn, .ow) {
   font-weight: 650;
 }
 
-.wiki-article .highlight :is(.c, .c1, .cm, .ch, .sd) {
+:is(.wiki-article, .editorial) .highlight :is(.c, .c1, .cm, .ch, .sd) {
   color: var(--app-success);
 }
 
-.wiki-article .highlight .cpf {
+:is(.wiki-article, .editorial) .highlight .cpf {
   color: var(--app-text-muted);
 }
 
-.wiki-article table code {
+:is(.wiki-article, .editorial) table code {
   white-space: nowrap;
+}
+
+/* Code mẫu gập lại ở cuối hướng dẫn giải, để đọc xong còn tự làm thử */
+.editorial details {
+  border-top: 1px solid var(--app-border);
+  margin-top: 1.75rem;
+  padding-top: 1rem;
+}
+
+.editorial summary {
+  color: var(--app-accent);
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.editorial summary:hover {
+  text-decoration: underline;
 }
 
 /* Trên điện thoại, bảng rộng tự cuộn chứ không đẩy cả trang. Code thì chữ nhỏ hơn, còn chú thích xuống dòng riêng,
    ngay dưới dòng mà nó giải thích, để khỏi phải kéo ngang mới đọc được */
 @media (max-width: 47.99rem) {
-  .wiki-article .highlight pre {
+  :is(.wiki-article, .editorial) .highlight pre {
     padding: 0.8rem;
     font-size: 0.8125rem;
     line-height: 1.6;
   }
 
-  .wiki-article .highlight .c1 {
+  :is(.wiki-article, .editorial) .highlight .c1 {
     display: block;
     padding-left: calc(var(--start) + 3ch);
     text-indent: -3ch;
     white-space: pre-wrap;
   }
 
-  .wiki-article .highlight .blanks {
+  :is(.wiki-article, .editorial) .highlight .blanks {
     display: none;
   }
 
-  .wiki-article table {
+  :is(.wiki-article, .editorial) table {
     display: block;
     overflow-x: auto;
     /* Giữ lại cả phần chữ mà KaTeX giấu cho máy đọc màn hình */
     position: relative;
   }
 
-  .wiki-article :is(th, td) {
+  :is(.wiki-article, .editorial) :is(th, td) {
     min-width: 8.5rem;
   }
 }
