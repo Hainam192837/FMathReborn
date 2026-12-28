@@ -3064,6 +3064,18 @@
   white-space: nowrap;
 }
 
+/* Công thức và code ngắn nằm trong câu thì không ngắt đôi. Điện thoại quá hẹp nên vẫn cho ngắt, trừ trong bảng
+   vì bảng tự cuộn ngang */
+.wiki-article table .katex {
+  white-space: nowrap;
+}
+
+@media (min-width: 48rem) {
+  .wiki-article :is(.katex, :not(pre) > code) {
+    white-space: nowrap;
+  }
+}
+
 /* Code mẫu gập lại ở cuối hướng dẫn giải, để đọc xong còn tự làm thử */
 .editorial details {
   border-top: 1px solid var(--app-border);
@@ -3143,6 +3155,15 @@
 
   :is(.wiki-article, .editorial) :is(th, td) {
     min-width: 8.5rem;
+  }
+
+  /* Công thức dài hơn màn hình thì kéo ngang mà đọc, chứ không bị cắt mất đuôi */
+  :is(.wiki-article, .editorial) .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    /* Chừa chỗ trên dưới để phân số cao không bị xén */
+    margin-block: 0.5rem;
+    padding-block: 0.5rem;
   }
 }
 
