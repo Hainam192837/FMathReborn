@@ -105,6 +105,15 @@ class LearningPathTestCase(TestCase):
         self.assertEqual(response.context["after"].stage, self.graphs)
         self.assertContains(self.client.get(self.page.get_absolute_url()), self.loops.get_absolute_url())
 
+    def test_formulas_stand_after_the_pages_about_the_topic(self):
+        formulas = WikiPage.objects.create(
+            title="Sums", slug="sums", summary="A", content="A", section=WikiPage.FORMULA, order=1
+        )
+        arrays = WikiPage.objects.create(title="Arrays", slug="arrays", summary="A", content="A", order=2)
+        self.loops.pages.add(formulas, arrays)
+        response = self.client.get(self.loops.get_absolute_url())
+        self.assertEqual(response.context["pages"], [self.page, arrays, formulas])
+
     def test_a_hidden_stage_is_only_there_for_its_editors(self):
         url = self.hidden.get_absolute_url()
         self.assertEqual(self.client.get(url).status_code, 404)

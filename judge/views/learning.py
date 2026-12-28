@@ -4,6 +4,7 @@ from django.http import Http404
 from django.shortcuts import render
 from django.utils.translation import gettext as _
 
+from judge.models import WikiPage
 from judge.utils.learning_path import get_last_problem_id, get_next, get_path
 
 
@@ -40,7 +41,11 @@ def learning_stage(request, slug):
             "nav_tag": "learn",
             "meta_description": step.stage.summary,
             "step": step,
-            "pages": step.stage.pages.filter(visible=True).defer("content"),
+            # First the pages that explain the topic, then the ones with formulas to look up
+            "pages": sorted(
+                step.stage.pages.filter(visible=True).defer("content"),
+                key=lambda page: page.section == WikiPage.FORMULA,
+            ),
             "count": len(path),
             "before": path[place - 1] if place else None,
             "after": path[place + 1] if place + 1 < len(path) else None,
