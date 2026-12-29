@@ -1357,6 +1357,213 @@
     @apply ml-auto text-right;
   }
 
+  /* ---------- Video ---------- */
+
+  .film__screen,
+  .film-card__picture {
+    aspect-ratio: 16 / 9;
+    background: var(--app-panel-strong);
+    border: 1px solid var(--app-border-strong);
+    @apply relative block overflow-hidden rounded-2xl;
+  }
+
+  .film video {
+    @apply block h-full w-full;
+  }
+
+  /* Cả tấm ảnh bìa là nút bấm, chữ nằm ở góc cho khỏi che hình */
+  .film__start {
+    @apply absolute inset-0 flex w-full cursor-pointer items-end p-3 sm:p-4;
+  }
+
+  .film__start:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .film__start > :first-child {
+    background: var(--app-accent);
+    color: var(--app-on-accent);
+    @apply inline-flex min-h-10 items-center gap-2.5 rounded-xl px-4 text-[0.95rem] font-semibold;
+  }
+
+  .film__start:hover > :first-child {
+    background: var(--app-accent-strong);
+  }
+
+  .film__bar input {
+    accent-color: var(--app-accent);
+    @apply mt-2 block h-5 w-full cursor-pointer;
+  }
+
+  .film__buttons {
+    @apply flex items-center gap-0.5;
+  }
+
+  .film__time {
+    color: var(--app-text-secondary);
+    @apply mr-auto ml-2 text-[0.95rem] tabular-nums;
+  }
+
+  .film__bar select {
+    background: transparent;
+    color: var(--app-text-secondary);
+    text-align-last: center;
+    @apply h-10 cursor-pointer appearance-none rounded-lg border-0 px-1.5 py-0 text-[0.95rem] font-semibold;
+  }
+
+  .film__bar select:hover {
+    background: var(--app-accent-soft);
+  }
+
+  .film__bar option {
+    background: var(--app-panel);
+  }
+
+  .film__error {
+    color: var(--app-danger);
+    @apply mt-2 font-semibold;
+  }
+
+  .film:fullscreen {
+    background: var(--app-bg);
+    @apply flex flex-col;
+  }
+
+  .film:fullscreen .film__screen {
+    aspect-ratio: auto;
+    background: none;
+    @apply min-h-0 flex-1 rounded-none border-0;
+  }
+
+  .film:fullscreen .film__bar {
+    @apply px-3 pb-2 sm:px-5;
+  }
+
+  .film:fullscreen .film__now {
+    display: none;
+  }
+
+  .film__length {
+    @apply font-normal tabular-nums;
+  }
+
+  /* Giữ sẵn chỗ cho ba dòng, không thì mỗi lần đổi bước là phần dưới nhảy */
+  .film__now {
+    @apply mt-3 min-h-[4.75rem] text-[1.1rem] leading-snug font-semibold sm:hidden;
+  }
+
+  .film-steps button {
+    @apply grid w-full cursor-pointer grid-cols-[2.75rem_minmax(0,1fr)] rounded-xl px-3 py-2 text-left leading-snug;
+  }
+
+  .film-steps button:hover,
+  .film-steps button[aria-current] {
+    background: var(--app-accent-soft);
+  }
+
+  .film-steps__time {
+    color: var(--app-text-secondary);
+    @apply text-[0.95rem] tabular-nums;
+  }
+
+  .film-steps button[aria-current] .film-steps__time {
+    color: var(--app-accent);
+    @apply font-semibold;
+  }
+
+  .film-box {
+    @apply mb-10 max-w-3xl;
+  }
+
+  .film-box__steps {
+    @apply mt-2;
+  }
+
+  .film-box__steps > summary {
+    color: var(--app-accent);
+    @apply w-fit cursor-pointer py-1 font-semibold;
+  }
+
+  .film-box__steps > .film-steps {
+    @apply -mx-3 mt-1;
+  }
+
+  .film-page {
+    @apply max-w-4xl;
+  }
+
+  .film-page--steps {
+    @apply grid max-w-none gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_22rem];
+  }
+
+  /* Trên máy tính, danh sách bước cao đúng bằng video và tự cuộn bên trong */
+  .film-page__steps {
+    @apply flex min-w-0 flex-col gap-2 lg:h-0 lg:min-h-full;
+  }
+
+  .film-page__scroll {
+    @apply -mx-3 min-h-0 flex-1 lg:mx-0 lg:overflow-y-auto lg:pb-10;
+  }
+
+  /* Mờ dần ở mép dưới để thấy là còn cuộn được */
+  @media (width >= 64rem) {
+    .film-page__scroll {
+      mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent);
+    }
+  }
+
+  .film-cards {
+    @apply mt-4 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3;
+  }
+
+  /* Bốn video ở đầu trang wiki */
+  .film-cards--row {
+    @apply grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-4 lg:gap-x-6;
+  }
+
+  .film-cards--row .film-card__summary {
+    display: none;
+  }
+
+  .film-card {
+    @apply block rounded-xl;
+  }
+
+  .film-card__picture img {
+    @apply h-full w-full object-cover;
+  }
+
+  .film-card__title {
+    @apply mt-2.5 flex items-baseline justify-between gap-3 text-[1.05rem] leading-snug font-semibold;
+  }
+
+  .film-card__length {
+    color: var(--app-text-secondary);
+    @apply text-[0.95rem] font-normal tabular-nums;
+  }
+
+  .film-card:hover .film-card__title {
+    color: var(--app-accent);
+  }
+
+  .film-card__summary {
+    color: var(--app-text-secondary);
+    @apply mt-0.5 block leading-snug;
+  }
+
+  .film-mark {
+    color: var(--app-accent);
+    font-size: 0.85em;
+  }
+
+  .wiki-films {
+    @apply mt-10;
+  }
+
+  .wiki-films[hidden] {
+    display: none;
+  }
+
   /* ---------- Lộ trình học ---------- */
 
   /* Việc nên làm tiếp: ở trang lộ trình và dưới kết quả của một bài vừa làm đúng */

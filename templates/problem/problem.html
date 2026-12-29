@@ -91,7 +91,7 @@
                 <li><a href="{{ url('user_submissions', problem.code, request.user.username) }}">{{ _('My submissions') }}</a></li>
                 {% endif %}
                 {% if can_read_editorial %}
-                <li><a href="{{ url('problem_editorial', problem.code) }}">{{ _('Read editorial') }}</a></li>
+                <li><a href="{{ url('problem_editorial', problem.code) }}">{{ _('Read editorial') }}{% if has_video %} <i class="fa-solid fa-circle-play film-mark" title="{{ _('With a video') }}"></i>{% endif %}</a></li>
                 {% endif %}
                 {% if can_add_solution %}
                 <li><a href="{{ url('public_solution', problem.code) }}">{{ _('List editorial') }}</a></li>

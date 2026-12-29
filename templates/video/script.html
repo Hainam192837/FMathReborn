@@ -1,0 +1,104 @@
+<script>
+    document.querySelectorAll('[data-film]').forEach(function (film) {
+        var video = film.querySelector('video'), part = {}, current = null;
+        film.querySelectorAll('[data-part]').forEach(function (element) { part[element.dataset.part] = element; });
+        var steps = [].map.call(document.querySelectorAll('[data-steps="' + film.dataset.film + '"] button'), function (button) {
+            return {button: button, second: Number(button.dataset.second), text: button.querySelector('.film-steps__text').textContent};
+        });
+        function label(button, icon, text) {
+            button.querySelector('i').className = 'fa-solid fa-' + icon;
+            button.title = text;
+            button.setAttribute('aria-label', text);
+        }
+        function start() {
+            part.error.hidden = true;
+            var playing = video.play();
+            if (playing) playing.catch(function (error) { if (error.name === 'NotSupportedError') part.error.hidden = false; });
+        }
+        function go(second) {
+            // Safari forgets the place if the film has not been opened yet
+            if (video.readyState) video.currentTime = second;
+            else video.addEventListener('loadedmetadata', function () { video.currentTime = second; }, {once: true});
+            start();
+        }
+        function toggle() { if (video.paused) start(); else video.pause(); }
+        function place_of(second) {
+            var place = -1;
+            steps.forEach(function (step, number) { if (step.second <= second) place = number; });
+            return place;
+        }
+        function follow() {
+            var second = video.currentTime, whole = Math.floor(second);
+            if (!video.seeking) part.place.value = second;
+            part.now.textContent = Math.floor(whole / 60) + ':' + ('0' + whole % 60).slice(-2);
+            part.place.setAttribute('aria-valuetext', part.now.textContent);
+            var step = steps[place_of(second + 0.3)] || null;
+            if (step === current) return;
+            if (current) current.button.removeAttribute('aria-current');
+            current = step;
+            part.step.textContent = step ? step.text : '';
+            if (!step) return;
+            step.button.setAttribute('aria-current', 'step');
+            // Only the list moves, never the page
+            var list = step.button.closest('.film-page__scroll');
+            if (list && list.scrollHeight > list.clientHeight) {
+                var top = step.button.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+                list.scrollTo({top: top - list.clientHeight / 3, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+            }
+        }
+        function show_state() {
+            if (video.ended) label(part.play, 'rotate-left', part.play.dataset.again);
+            else if (video.paused) label(part.play, 'play', part.play.dataset.play);
+            else label(part.play, 'pause', part.play.dataset.pause);
+        }
+
+        // Without this script the browser's own controls are there from the start
+        video.controls = false;
+        part.start.hidden = part.bar.hidden = false;
+        part.start.addEventListener('click', function () { start(); part.play.focus({preventScroll: true}); });
+        video.addEventListener('play', function () {
+            part.start.hidden = true;
+            part.step.hidden = !steps.length;
+            document.querySelectorAll('[data-film] video').forEach(function (other) { if (other !== video) other.pause(); });
+        });
+        ['play', 'pause', 'ended'].forEach(function (name) { video.addEventListener(name, show_state); });
+        ['timeupdate', 'seeking'].forEach(function (name) { video.addEventListener(name, follow); });
+        video.addEventListener('error', function () { part.error.hidden = false; }, true);
+        video.addEventListener('click', toggle);
+        part.play.addEventListener('click', toggle);
+        part.place.addEventListener('input', function () { video.currentTime = Number(part.place.value); });
+        part.speed.addEventListener('change', function () { video.playbackRate = Number(part.speed.value); });
+        if (part.sound) {
+            var show_sound = function () { label(part.sound, video.muted ? 'volume-xmark' : 'volume-high', part.sound.dataset[video.muted ? 'on' : 'off']); };
+            part.sound.addEventListener('click', function () { video.muted = !video.muted; });
+            video.addEventListener('volumechange', show_sound);
+            show_sound();
+        }
+        if (part.back) {
+            // Back to where this step starts, or to the one before if it has just started
+            part.back.addEventListener('click', function () { go((steps[place_of(video.currentTime - 1.5)] || {second: 0}).second); });
+            part.next.addEventListener('click', function () { go((steps[place_of(video.currentTime + 0.3) + 1] || steps[steps.length - 1]).second); });
+        }
+        steps.forEach(function (step) {
+            step.button.addEventListener('click', function () {
+                go(step.second);
+                var box = film.getBoundingClientRect();
+                if (box.top < 0 || box.top > innerHeight / 2) film.scrollIntoView({block: 'center'});
+            });
+        });
+
+        // An iPhone only opens the film itself, with controls of its own
+        function show_full() { label(part.full, document.fullscreenElement ? 'compress' : 'expand', part.full.dataset[document.fullscreenElement ? 'close' : 'open']); }
+        part.full.hidden = !film.requestFullscreen && !video.webkitEnterFullscreen;
+        part.full.addEventListener('click', function () {
+            if (document.fullscreenElement) return document.exitFullscreen();
+            if (!film.requestFullscreen) return video.webkitEnterFullscreen();
+            film.requestFullscreen().then(function () {
+                if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {});
+            }).catch(function () {});
+        });
+        document.addEventListener('fullscreenchange', show_full);
+        show_full();
+        show_state();
+    });
+</script>

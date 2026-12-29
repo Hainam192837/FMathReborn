@@ -1,0 +1,12 @@
+{# The videos of a page of the wiki or of a guide, above its text #}
+{% for video in videos %}
+<section class="film-box" aria-label="{{ _('Video') }}: {{ video.title }}">
+    {% include "video/player.html" %}
+    {% if video.steps %}
+    <details class="film-box__steps">
+        <summary>{{ _('Read the video step by step') }}</summary>
+        {% include "video/steps.html" %}
+    </details>
+    {% endif %}
+</section>
+{% endfor %}

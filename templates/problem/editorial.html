@@ -28,6 +28,7 @@
         <p class="form-note mt-4 mb-0! max-w-[78ch] font-normal!">{{ _('Remember to use this editorial <b>only</b> when stuck, and <b>not to copy-paste code from it</b>. Please be respectful to the problem author and editorialist. <br><br> <b>Submitting an official solution before solving the problem yourself is a bannable offence.</b>') }}</p>
     {% endif %}
 
+    {% if videos %}<div class="mt-6">{% include "video/embed.html" %}</div>{% endif %}
     <article class="custom-typography editorial mt-6">
         {{ (guide|without_code if code_is_closed else guide|comments_under_code)|reference|str|safe }}
     </article>
@@ -65,4 +66,5 @@
     {% endif %}
     {% include "comments/math.html" %}
     {% include "copybuttonload.html" %}
+    {% if videos %}{% include "video/script.html" %}{% endif %}
 {% endblock %}

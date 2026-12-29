@@ -12513,3 +12513,158 @@ msgstr "Bài nộp của <a class=\"content_title\" href=\"{1}\">{0}</a> cho <a 
 
 msgid "The admins of this organization can read what its members submit."
 msgstr "Quản trị viên của tổ chức đọc được bài nộp của thành viên."
+
+msgid "Videos"
+msgstr "Video"
+
+msgid "videos"
+msgstr "video"
+
+msgid "video"
+msgstr "video"
+
+msgid "Video"
+msgstr "Video"
+
+msgid "This video is larger than 100 MB. Make it smaller."
+msgstr "Video này nặng hơn 100 MB. Làm nhẹ bớt rồi thử lại."
+
+msgid "This file is not an MP4 video, or it is broken."
+msgstr "File này không phải video MP4, hoặc đã bị hỏng."
+
+msgid "Not every browser can play this video. Export it again as MP4 with H.264."
+msgstr "Có trình duyệt không phát được video này. Xuất lại thành MP4 với H.264."
+
+msgid "One sentence for the list of videos."
+msgstr "Một câu để hiện trong danh sách video."
+
+msgid "MP4 with H.264, at most 100 MB. Every phone and computer can play it."
+msgstr "MP4 với H.264, nặng nhất 100 MB. Điện thoại và máy tính nào cũng phát được."
+
+msgid "cover picture"
+msgstr "ảnh bìa"
+
+msgid "It stands there until the video starts. Best 1280 x 720."
+msgstr "Hiện ra khi video chưa chạy. Đẹp nhất là cỡ 1280 x 720."
+
+msgid "length in seconds"
+msgstr "thời lượng (giây)"
+
+msgid "steps"
+msgstr "các bước"
+
+msgid "What the video tells, one step in each line with its time in front, e.g. \"0:05 The window starts on the left.\" Viewers can jump to a step, and those who cannot see the video read them."
+msgstr "Nội dung của video, mỗi bước một dòng, thời điểm đứng đầu dòng, ví dụ \"0:05 Cửa sổ bắt đầu ở bên trái.\" Người xem bấm vào bước để nhảy tới đó, ai không xem được video thì đọc."
+
+msgid "The video also stands at the top of this page."
+msgstr "Video cũng hiện ở đầu trang wiki này."
+
+msgid "For a video that tells how to solve this problem. It stands in the guide of the problem, and only those who may read the guide see it."
+msgstr "Dùng cho video nói cách giải bài này. Video hiện trong hướng dẫn giải của bài, và chỉ ai được đọc hướng dẫn mới xem được."
+
+#, python-format
+msgid "Line %(number)s does not start with a time like \"0:05\"."
+msgstr "Dòng %(number)s không bắt đầu bằng thời điểm như \"0:05\"."
+
+msgid "Where it stands"
+msgstr "Chỗ hiện video"
+
+msgid "Length"
+msgstr "Thời lượng"
+
+msgid "Hard problems"
+msgstr "Bài khó"
+
+msgid "Short films that show, step by step, how algorithms run and hard problems are solved."
+msgstr "Video ngắn cho thấy từng bước thuật toán chạy ra sao và bài khó được giải thế nào."
+
+msgid "Watch the video"
+msgstr "Xem video"
+
+msgid "Read the video step by step"
+msgstr "Đọc từng bước trong video"
+
+msgid "Add a video"
+msgstr "Thêm video"
+
+msgid "Watch an algorithm run, step by step, with a voice that explains it. The words are on the screen too, so it works with the sound off."
+msgstr "Xem thuật toán chạy từng bước, có giọng đọc giải thích. Lời đọc cũng hiện trên màn hình nên tắt tiếng vẫn hiểu."
+
+msgid "There are no videos yet."
+msgstr "Chưa có video nào."
+
+msgid "While you are in a contest, the videos about problems are hidden."
+msgstr "Bạn đang trong kỳ thi nên video về bài tập tạm ẩn."
+
+msgid "Step by step"
+msgstr "Từng bước"
+
+msgid "After the video"
+msgstr "Xem xong rồi"
+
+msgid "The guide tells the same in words. Then solve the problem yourself."
+msgstr "Hướng dẫn giải nói lại bằng chữ, kỹ hơn. Hiểu rồi thì tự viết code và nộp thử."
+
+msgid "The wiki page has the code, and problems to practise on."
+msgstr "Trang wiki có code mẫu và bài để luyện."
+
+msgid "Solve the problem"
+msgstr "Giải bài này"
+
+msgid "Other videos"
+msgstr "Video khác"
+
+msgid "Previous video"
+msgstr "Video trước"
+
+msgid "Next video"
+msgstr "Video sau"
+
+#, python-format
+msgid "All %(count)s videos"
+msgstr "Xem cả %(count)s video"
+
+msgid "With a video"
+msgstr "Có video"
+
+msgid "with sound"
+msgstr "có tiếng"
+
+msgid "Position in the video"
+msgstr "Vị trí trong video"
+
+msgid "Previous step"
+msgstr "Bước trước"
+
+msgid "Next step"
+msgstr "Bước sau"
+
+msgid "Play"
+msgstr "Phát"
+
+msgid "Pause"
+msgstr "Tạm dừng"
+
+msgid "Watch again"
+msgstr "Xem lại"
+
+msgid "Turn the sound off"
+msgstr "Tắt tiếng"
+
+msgid "Turn the sound on"
+msgstr "Bật tiếng"
+
+msgid "Speed"
+msgstr "Tốc độ"
+
+msgid "Full screen"
+msgstr "Toàn màn hình"
+
+msgid "Leave full screen"
+msgstr "Thoát toàn màn hình"
+
+msgid "The video could not be loaded."
+msgstr "Không tải được video."
+
+msgid "Open the file"
+msgstr "Mở thẳng file"

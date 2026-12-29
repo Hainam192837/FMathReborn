@@ -1,9 +1,9 @@
-from django.contrib.auth.models import User
+from django.contrib.auth.models import AnonymousUser, User
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 from django.utils import timezone
 
-from judge.models import BlogPost, Contest, Organization, Problem, Solution, WikiPage
+from judge.models import BlogPost, Contest, Organization, Problem, Solution, Video, WikiPage
 
 
 class ProblemSitemap(Sitemap):
@@ -85,6 +85,14 @@ class WikiSitemap(Sitemap):
 
     def lastmod(self, page):
         return page.updated_on
+
+
+class VideoSitemap(Sitemap):
+    changefreq = "monthly"
+    priority = 0.7
+
+    def items(self):
+        return Video.objects.for_visitor(AnonymousUser())
 
 
 class HomePageSitemap(Sitemap):

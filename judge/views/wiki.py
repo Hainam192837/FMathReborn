@@ -11,6 +11,7 @@ from unidecode import unidecode
 from judge.jinja2.markdown import comments_under_code, fragment_tree_to_str, fragments_to_tree, markdown
 from judge.models import Problem, WikiPage
 from judge.utils.problems import user_completed_ids
+from judge.views.video import get_pages_with_video, get_videos
 
 
 def visible_pages(user):
@@ -55,6 +56,7 @@ def _read_page(content):
 
 
 def wiki(request):
+    videos = get_videos(request)
     return render(
         request,
         "wiki/home.html",
@@ -63,6 +65,9 @@ def wiki(request):
             "nav_tag": "wiki",
             "meta_description": _("Algorithms, formulas, tips and functions to remember, with code that has been run."),
             "sections": in_sections(visible_pages(request.user).defer("content")),
+            "videos": videos[:4],
+            "count_videos": videos.count(),
+            "pages_with_video": get_pages_with_video(request),
         },
     )
 
@@ -89,6 +94,7 @@ def wiki_page(request, slug):
             "page": page,
             "html": html,
             "headings": headings,
+            "videos": get_videos(request).filter(page=page),
             "problems": problems.values_list("id", "code", "name"),
             "completed_problem_ids": user_completed_ids(request.profile) if request.profile else (),
             "stages": page.stages.filter(visible=True),

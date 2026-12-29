@@ -16,7 +16,7 @@ FMath phát triển từ [TMath](https://github.com/nguyenductoandhv/tmath), cò
 - **Bài tập:** lọc theo mức và chủ đề, lời giải của ban ra đề và của thành viên, tải đề và test lên từ trang web.
 - **Chấm bài:** kết quả từng test hiện ngay khi chấm xong. Ngôn ngữ nộp được tùy máy chấm, có cả C++ Themis.
 - **Cuộc thi:** thể thức ICPC, IOI, AtCoder, ECOO và mấy thể thức riêng, bảng xếp hạng, rating, thi lại sau khi kết thúc, xuất Excel, so bài giống nhau bằng MOSS (cần khóa API).
-- **Cộng đồng:** tổ chức, bài viết, bình luận, yêu cầu hỗ trợ, trang Wiki về thuật toán và C++/Python.
+- **Cộng đồng:** tổ chức, bài viết, bình luận, yêu cầu hỗ trợ, trang Wiki về thuật toán và C++/Python, video cho thấy thuật toán chạy từng bước.
 - **Tài khoản:** ảnh đại diện, biểu đồ rating, đăng nhập hai lớp bằng ứng dụng trên điện thoại, tạo nhiều tài khoản một lúc từ CSV.
 - **Quản trị:** trang quản trị tiếng Việt, sáu bộ giao diện để chọn, trình quản lý database, sao lưu mỗi đêm và gửi qua Telegram.
 
@@ -240,6 +240,7 @@ nginx chuyển `/ws/` sang Daphne và mọi trang khác sang uWSGI, còn những
 | `/static/` | `/var/www/fmath/static/` |
 | `/martor/` | `/var/www/fmath/media/martor/`, ảnh chèn trong bài viết |
 | `/avatars/` | `/var/www/fmath/media/avatars/`, ảnh đại diện |
+| `/video-files/` | `/var/www/fmath/media/videos/`, video giải thích thuật toán và ảnh bìa của chúng |
 
 ### Đưa code mới lên
 

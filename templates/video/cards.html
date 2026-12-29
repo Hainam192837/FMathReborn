@@ -1,0 +1,14 @@
+<ul class="film-cards {{ cards_class or '' }}">
+    {% for video in videos %}
+    <li>
+        <a href="{{ video.get_absolute_url() }}" class="film-card">
+            <span class="film-card__picture">{% if video.poster %}<img src="{{ video.poster.url }}" alt="" width="1280" height="720" loading="lazy">{% endif %}</span>
+            <span class="film-card__title">
+                <span>{{ video.title }}{% if not video.visible %} <i class="fa-solid fa-eye-slash text-xs" title="{{ _('Hidden from visitors') }}"></i>{% endif %}</span>
+                <span class="film-card__length">{{ video.length }}</span>
+            </span>
+            <span class="film-card__summary">{{ video.summary }}</span>
+        </a>
+    </li>
+    {% endfor %}
+</ul>

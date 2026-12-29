@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title_row %}
+<div class="page-head">
+    <p class="mb-2"><a href="{{ url('wiki') }}" class="text-link">Wiki</a></p>
+    <div class="page-head__row">
+        <h1 class="page-title">{{ _('Videos') }}</h1>
+        {% if perms.judge.add_video %}
+        <a href="{{ url('admin:judge_video_add') }}" class="btn-secondary">{{ _('Add a video') }}</a>
+        {% endif %}
+    </div>
+    <p class="mt-3 max-w-[62ch] text-[1.2rem] leading-relaxed text-app-text-secondary dark:text-app-dark-text-secondary">{{ _('Watch an algorithm run, step by step, with a voice that explains it. The words are on the screen too, so it works with the sound off.') }}</p>
+</div>
+{% endblock %}
+
+{% block body %}
+{% for name, videos in groups %}
+<section class="mt-10" aria-labelledby="group-{{ loop.index }}">
+    <h2 id="group-{{ loop.index }}" class="section-heading">{{ name }}</h2>
+    {% include "video/cards.html" %}
+</section>
+{% else %}
+<p class="mt-8">{{ _('There are no videos yet.') }}</p>
+{% endfor %}
+{% if request.in_contest %}
+<p class="mt-8 text-app-text-secondary dark:text-app-dark-text-secondary">{{ _('While you are in a contest, the videos about problems are hidden.') }}</p>
+{% endif %}
+{% endblock %}

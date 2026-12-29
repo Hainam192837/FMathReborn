@@ -6,6 +6,7 @@ from django.contrib.auth import user_logged_in
 from django.contrib.sites.models import Site
 from django.core.cache import cache
 from django.core.cache.utils import make_template_fragment_key
+from django.db import transaction
 from django.db.models import F
 from django.db.models.signals import m2m_changed, post_delete, post_save, pre_save
 from django.dispatch import receiver
@@ -30,6 +31,7 @@ from .models import (
     Profile,
     SchoolYear,
     Submission,
+    Video,
     WebAuthnCredential,
 )
 
@@ -116,6 +118,13 @@ def profile_update(sender, instance, **kwargs):
         f"api:v3:users:{instance.user.username}:",
         "api:v3:organizations:list:",
     )
+
+
+@receiver(post_delete, sender=Video)
+def video_delete(sender, instance, **kwargs):
+    for file in (instance.file, instance.poster):
+        if file:
+            transaction.on_commit(lambda file=file: file.storage.delete(file.name))
 
 
 @receiver(post_delete, sender=Profile)

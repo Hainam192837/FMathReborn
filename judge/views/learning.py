@@ -6,6 +6,7 @@ from django.utils.translation import gettext as _
 
 from judge.models import WikiPage
 from judge.utils.learning_path import get_last_problem_id, get_next, get_path
+from judge.views.video import get_pages_with_video
 
 
 def learning_path(request):
@@ -46,6 +47,7 @@ def learning_stage(request, slug):
                 step.stage.pages.filter(visible=True).defer("content"),
                 key=lambda page: page.section == WikiPage.FORMULA,
             ),
+            "pages_with_video": get_pages_with_video(request),
             "count": len(path),
             "before": path[place - 1] if place else None,
             "after": path[place + 1] if place + 1 < len(path) else None,

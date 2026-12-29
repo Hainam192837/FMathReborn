@@ -25,7 +25,7 @@
             {% for page in pages %}
             <li>
                 <a href="{{ page.get_absolute_url() }}">
-                    <span class="wiki-topic__title">{{ page.title }}</span>
+                    <span class="wiki-topic__title">{{ page.title }}{% if page.id in pages_with_video %} <i class="fa-solid fa-circle-play film-mark" title="{{ _('With a video') }}"></i>{% endif %}</span>
                     <span class="wiki-topic__summary">{{ page.summary }}</span>
                 </a>
             </li>

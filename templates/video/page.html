@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title_row %}
+<div class="page-head">
+    <p class="mb-2"><a href="{{ url('video_list') }}" class="text-link">{{ _('Videos') }}</a></p>
+    <div class="page-head__row">
+        <h1 class="page-title">{{ video.title }}</h1>
+        {% if perms.judge.change_video %}
+        <a href="{{ url('admin:judge_video_change', video.id) }}" class="btn-secondary">{{ _('Edit') }}</a>
+        {% endif %}
+    </div>
+    <p class="mt-3 max-w-[62ch] text-[1.15rem] leading-relaxed text-app-text-secondary dark:text-app-dark-text-secondary">{{ video.summary }}</p>
+</div>
+{% endblock %}
+
+{% block body %}
+{% if not video.visible %}
+<p class="form-note">{{ _('Visitors do not see this page yet.') }}</p>
+{% endif %}
+<div class="film-page{% if video.steps %} film-page--steps{% endif %}">
+    <div class="min-w-0">
+        {% include "video/player.html" %}
+    </div>
+    {% if video.steps %}
+    <section class="film-page__steps" aria-labelledby="steps">
+        <h2 id="steps" class="section-title">{{ _('Step by step') }}</h2>
+        <div class="film-page__scroll">{% include "video/steps.html" %}</div>
+    </section>
+    {% endif %}
+</div>
+
+{% if page or video.problem %}
+<section class="path-next mt-10" aria-labelledby="next">
+    <div class="min-w-0">
+        <h2 id="next" class="section-title">{{ _('After the video') }}</h2>
+        <p>{% if video.problem %}{{ _('The guide tells the same in words. Then solve the problem yourself.') }}{% else %}{{ _('The wiki page has the code, and problems to practise on.') }}{% endif %}</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+        {% if video.problem %}
+        <a href="{{ url('problem_detail', video.problem.code) }}" class="btn-primary">{{ _('Solve the problem') }}</a>
+        <a href="{{ url('problem_editorial', video.problem.code) }}" class="btn-secondary">{{ _('Read editorial') }}</a>
+        {% endif %}
+        {% if page %}<a href="{{ page.get_absolute_url() }}" class="{{ 'btn-secondary' if video.problem else 'btn-primary' }}">{{ page.title }}</a>{% endif %}
+    </div>
+</section>
+{% endif %}
+
+{% if before or after %}
+<nav class="wiki-turn" aria-label="{{ _('Other videos') }}">
+    {% if before %}<a href="{{ before.get_absolute_url() }}" rel="prev"><span>{{ _('Previous video') }}</span>{{ before.title }}</a>{% endif %}
+    {% if after %}<a href="{{ after.get_absolute_url() }}" rel="next" class="wiki-turn__next"><span>{{ _('Next video') }}</span>{{ after.title }}</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}
+
+{% block bodyend %}
+{{ super() }}
+{% include "video/script.html" %}
+{% endblock %}

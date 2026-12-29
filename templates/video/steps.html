@@ -1,0 +1,5 @@
+<ol class="film-steps" data-steps="{{ video.id }}">
+    {% for second, time, text in video.get_steps() %}
+    <li><button type="button" data-second="{{ second }}"><span class="film-steps__time">{{ time }}</span><span class="film-steps__text">{{ text }}</span></button></li>
+    {% endfor %}
+</ol>

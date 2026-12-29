@@ -75,6 +75,7 @@ from judge.utils.views import (
     add_file_response,
     generic_message,
 )
+from judge.views.video import get_videos
 from judge.views.widgets import submission_uploader
 
 
@@ -186,6 +187,7 @@ class ProblemSolution(SolvedProblemMixin, ProblemMixin, TitleMixin, CommentedDet
         context["solution"] = solution
         context["has_solved_problem"] = self.object.id in self.get_completed_problems()
         context["code_lock"] = get_code_lock(solution, self.request.user, self.profile)
+        context["videos"] = get_videos(self.request).filter(problem=self.object)
         return context
 
     def get_comment_page(self):
@@ -281,6 +283,7 @@ class ProblemDetail(ProblemMixin, SolvedProblemMixin, TitleMixin, CommentedDetai
 
         try:
             context["editorial"] = Solution.objects.get(problem=self.object)
+            context["has_video"] = get_videos(self.request).filter(problem=self.object).exists()
         except ObjectDoesNotExist:
             pass
         try:

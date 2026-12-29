@@ -21,6 +21,16 @@
 </div>
 <p id="wiki-nothing" class="mt-8" role="status" hidden>{{ _('No page matches. Try a shorter word.') }}</p>
 
+{% if videos %}
+<section class="wiki-films" aria-labelledby="videos">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <h2 id="videos" class="section-heading">{{ _('Videos') }}</h2>
+        {% if count_videos > videos|length %}<a href="{{ url('video_list') }}" class="text-link">{{ _('All %(count)s videos', count=count_videos) }}</a>{% endif %}
+    </div>
+    {% with cards_class='film-cards--row' %}{% include "video/cards.html" %}{% endwith %}
+</section>
+{% endif %}
+
 {% for section, name, topics in sections %}
 <section class="wiki-section" aria-labelledby="{{ section }}">
     <h2 id="{{ section }}" class="section-heading">{{ name }}</h2>
@@ -31,7 +41,7 @@
             {% for page in pages %}
             <li data-find="{{ page.title }} {{ topic }} {{ page.summary }} {{ page.keywords }}">
                 <a href="{{ page.get_absolute_url() }}">
-                    <span class="wiki-topic__title">{{ page.title }}{% if not page.visible %} <i class="fa-solid fa-eye-slash text-xs" title="{{ _('Hidden from visitors') }}"></i>{% endif %}</span>
+                    <span class="wiki-topic__title">{{ page.title }}{% if page.id in pages_with_video %} <i class="fa-solid fa-circle-play film-mark" title="{{ _('With a video') }}"></i>{% endif %}{% if not page.visible %} <i class="fa-solid fa-eye-slash text-xs" title="{{ _('Hidden from visitors') }}"></i>{% endif %}</span>
                     <span class="wiki-topic__summary">{{ page.summary }}</span>
                 </a>
             </li>
@@ -50,6 +60,7 @@
 <script>
     (function () {
         var input = document.getElementById('wiki-find'), nothing = document.getElementById('wiki-nothing');
+        var films = document.querySelector('.wiki-films');
         // "quy hoach dong" finds "Quy hoạch động"
         function plain(text) {
             return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
@@ -67,6 +78,7 @@
                 group.hidden = !group.querySelector('li:not([hidden])');
             });
             nothing.hidden = found > 0 || !items.length;
+            if (films) films.hidden = !!input.value.trim();
         }
         input.addEventListener('input', find);
         // The browser may put the old words back after "Back"

@@ -22,9 +22,11 @@ from judge.sitemap import (
     SolutionSitemap,
     UrlSitemap,
     UserSitemap,
+    VideoSitemap,
     WikiSitemap,
 )
 from judge.utils.avatar import get_avatar_storage
+from judge.utils.video import get_video_storage
 from judge.utils.views import opened_as_page
 from judge.views import (
     TitledTemplateView,
@@ -50,6 +52,7 @@ from judge.views import (
     ticket,
     two_factor,
     user,
+    video,
     widgets,
     wiki,
 )
@@ -241,6 +244,8 @@ urlpatterns = [
     path("download/", about.download, name="download"),
     path("learn/", learning.learning_path, name="learning_path"),
     path("learn/<slug:slug>/", learning.learning_stage, name="learning_stage"),
+    path("videos/", video.video_list, name="video_list"),
+    path("videos/<slug:slug>/", video.video_page, name="video"),
     path("wiki/", wiki.wiki, name="wiki"),
     path("wiki/<slug:slug>/", wiki.wiki_page, name="wiki_page"),
     path("500/", exception),
@@ -720,12 +725,14 @@ urlpatterns = [
                 "blog": BlogPostSitemap,
                 "solutions": SolutionSitemap,
                 "wiki": WikiSitemap,
+                "videos": VideoSitemap,
                 "pages": UrlSitemap(
                     [
                         {"location": "/about/", "priority": 0.9},
                         {"location": "/download/", "priority": 0.8},
                         {"location": "/learn/", "priority": 0.8},
                         {"location": "/wiki/", "priority": 0.8},
+                        {"location": "/videos/", "priority": 0.8},
                     ]
                 ),
             }
@@ -827,5 +834,7 @@ if "impersonate" in settings.INSTALLED_APPS:
 
 if settings.DEBUG:
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     urlpatterns += static("/avatars/", document_root=get_avatar_storage().location)
+    urlpatterns += static("/video-files/", document_root=get_video_storage().location)
+    # Last: without a MEDIA_URL it takes every address
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

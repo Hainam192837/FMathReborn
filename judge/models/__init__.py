@@ -65,6 +65,7 @@ from judge.models.runtime import Judge, Language, RuntimeVersion
 from judge.models.site_copy import SiteCopy
 from judge.models.submission import SUBMISSION_RESULT, Submission, SubmissionSource, SubmissionTestCase
 from judge.models.ticket import Ticket, TicketMessage
+from judge.models.video import Video
 from judge.models.wiki import WikiPage
 
 revisions.register(Achievement)

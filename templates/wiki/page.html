@@ -19,6 +19,7 @@
 {% endif %}
 <div class="wiki-page">
     <div class="min-w-0">
+        {% include "video/embed.html" %}
         <article class="custom-typography wiki-article">{{ html|safe }}</article>
 
         {% if problems %}
@@ -72,6 +73,7 @@
 {{ super() }}
 {% include "mathjax-load.html" %}
 {% include "copybuttonload.html" %}
+{% if videos %}{% include "video/script.html" %}{% endif %}
 <script>
     (function () {
         var links = document.querySelectorAll('.wiki-contents a');

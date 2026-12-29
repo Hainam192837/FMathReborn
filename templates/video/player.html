@@ -1,0 +1,28 @@
+{# The film of `video`. Its steps are in steps.html, script.html makes both work. The controls stand below the picture:
+   those of the browser would cover the words in the film each time it is paused. #}
+<div class="film" data-film="{{ video.id }}">
+    <div class="film__screen">
+        <video controls playsinline preload="none" width="1920" height="1080" {% if video.poster %}poster="{{ video.poster.url }}"{% endif %} aria-label="{{ video.title }}">
+            <source src="{{ video.file.url }}" type="video/mp4">
+            <a href="{{ video.file.url }}" class="text-link">{{ _('Watch the video') }}</a>
+        </video>
+        <button type="button" class="film__start" data-part="start" hidden><span><i class="fa-solid fa-play" aria-hidden="true"></i>{{ _('Watch the video') }}<span class="film__length">{{ video.length }}</span></span></button>
+    </div>
+    <div class="film__bar" data-part="bar" hidden>
+        <input type="range" min="0" max="{{ video.seconds }}" step="any" value="0" aria-label="{{ _('Position in the video') }}" data-part="place">
+        <div class="film__buttons">
+            {% if video.steps %}<button type="button" class="icon-btn" title="{{ _('Previous step') }}" aria-label="{{ _('Previous step') }}" data-part="back"><i class="fa-solid fa-backward-step" aria-hidden="true"></i></button>{% endif %}
+            <button type="button" class="icon-btn" data-part="play" data-play="{{ _('Play') }}" data-pause="{{ _('Pause') }}" data-again="{{ _('Watch again') }}"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
+            {% if video.steps %}<button type="button" class="icon-btn" title="{{ _('Next step') }}" aria-label="{{ _('Next step') }}" data-part="next"><i class="fa-solid fa-forward-step" aria-hidden="true"></i></button>{% endif %}
+            <span class="film__time"><span data-part="now">0:00</span> / {{ video.length }}</span>
+            {% if video.has_sound %}<button type="button" class="icon-btn" data-part="sound" data-off="{{ _('Turn the sound off') }}" data-on="{{ _('Turn the sound on') }}"><i class="fa-solid fa-volume-high" aria-hidden="true"></i></button>{% endif %}
+            <select aria-label="{{ _('Speed') }}" title="{{ _('Speed') }}" data-part="speed">
+                {% for speed, name in (('0.5', '0,5×'), ('0.75', '0,75×'), ('1', '1×'), ('1.25', '1,25×'), ('1.5', '1,5×'), ('2', '2×')) %}<option value="{{ speed }}" {% if speed == '1' %}selected{% endif %}>{{ name }}</option>{% endfor %}
+            </select>
+            <button type="button" class="icon-btn" data-part="full" data-open="{{ _('Full screen') }}" data-close="{{ _('Leave full screen') }}"><i class="fa-solid fa-expand" aria-hidden="true"></i></button>
+        </div>
+    </div>
+    <p class="film__error" role="alert" data-part="error" hidden>{{ _('The video could not be loaded.') }} <a href="{{ video.file.url }}" class="text-link">{{ _('Open the file') }}</a></p>
+    {# On a phone the words in the film are small, so the step that runs is also written below it #}
+    <p class="film__now" aria-hidden="true" data-part="step" hidden></p>
+</div>
